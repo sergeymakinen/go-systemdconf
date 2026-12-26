@@ -73,6 +73,15 @@ var (
 	reDirectiveName = regexp.MustCompile(`([A-Z][\w-]*)=([^,]+)?`)
 )
 
+func DirectiveNames(s string) []string {
+	matches := reDirectiveName.FindAllStringSubmatch(s, -1)
+	names := make([]string, len(matches))
+	for i, match := range matches {
+		names[i] = match[1]
+	}
+	return names
+}
+
 type FindDirectivesOptions struct {
 	Refsect string
 	Header  string
@@ -113,14 +122,7 @@ func FindDirectives(url string, o *FindDirectivesOptions) Page {
 			URL:       u.ResolveReference(ParseURL(header.ChildrenFiltered("a").AttrOr("href", ""))).String(),
 		}
 		s.Find("dl.variablelist").ChildrenFiltered("dt").Each(func(i int, s *goquery.Selection) {
-			var dirs []string
-			for _, match := range reDirectiveName.FindAllStringSubmatch(s.Text(), -1) {
-				dirs = append(dirs, match[1])
-			}
-			if len(dirs) == 0 {
-				return
-			}
-			for _, dir := range dirs {
+			for _, dir := range DirectiveNames(s.Text()) {
 				section.Directives = append(section.Directives, Directive{
 					Name:        dir,
 					Description: s.NextFiltered("dd"),
