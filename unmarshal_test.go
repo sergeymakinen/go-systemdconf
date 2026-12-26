@@ -345,9 +345,11 @@ Key=value 1
 Key=value 2
 `)
 	tests := []struct {
-		name     string
-		expected string
-		f        func() error
+		name string
+		f    func() error
+
+		expected    string
+		expectedErr error
 	}{
 		{
 			name:     "invalid file",
@@ -387,9 +389,9 @@ Key=value 2
 		},
 		{
 			name:     "non-struct file",
-			expected: "expected non-nil pointer, got bool",
+			expected: "expected struct, got bool",
 			f: func() error {
-				return Unmarshal(file, true)
+				return Unmarshal(file, new(bool))
 			},
 		},
 		{
@@ -445,8 +447,9 @@ Key=value 2
 			},
 		},
 		{
-			name:     "invalid duration",
-			expected: "invalid systemd duration",
+			name:        "invalid duration",
+			expected:    "invalid systemd duration",
+			expectedErr: ErrInvalidDuration,
 			f: func() error {
 				return Unmarshal(file, &struct {
 					Section struct {
@@ -491,8 +494,12 @@ Key=value 2
 	}
 	for _, td := range tests {
 		t.Run(td.name, func(t *testing.T) {
-			if err := td.f(); err == nil || !strings.Contains(err.Error(), td.expected) {
+			err := td.f()
+			if err == nil || !strings.Contains(err.Error(), td.expected) {
 				t.Errorf("Unmarshal() = %v; does not contain %s", err, td.expected)
+			}
+			if td.expectedErr != nil && !errors.Is(err, td.expectedErr) {
+				t.Errorf("Unmarshal() = %v; want %v", err, td.expectedErr)
 			}
 		})
 	}

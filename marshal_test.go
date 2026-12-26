@@ -87,13 +87,7 @@ func TestMarshalShouldFail(t *testing.T) {
 					Duplicated1 string `systemd:"Entry"`
 					Duplicated2 string `systemd:"Entry"`
 				}
-			}{
-				Section1: struct {
-					Entry       string
-					Duplicated1 string `systemd:"Entry"`
-					Duplicated2 string `systemd:"Entry"`
-				}{},
-			},
+			}{},
 		},
 		{
 			name:     "unsupported entry type",
@@ -136,23 +130,57 @@ func TestMarshalShouldFail(t *testing.T) {
 	}
 }
 
+type ptrMarshalType string
+
+func (m *ptrMarshalType) MarshalSystemd() (Value, error) {
+	return Value{"pointer: " + string(*m)}, nil
+}
+
 func TestMarshalWithMarshaler(t *testing.T) {
-	expected := []byte(`[Section]
-Key=success: ok
-`)
-	s := marshalTest{
-		Section: struct {
-			Key marshalType
-		}{
-			Key: "ok",
+	type file struct {
+		Section struct {
+			Key1 marshalType
+			Key2 ptrMarshalType
+			Key3 *ptrMarshalType
+			Key4 Marshaler
+			Key5 *ptrMarshalType
+		}
+	}
+	key := ptrMarshalType("ok")
+	var f file
+	f.Section.Key1 = "ok"
+	f.Section.Key2 = key
+	f.Section.Key3 = &key
+	f.Section.Key4 = &key
+	expected := `[Section]
+Key1=success: ok
+Key2=pointer: ok
+Key3=pointer: ok
+Key4=pointer: ok
+`
+	tests := []struct {
+		name string
+		v    any
+	}{
+		{
+			name: "addressable",
+			v:    &f,
+		},
+		{
+			name: "not addressable",
+			v:    f,
 		},
 	}
-	b, err := Marshal(s)
-	if err != nil {
-		t.Fatalf("Marshal() = %v; want nil", err)
-	}
-	if diff := cmp.Diff(expected, b); diff != "" {
-		t.Errorf("Marshal() mismatch (-want +got):\n%s", diff)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b, err := Marshal(tt.v)
+			if err != nil {
+				t.Fatalf("Marshal() = _, %v; want nil", err)
+			}
+			if diff := cmp.Diff(expected, string(b)); diff != "" {
+				t.Errorf("Marshal() mismatch (-want +got):\n%s", diff)
+			}
+		})
 	}
 }
 
