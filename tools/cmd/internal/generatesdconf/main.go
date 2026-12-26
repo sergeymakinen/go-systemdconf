@@ -17,13 +17,9 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func printUsage(w *os.File) {
-	fmt.Fprintf(w, "usage: generatesdconf config.yml outdir\n")
-	fmt.Fprintf(w, "generates systemd config file bindings\n")
-}
-
 func usage() {
-	printUsage(os.Stderr)
+	fmt.Fprintf(os.Stderr, "usage: generatesdconf config.yml outdir\n")
+	fmt.Fprintf(os.Stderr, "generates systemd config file bindings\n")
 	os.Exit(2)
 }
 

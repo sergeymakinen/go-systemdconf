@@ -26,7 +26,7 @@ func TestMarshalFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Marshal() = %v; want nil", err)
 	}
-	if diff := cmp.Diff(marshal, b, nil); diff != "" {
+	if diff := cmp.Diff(marshal, b); diff != "" {
 		t.Errorf("Marshal() mismatch (-want +got):\n%s", diff)
 	}
 }
@@ -136,7 +136,7 @@ Key=success: ok
 	if err != nil {
 		t.Fatalf("Marshal() = %v; want nil", err)
 	}
-	if diff := cmp.Diff(expected, b, nil); diff != "" {
+	if diff := cmp.Diff(expected, b); diff != "" {
 		t.Errorf("Marshal() mismatch (-want +got):\n%s", diff)
 	}
 }

@@ -305,7 +305,7 @@ func TestUnmarshalFile(t *testing.T) {
 			Value: Value{"value 2", "value 3"},
 		},
 	}
-	if diff := cmp.Diff(expectedEntries, s.Unknown()[0].Unknown(), nil); diff != "" {
+	if diff := cmp.Diff(expectedEntries, s.Unknown()[0].Unknown()); diff != "" {
 		t.Errorf("Section.Unknown() mismatch (-want +got):\n%s", diff)
 	}
 
@@ -334,7 +334,7 @@ func TestUnmarshalFile(t *testing.T) {
 			Value: Value{"value 2", "value 3"},
 		},
 	}
-	if diff := cmp.Diff(expectedEntries, s.Extra()[0].Extra(), nil); diff != "" {
+	if diff := cmp.Diff(expectedEntries, s.Extra()[0].Extra()); diff != "" {
 		t.Errorf("Section.Extra() mismatch (-want +got):\n%s", diff)
 	}
 }
@@ -530,7 +530,7 @@ Key=ok
 	if err != nil {
 		t.Fatalf("Unmarshal() = %v; want nil", err)
 	}
-	if diff := cmp.Diff(expected, s, nil); diff != "" {
+	if diff := cmp.Diff(expected, s); diff != "" {
 		t.Errorf("Unmarshal() mismatch (-want +got):\n%s", diff)
 	}
 }

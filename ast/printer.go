@@ -30,7 +30,7 @@ type Printer struct {
 
 // Fprint "pretty-prints" an AST node to output for a given configuration.
 func (p *Printer) Fprint(output io.Writer, node Node) error {
-	if v := reflect.ValueOf(node); !v.IsValid() || (v.Kind() == reflect.Ptr && v.IsNil()) {
+	if v := reflect.ValueOf(node); !v.IsValid() || (v.Kind() == reflect.Pointer && v.IsNil()) {
 		return nil
 	}
 	switch v := node.(type) {

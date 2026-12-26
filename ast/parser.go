@@ -208,7 +208,7 @@ func (p *parser) readLine() (s string, pos, end Position, err error) {
 	)
 	metEOL := map[rune]bool{}
 	unread := func() {
-		p.r.UnreadRune()
+		_ = p.r.UnreadRune()
 		p.pos.Offset -= size
 		p.pos.Column--
 		if prevEnd != nil {

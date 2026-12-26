@@ -112,9 +112,7 @@ func ParseDuration(s string, def time.Duration) (time.Duration, error) {
 		if strings.HasPrefix(s, "-") {
 			return 0, ErrInvalidDuration
 		}
-		if strings.HasPrefix(s, "+") {
-			s = strings.TrimPrefix(s, "+")
-		}
+		s = strings.TrimPrefix(s, "+")
 		x, rat, s, err = extractNumber(s)
 		if err != nil {
 			return 0, ErrInvalidDuration
@@ -217,7 +215,7 @@ func FormatDuration(d time.Duration) string {
 		if b.Len() > 0 {
 			b.WriteString(" ")
 		}
-		b.WriteString(fmt.Sprintf("%d%s", div, v.String))
+		fmt.Fprintf(&b, "%d%s", div, v.String)
 		d = rem
 	}
 	return b.String()

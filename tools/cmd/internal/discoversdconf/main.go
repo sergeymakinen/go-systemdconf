@@ -14,13 +14,9 @@ import (
 	"github.com/sergeymakinen/go-systemdconf/v3/tools/cmd/internal/common"
 )
 
-func printUsage(w *os.File) {
-	fmt.Fprintf(w, "usage: discoversdconf [-bare] [-refsect refsect] [-header header] [url|config.yml]\n")
-	fmt.Fprintf(w, "fetches systemd directive pages and aggregates their content\n")
-}
-
 func usage() {
-	printUsage(os.Stderr)
+	fmt.Fprintf(os.Stderr, "usage: discoversdconf [-bare] [-refsect refsect] [-header header] [url|config.yml]\n")
+	fmt.Fprintf(os.Stderr, "fetches systemd directive pages and aggregates their content\n")
 	os.Exit(2)
 }
 

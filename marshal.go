@@ -12,10 +12,10 @@ import (
 )
 
 var (
-	durationType  = reflect.TypeOf((*time.Duration)(nil)).Elem()
-	marshalerType = reflect.TypeOf((*Marshaler)(nil)).Elem()
-	fileType      = reflect.TypeOf((*File)(nil)).Elem()
-	sectionType   = reflect.TypeOf((*Section)(nil)).Elem()
+	durationType  = reflect.TypeFor[time.Duration]()
+	marshalerType = reflect.TypeFor[Marshaler]()
+	fileType      = reflect.TypeFor[File]()
+	sectionType   = reflect.TypeFor[Section]()
 )
 
 // Marshaler is the interface implemented by types that can marshal themselves into a systemd Value.
@@ -281,7 +281,7 @@ func indirect(v reflect.Value) reflect.Value {
 		}
 		typ := v.Type()
 		switch typ.Kind() {
-		case reflect.Interface, reflect.Ptr:
+		case reflect.Interface, reflect.Pointer:
 			if v.IsNil() {
 				return reflect.Value{}
 			}
@@ -295,7 +295,7 @@ func indirect(v reflect.Value) reflect.Value {
 func indirectType(typ reflect.Type) reflect.Type {
 	for {
 		switch typ.Kind() {
-		case reflect.Ptr:
+		case reflect.Pointer:
 			typ = typ.Elem()
 		default:
 			return typ
