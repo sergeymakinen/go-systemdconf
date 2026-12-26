@@ -2,7 +2,7 @@
 
 package unit
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // TimerFile represents systemd.timer — Timer unit configuration
 // (see https://www.freedesktop.org/software/systemd/man/systemd.timer.html for details).

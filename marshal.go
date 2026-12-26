@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/sergeymakinen/go-systemdconf/v3/ast"
+	"github.com/sergeymakinen/go-systemdconf/v4/ast"
 )
 
 var (

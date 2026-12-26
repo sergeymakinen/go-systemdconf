@@ -1,7 +1,7 @@
 # systemdconf
 
 [![Test](https://github.com/sergeymakinen/go-systemdconf/actions/workflows/test.yml/badge.svg)](https://github.com/sergeymakinen/go-systemdconf/actions/workflows/test.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/sergeymakinen/go-systemdconf.svg)](https://pkg.go.dev/github.com/sergeymakinen/go-systemdconf/v3)
+[![Go Reference](https://pkg.go.dev/badge/github.com/sergeymakinen/go-systemdconf.svg)](https://pkg.go.dev/github.com/sergeymakinen/go-systemdconf/v4)
 [![codecov](https://codecov.io/gh/sergeymakinen/go-systemdconf/graph/badge.svg)](https://codecov.io/gh/sergeymakinen/go-systemdconf)
 
 Package systemdconf implements encoding and decoding of systemd configuration files
@@ -15,13 +15,13 @@ in the documentation for the Marshal and Unmarshal functions
 Use go get:
 
 ```bash
-go get github.com/sergeymakinen/go-systemdconf/v3
+go get github.com/sergeymakinen/go-systemdconf/v4
 ```
 
 Then import the package into your own code:
 
 ```go
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 ```
 
 

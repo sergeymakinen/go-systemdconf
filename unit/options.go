@@ -2,7 +2,7 @@
 
 package unit
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // ExecOptions represents systemd.exec — Execution environment configuration
 // (see https://www.freedesktop.org/software/systemd/man/systemd.exec.html for details).

@@ -2,7 +2,7 @@
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // CoredumpFile represents coredump.conf, coredump.conf.d — Core dump storage configuration files
 // (see https://www.freedesktop.org/software/systemd/man/coredump.conf.html for details).

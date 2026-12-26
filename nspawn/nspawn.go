@@ -2,7 +2,7 @@
 
 package nspawn
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // NspawnFile represents systemd.nspawn — Container settings
 // (see https://www.freedesktop.org/software/systemd/man/systemd.nspawn.html for details).

@@ -2,7 +2,7 @@
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // IocostFile represents iocost.conf — Configuration files for the iocost solution manager
 // (see https://www.freedesktop.org/software/systemd/man/iocost.conf.html for details).

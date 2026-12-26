@@ -2,7 +2,7 @@
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // SysupdateFeaturesFile represents sysupdate.features — Definition Files for Optional Features
 // (see https://www.freedesktop.org/software/systemd/man/sysupdate.features.html for details).

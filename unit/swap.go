@@ -2,7 +2,7 @@
 
 package unit
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // SwapFile represents systemd.swap — Swap unit configuration
 // (see https://www.freedesktop.org/software/systemd/man/systemd.swap.html for details).

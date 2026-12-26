@@ -2,7 +2,7 @@
 
 package unit
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // ScopeFile represents systemd.scope — Scope unit configuration
 // (see https://www.freedesktop.org/software/systemd/man/systemd.scope.html for details).

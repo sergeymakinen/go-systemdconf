@@ -2,7 +2,7 @@
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // RepartFile represents repart.d — Partition Definition Files for Automatic Boot-Time Repartitioning
 // (see https://www.freedesktop.org/software/systemd/man/repart.d.html for details).

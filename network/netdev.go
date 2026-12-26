@@ -2,7 +2,7 @@
 
 package network
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // NetdevFile represents systemd.netdev — Virtual Network Device configuration
 // (see https://www.freedesktop.org/software/systemd/man/systemd.netdev.html for details).

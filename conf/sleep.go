@@ -2,7 +2,7 @@
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // SleepFile represents systemd-sleep.conf, sleep.conf.d — Suspend and hibernation configuration file
 // (see https://www.freedesktop.org/software/systemd/man/systemd-sleep.conf.html for details).

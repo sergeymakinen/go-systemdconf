@@ -2,7 +2,7 @@
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // SysupdateFile represents sysupdate.d — Transfer Definition Files for Automatic Updates
 // (see https://www.freedesktop.org/software/systemd/man/sysupdate.d.html for details).

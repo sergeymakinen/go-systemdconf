@@ -1,4 +1,4 @@
-module github.com/sergeymakinen/go-systemdconf/v3/tools
+module github.com/sergeymakinen/go-systemdconf/v4/tools
 
 go 1.26.0
 

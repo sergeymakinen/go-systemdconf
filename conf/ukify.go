@@ -2,7 +2,7 @@
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // UkifyFile represents ukify — Combine components into a signed Unified Kernel Image for UEFI systems
 // (see https://www.freedesktop.org/software/systemd/man/ukify.html for details).
