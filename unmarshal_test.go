@@ -142,7 +142,7 @@ func TestUnmarshalFile(t *testing.T) {
 		},
 		Section3: struct {
 			Key Value
-		}{Key: Value{"value 1"}},
+		}{Key: Value{"value 1", "", "value 2"}},
 		Section4: []struct {
 			Key1, Key2 Value
 		}{

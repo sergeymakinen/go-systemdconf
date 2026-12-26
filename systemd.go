@@ -59,7 +59,8 @@ var (
 		{"y", year},
 		{"usec", time.Microsecond},
 		{"us", time.Microsecond},
-		{"µs", time.Microsecond},
+		{"µs", time.Microsecond}, // U+00B5, micro sign
+		{"μs", time.Microsecond}, // U+03BC, Greek mu
 	}
 	formatDurationMap = []struct {
 		String   string
@@ -100,11 +101,12 @@ func ParseDuration(s string, def time.Duration) (time.Duration, error) {
 		x    int64
 		rat  string
 		err  error
+		ok   bool
 	)
 	for {
 		s = strings.TrimLeft(s, whitespaceChars)
 		if s == "" {
-			if d == 0 {
+			if !ok {
 				return 0, ErrInvalidDuration
 			}
 			break
@@ -128,6 +130,7 @@ func ParseDuration(s string, def time.Duration) (time.Duration, error) {
 			return 0, ErrInvalidDuration
 		}
 		d += time.Duration(x) * m
+		ok = true
 		if rat != "" {
 			m /= 10
 			for _, r := range rat {
@@ -195,11 +198,12 @@ func extractUnit(s string, def time.Duration) (d time.Duration, rem string, err 
 }
 
 // FormatDuration returns a string representing the duration as defined in systemd.time (time spans).
+// The duration is truncated to microseconds, the smallest unit in systemd.
 func FormatDuration(d time.Duration) string {
 	if d == infinity {
 		return "infinity"
 	}
-	if d <= 0 {
+	if d < time.Microsecond {
 		return "0"
 	}
 	var b strings.Builder
@@ -290,9 +294,10 @@ type Entry struct {
 }
 
 // Value represents a generic systemd value as a list of strings.
+// Empty strings are kept, although they reset lists in systemd.
 type Value []string
 
-// Bool returns a first defined value parsed as a boolean.
+// Bool returns the last defined value parsed as a boolean.
 func (v Value) Bool() (bool, error) { return ParseBool(v.String()) }
 
 // BoolSlice returns a slice of defined values parsed as booleans.
@@ -308,7 +313,7 @@ func (v Value) BoolSlice() ([]bool, error) {
 	return list, nil
 }
 
-// Duration returns a first defined value parsed as a time.Duration.
+// Duration returns the last defined value parsed as a time.Duration.
 func (v Value) Duration() (time.Duration, error) { return ParseDuration(v.String(), time.Second) }
 
 // DurationSlice returns a slice of defined values parsed as time.Durations.
@@ -324,10 +329,11 @@ func (v Value) DurationSlice() ([]time.Duration, error) {
 	return list, nil
 }
 
-// String returns a first defined value, or an empty string if the value does not exist.
+// String returns the last defined value, or an empty string if the value does not exist.
+// Like in systemd, the last assignment wins for settings that take one value.
 func (v Value) String() string {
 	if len(v) == 0 {
 		return ""
 	}
-	return v[0]
+	return v[len(v)-1]
 }
