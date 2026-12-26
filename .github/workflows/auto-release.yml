@@ -10,6 +10,8 @@ jobs:
   auto_release:
     name: Auto Release
     uses: sergeymakinen/ci/.github/workflows/auto-release.yml@main
+    with:
+      commit-path: ':!tools'
     secrets: inherit
   release:
     name: Release
