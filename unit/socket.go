@@ -1,4 +1,4 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package unit
 
@@ -172,6 +172,14 @@ type SocketSection struct {
 	// Takes one of udplite, sctp or mptcp. The socket will use the UDP-Lite (IPPROTO_UDPLITE), SCTP (IPPROTO_SCTP) or MPTCP
 	// (IPPROTO_MPTCP) protocol, respectively.
 	//
+	// Also takes mptcp-auto, which is equivalent to mptcp if MPTCP is available, and otherwise falls back to TCP. MPTCP is considered
+	// unavailable if the kernel does not support it, or if it has been disabled for the network namespace via the net.mptcp.enabled
+	// sysctl. Whether MPTCP is available is checked again each time the socket is opened.
+	//
+	// This setting only applies to AF_INET and AF_INET6 sockets of a matching socket type, and is ignored for all others.
+	//
+	// Added in version 263.
+	//
 	// Added in version 229.
 	SocketProtocol systemdconf.Value
 
@@ -220,22 +228,35 @@ type SocketSection struct {
 	// Takes a boolean argument. If yes, a service instance is spawned for each incoming connection and only the connection socket
 	// is passed to it. If no, all listening sockets themselves are passed to the started service unit, and only one service unit
 	// is spawned for all connections (also see above). This value is ignored for datagram sockets and FIFOs where a single service
-	// unit unconditionally handles all incoming traffic. Defaults to no. For performance reasons, it is recommended to write
-	// new daemons only in a way that is suitable for Accept=no. A daemon listening on an AF_UNIX socket may, but does not need to,
-	// call close on the received socket before exiting. However, it must not unlink the socket from a file system. It should not
-	// invoke shutdown on sockets it got with Accept=no, but it may do so for sockets it got with Accept=yes set. Setting Accept=yes
-	// is mostly useful to allow daemons designed for usage with inetd to work unmodified with systemd socket activation.
+	// unit unconditionally handles all incoming traffic. Defaults to no.
+	//
+	// Typically, for performance sensitive services, a choice of Accept=no is preferable, since that way only the first connection
+	// will have to pay the activation resource cost. On the other hand, for sporadically used services Accept=yes can be preferable
+	// as it simplifies the implementation (as the service program code only has to process a single connection instead of handling
+	// multiple) and enables stronger security (since the various sandboxing options can be used to isolate parallel connections
+	// from each other, as each is serviced by a separate service instance and process).
+	//
+	// A service listening on an AF_UNIX socket may, but does not need to, call close on the received socket before exiting. However,
+	// it must not unlink the socket from a file system. It should not invoke shutdown on sockets it got with Accept=no, but it may
+	// do so for sockets it got with Accept=yes set.
+	//
+	// Setting Accept=yes is in particular useful for allowing daemons designed for usage with inetd to work unmodified with
+	// systemd socket activation.
 	//
 	// Note that depending on this setting the services activated by units of this type are either regular services (in case of
 	// Accept=no) or instances of templated services (in case of Accept=yes). See the Description section above for a more detailed
 	// discussion of the naming rules of triggered services.
 	//
 	// For IPv4 and IPv6 connections, the $REMOTE_ADDR environment variable will contain the remote IP address, and $REMOTE_PORT
-	// will contain the remote port. This is the same as the format used by CGI.
+	// will contain the remote port number. These two variables correspond to those defined by the CGI interface for web services
+	// (see RFC 3875).
 	//
 	// For AF_UNIX socket connections, the $REMOTE_ADDR environment variable will contain either the remote socket's file
 	// system path starting with a slash ("/") or its address in the abstract namespace starting with an at symbol ("@"). If the
 	// socket is unnamed, $REMOTE_ADDR will not be set.
+	//
+	// If Accept=yes is used, the activated service process will have set the $SO_COOKIE environment variable to the Linux socket
+	// cookie, formatted as decimal integer. The socket cookie can otherwise be acquired via getsockopt.
 	//
 	// It is recommended to set CollectMode=inactive-or-failed for service instances activated via Accept=yes, to ensure
 	// that failed connection services are cleaned up and released from memory, and do not accumulate.
@@ -367,6 +388,66 @@ type SocketSection struct {
 	// Added in version 196.
 	SmackLabelIPOut systemdconf.Value
 
+	// Set an extended attribute on the socket, in the form "NAME=VALUE". The extended attribute's name must be in the "user."
+	// namespace, i.e. begin with the four characters "user.". Specifiers are expanded in both the name and the value, see systemd.unit
+	// for details on the available specifiers. These settings may be used more than once to set multiple extended attributes;
+	// assigning the empty string resets the list.
+	//
+	// The three variables control where the extended attributes are applied: XAttrEntryPoint= sets them on the file-system
+	// inode an AF_UNIX socket is bound to (i.e. the socket node visible in the file system at the specified listening path; this
+	// only applies to AF_UNIX sockets), XAttrListen= sets them on the listening socket, and XAttrAccept= sets them on the connection
+	// sockets accepted off the listening socket (and is thus only relevant in combination with Accept="yes").
+	//
+	// This is primarily useful to tag sockets so that they can be discovered and classified by other tools. For example, Varlink
+	// entrypoint sockets are supposed to be tagged with "user.varlink=entrypoint" via XAttrEntryPoint=, which makes them
+	// discoverable via varlinkctl list-sockets, see varlinkctl.
+	//
+	// These settings require kernel support for extended attributes on socket inodes (available since Linux 7.0). Extended
+	// attributes that cannot be applied are logged at debug level and otherwise ignored.
+	//
+	// Added in version 262.
+	XAttrEntryPoint systemdconf.Value
+
+	// Set an extended attribute on the socket, in the form "NAME=VALUE". The extended attribute's name must be in the "user."
+	// namespace, i.e. begin with the four characters "user.". Specifiers are expanded in both the name and the value, see systemd.unit
+	// for details on the available specifiers. These settings may be used more than once to set multiple extended attributes;
+	// assigning the empty string resets the list.
+	//
+	// The three variables control where the extended attributes are applied: XAttrEntryPoint= sets them on the file-system
+	// inode an AF_UNIX socket is bound to (i.e. the socket node visible in the file system at the specified listening path; this
+	// only applies to AF_UNIX sockets), XAttrListen= sets them on the listening socket, and XAttrAccept= sets them on the connection
+	// sockets accepted off the listening socket (and is thus only relevant in combination with Accept="yes").
+	//
+	// This is primarily useful to tag sockets so that they can be discovered and classified by other tools. For example, Varlink
+	// entrypoint sockets are supposed to be tagged with "user.varlink=entrypoint" via XAttrEntryPoint=, which makes them
+	// discoverable via varlinkctl list-sockets, see varlinkctl.
+	//
+	// These settings require kernel support for extended attributes on socket inodes (available since Linux 7.0). Extended
+	// attributes that cannot be applied are logged at debug level and otherwise ignored.
+	//
+	// Added in version 262.
+	XAttrListen systemdconf.Value
+
+	// Set an extended attribute on the socket, in the form "NAME=VALUE". The extended attribute's name must be in the "user."
+	// namespace, i.e. begin with the four characters "user.". Specifiers are expanded in both the name and the value, see systemd.unit
+	// for details on the available specifiers. These settings may be used more than once to set multiple extended attributes;
+	// assigning the empty string resets the list.
+	//
+	// The three variables control where the extended attributes are applied: XAttrEntryPoint= sets them on the file-system
+	// inode an AF_UNIX socket is bound to (i.e. the socket node visible in the file system at the specified listening path; this
+	// only applies to AF_UNIX sockets), XAttrListen= sets them on the listening socket, and XAttrAccept= sets them on the connection
+	// sockets accepted off the listening socket (and is thus only relevant in combination with Accept="yes").
+	//
+	// This is primarily useful to tag sockets so that they can be discovered and classified by other tools. For example, Varlink
+	// entrypoint sockets are supposed to be tagged with "user.varlink=entrypoint" via XAttrEntryPoint=, which makes them
+	// discoverable via varlinkctl list-sockets, see varlinkctl.
+	//
+	// These settings require kernel support for extended attributes on socket inodes (available since Linux 7.0). Extended
+	// attributes that cannot be applied are logged at debug level and otherwise ignored.
+	//
+	// Added in version 262.
+	XAttrAccept systemdconf.Value
+
 	// Takes a boolean argument. When true, systemd will attempt to figure out the SELinux label used for the instantiated service
 	// from the information handed by the peer over the network. Note that only the security level is used from the information
 	// provided by the peer. Other parts of the resulting SELinux context originate from either the target binary that is effectively
@@ -382,12 +463,16 @@ type SocketSection struct {
 	// suffixes K, M, G are supported and are understood to the base of 1024.
 	PipeSize systemdconf.Value
 
-	// These two settings take integer values and control the mq_maxmsg field or the mq_msgsize field, respectively, when creating
-	// the message queue. Note that either none or both of these variables need to be set. See mq_setattr for details.
+	// These two settings control the mq_maxmsg field or the mq_msgsize field, respectively, when creating the message queue.
+	// MessageQueueMaxMessages= takes an integer value. MessageQueueMessageSize= takes a size in bytes, and the usual suffixes
+	// K, M, G are supported and understood to the base of 1024. Note that either none or both of these variables need to be set. See
+	// mq_setattr for details.
 	MessageQueueMaxMessages systemdconf.Value
 
-	// These two settings take integer values and control the mq_maxmsg field or the mq_msgsize field, respectively, when creating
-	// the message queue. Note that either none or both of these variables need to be set. See mq_setattr for details.
+	// These two settings control the mq_maxmsg field or the mq_msgsize field, respectively, when creating the message queue.
+	// MessageQueueMaxMessages= takes an integer value. MessageQueueMessageSize= takes a size in bytes, and the usual suffixes
+	// K, M, G are supported and understood to the base of 1024. Note that either none or both of these variables need to be set. See
+	// mq_setattr for details.
 	MessageQueueMessageSize systemdconf.Value
 
 	// Takes a boolean value. Controls whether the socket can be bound to non-local IP addresses. This is useful to configure sockets
@@ -407,6 +492,12 @@ type SocketSection struct {
 	// of the sending process in an ancillary message. Defaults to false.
 	PassCredentials systemdconf.Value
 
+	// Takes a boolean value. This controls the SO_PASSPIDFD socket option, which allows AF_UNIX sockets to receive the pidfd
+	// of the sending process in an ancillary message. Defaults to false.
+	//
+	// Added in version 258.
+	PassPIDFD systemdconf.Value
+
 	// Takes a boolean value. This controls the SO_PASSSEC socket option, which allows AF_UNIX sockets to receive the security
 	// context of the sending process in an ancillary message. Defaults to false.
 	PassSecurity systemdconf.Value
@@ -417,6 +508,12 @@ type SocketSection struct {
 	//
 	// Added in version 246.
 	PassPacketInfo systemdconf.Value
+
+	// Takes a boolean value. This controls the SO_PASSRIGHTS socket option, which when disabled prohibits the peer from sending
+	// SCM_RIGHTS ancillary messages (aka file descriptors) via AF_UNIX sockets. Defaults to true.
+	//
+	// Added in version 258.
+	AcceptFileDescriptors systemdconf.Value
 
 	// Takes one of "off", "us" (alias: "usec", "μs") or "ns" (alias: "nsec"). This controls the SO_TIMESTAMP or SO_TIMESTAMPNS
 	// socket options, and enables whether ingress network traffic shall carry timestamping metadata. Defaults to off.
@@ -559,6 +656,26 @@ type SocketSection struct {
 	//
 	// Added in version 255.
 	PollLimitBurst systemdconf.Value
+
+	// Takes a boolean argument, or "patient". May only be used when Accept=no. If enabled, job mode "lenient" instead of "replace"
+	// is used when triggering the service, which means currently activating/running units that conflict with the service won't
+	// be disturbed/brought down. Furthermore, if a conflict exists, the socket unit will wait for current job queue to complete
+	// and potentially defer the activation by then. An upper limit of total time to wait can be configured via DeferTriggerMaxSec=.
+	// If set to yes, the socket unit will fail if all jobs have finished or the timeout has been reached but the conflict remains.
+	// If patient, always wait until DeferTriggerMaxSec= elapses. Defaults to no.
+	//
+	// This setting is particularly useful if the socket unit should stay active across switch-root/soft-reboot operations
+	// while the triggered service is stopped.
+	//
+	// Added in version 258.
+	DeferTrigger systemdconf.Value
+
+	// Configures the maximum time to defer the triggering when DeferTrigger= is enabled. If the service cannot be activated
+	// within the specified time, the socket will be considered failed and get terminated. Takes a unit-less value in seconds,
+	// or a time span value such as "5min 20s". Pass "0" or "infinity" to disable the timeout logic (the default).
+	//
+	// Added in version 258.
+	DeferTriggerMaxSec systemdconf.Value
 
 	// Takes a boolean argument. Defaults to off. If enabled, file descriptors created by the socket unit are passed to ExecStartPost=,
 	// ExecStopPre=, and ExecStopPost= commands from the socket unit. The passed file descriptors can be accessed with sd_listen_fds

@@ -15,7 +15,7 @@ files:
         comment: systemd.exec — Execution environment configuration
         fields:
           - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#Paths
-          - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#Credentials
+          - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#User/Group%20Identity
           - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#Capabilities
           - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#Security
           - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#Mandatory%20Access%20Control
@@ -25,16 +25,14 @@ files:
           - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#System%20Call%20Filtering
           - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#Environment
           - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#Logging%20and%20Standard%20Input/Output
-          - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#Credentials1
+          - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#Credentials
           - https://www.freedesktop.org/software/systemd/man/systemd.exec.html#System%20V%20Compatibility
       KillOptions:
         comment: systemd.kill — Process killing procedure
         fields: https://www.freedesktop.org/software/systemd/man/systemd.kill.html#Options
       ResourceControlOptions:
         comment: systemd.resource-control — Resource control unit settings
-        fields:
-          - https://www.freedesktop.org/software/systemd/man/systemd.resource-control.html#Options
-          - https://www.freedesktop.org/software/systemd/man/systemd.resource-control.html#Deprecated%20Options
+        fields: https://www.freedesktop.org/software/systemd/man/systemd.resource-control.html#Options
   unit/service.go:
     structs:
       ServiceFile:
@@ -334,6 +332,9 @@ files:
       .DHCPv6:
         comment: the DHCP Unique Identifier (DUID) value used by DHCPv6 protocol
         fields: https://www.freedesktop.org/software/systemd/man/networkd.conf.html#%5BDHCPv6%5D%20Section%20Options
+      .DHCPRelay:
+        comment: the default setting of the DHCP relay agent
+        fields: https://www.freedesktop.org/software/systemd/man/networkd.conf.html#%5BDHCPRelay%5D%20Section%20Options
       .DHCPServer:
         comment: the default setting of the DHCP server
         fields: https://www.freedesktop.org/software/systemd/man/networkd.conf.html#%5BDHCPServer%5D%20Section%20Options
@@ -353,6 +354,9 @@ files:
         multiple: true
         comment: "[SR-IOV] section, which provides the ability to partition a single physical PCI resource into virtual PCI functions which can then be e.g. injected into a VM"
         fields: https://www.freedesktop.org/software/systemd/man/systemd.link.html#%5BSR-IOV%5D%20Section%20Options
+      .EnergyEfficientEthernet:
+        comment: the Energy Efficient Ethernet (EEE) settings of the device
+        fields: https://www.freedesktop.org/software/systemd/man/systemd.link.html#%5BEnergyEfficientEthernet%5D%20Section%20Options
   network/dnssd.go:
     name: DNSSD
     comment: |-
@@ -362,6 +366,15 @@ files:
       .Service:
         comment: discoverable network service announced in a local network with Multicast DNS broadcasts
         fields: https://www.freedesktop.org/software/systemd/man/systemd.dnssd.html#%5BService%5D%20Section%20Options
+  network/dns_delegate.go:
+    name: DNSDelegate
+    comment: |-
+      systemd.dns-delegate — DNS Server Delegation Configuration
+      (see https://www.freedesktop.org/software/systemd/man/systemd.dns-delegate.html for details)
+    structs:
+      .Delegate:
+        comment: DNS servers used for resolving the delegated domains
+        fields: https://www.freedesktop.org/software/systemd/man/systemd.dns-delegate.html#%5BDelegate%5D%20Section%20Options
   network/network.go:
     comment: |-
       systemd.network — Network configuration
@@ -412,6 +425,9 @@ files:
       .IPv6AcceptRA:
         comment: the IPv6 Router Advertisement (RA) client, if it is enabled with the IPv6AcceptRA= setting
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BIPv6AcceptRA%5D%20Section%20Options
+      .DHCPRelay:
+        comment: the DHCP relay agent settings of the interface
+        fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BDHCPRelay%5D%20Section%20Options
       .DHCPServer:
         comment: settings for the DHCP server, if enabled via the DHCPServer= option
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BDHCPServer%5D%20Section%20Options
@@ -454,89 +470,119 @@ files:
         comment: the IP over Infiniband
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BIPoIB%5D%20Section%20Options
       .QDisc:
+        multiple: true
         comment: the traffic control queueing discipline (qdisc)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BQDisc%5D%20Section%20Options
       .NetworkEmulator:
+        multiple: true
         comment: the queueing discipline (qdisc) of the network emulator
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BNetworkEmulator%5D%20Section%20Options
       .TokenBucketFilter:
+        multiple: true
         comment: the queueing discipline (qdisc) of token bucket filter (tbf)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BTokenBucketFilter%5D%20Section%20Options
       .PIE:
+        multiple: true
         comment: the queueing discipline (qdisc) of Proportional Integral controller-Enhanced (PIE)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BPIE%5D%20Section%20Options
       .FlowQueuePIE:
+        multiple: true
         comment: the queueing discipline (qdisc) of Flow Queue Proportional Integral controller-Enhanced (fq_pie)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BFlowQueuePIE%5D%20Section%20Options
       .StochasticFairBlue:
+        multiple: true
         comment: the queueing discipline (qdisc) of stochastic fair blue (sfb)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BStochasticFairBlue%5D%20Section%20Options
       .StochasticFairnessQueueing:
+        multiple: true
         comment: the queueing discipline (qdisc) of stochastic fairness queueing (sfq)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BStochasticFairnessQueueing%5D%20Section%20Options
       .BFIFO:
+        multiple: true
         comment: the queueing discipline (qdisc) of Byte limited Packet First In First Out (bfifo)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BBFIFO%5D%20Section%20Options
       .PFIFO:
+        multiple: true
         comment: the queueing discipline (qdisc) of Packet First In First Out (pfifo)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BPFIFO%5D%20Section%20Options
       .PFIFOHeadDrop:
+        multiple: true
         comment: the queueing discipline (qdisc) of Packet First In First Out Head Drop (pfifo_head_drop)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BPFIFOHeadDrop%5D%20Section%20Options
       .PFIFOFast:
+        multiple: true
         comment: the queueing discipline (qdisc) of Packet First In First Out Fast (pfifo_fast)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BPFIFOFast%5D%20Section%20Options
       .CAKE:
+        multiple: true
         comment: the queueing discipline (qdisc) of Common Applications Kept Enhanced (CAKE)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BCAKE%5D%20Section%20Options
       .ControlledDelay:
+        multiple: true
         comment: the queueing discipline (qdisc) of controlled delay (CoDel)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BControlledDelay%5D%20Section%20Options
       .DeficitRoundRobinScheduler:
+        multiple: true
         comment: the queueing discipline (qdisc) of Deficit Round Robin Scheduler (DRR)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BDeficitRoundRobinScheduler%5D%20Section%20Options
       .DeficitRoundRobinSchedulerClass:
+        multiple: true
         comment: the traffic control class of Deficit Round Robin Scheduler (DRR)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BDeficitRoundRobinSchedulerClass%5D%20Section%20Options
       .EnhancedTransmissionSelection:
+        multiple: true
         comment: the queueing discipline (qdisc) of Enhanced Transmission Selection (ETS)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BEnhancedTransmissionSelection%5D%20Section%20Options
       .GenericRandomEarlyDetection:
+        multiple: true
         comment: the queueing discipline (qdisc) of Generic Random Early Detection (GRED)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BGenericRandomEarlyDetection%5D%20Section%20Options
       .FairQueueingControlledDelay:
+        multiple: true
         comment: the queueing discipline (qdisc) of fair queuing controlled delay (FQ-CoDel)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BFairQueueingControlledDelay%5D%20Section%20Options
       .FairQueueing:
+        multiple: true
         comment: the queueing discipline (qdisc) of fair queue traffic policing (FQ)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BFairQueueing%5D%20Section%20Options
       .TrivialLinkEqualizer:
+        multiple: true
         comment: the queueing discipline (qdisc) of trivial link equalizer (teql)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BTrivialLinkEqualizer%5D%20Section%20Options
       .HierarchyTokenBucket:
+        multiple: true
         comment: the queueing discipline (qdisc) of hierarchy token bucket (htb)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BHierarchyTokenBucket%5D%20Section%20Options
       .HierarchyTokenBucketClass:
+        multiple: true
         comment: the traffic control class of hierarchy token bucket (htb)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BHierarchyTokenBucketClass%5D%20Section%20Options
       .ClassfulMultiQueueing:
+        multiple: true
         comment: the queueing discipline (qdisc) of Classful Multi Queueing (mq)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BClassfulMultiQueueing%5D%20Section%20Options
       .BandMultiQueueing:
+        multiple: true
         comment: the queueing discipline (qdisc) of Band Multi Queueing (multiq)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BBandMultiQueueing%5D%20Section%20Options
       .HeavyHitterFilter:
+        multiple: true
         comment: the queueing discipline (qdisc) of Heavy Hitter Filter (hhf)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BHeavyHitterFilter%5D%20Section%20Options
       .QuickFairQueueing:
+        multiple: true
         comment: the queueing discipline (qdisc) of Quick Fair Queueing (QFQ)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BQuickFairQueueing%5D%20Section%20Options
       .QuickFairQueueingClass:
+        multiple: true
         comment: the traffic control class of Quick Fair Queueing (qfq)
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BQuickFairQueueingClass%5D%20Section%20Options
       .BridgeVLAN:
         comment: the VLAN ID configuration of a bridge master or port
         fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BBridgeVLAN%5D%20Section%20Options
+      .MobileNetwork:
+        comment: the mobile network settings of the interface
+        fields: https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BMobileNetwork%5D%20Section%20Options
   network/netdev.go:
     comment: |-
       systemd.netdev — Virtual Network Device configuration
@@ -571,6 +617,9 @@ files:
       .GENEVE:
         comment: '[GENEVE] section, which only applies to netdevs of kind "geneve"'
         fields: https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BGENEVE%5D%20Section%20Options
+      .HSR:
+        comment: '[HSR] section, which only applies to netdevs of kind "hsr"'
+        fields: https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BHSR%5D%20Section%20Options
       .BareUDP:
         comment: '[BareUDP] section, which only applies to netdevs of kind "bareudp"'
         fields: https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BBareUDP%5D%20Section%20Options
@@ -578,18 +627,22 @@ files:
         comment: '[L2TP] section, which only applies to netdevs of kind "l2tp"'
         fields: https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BL2TP%5D%20Section%20Options
       .L2TPSession:
+        multiple: true
         comment: '[L2TPSession] section, which only applies to netdevs of kind "l2tp"'
         fields: https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BL2TPSession%5D%20Section%20Options
       .MACsec:
         comment: '[MACsec] section, which only applies to network devices of kind "macsec"'
         fields: https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BMACsec%5D%20Section%20Options
       .MACsecReceiveChannel:
+        multiple: true
         comment: '[MACsecReceiveChannel] section, which only applies to network devices of kind "macsec"'
         fields: https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BMACsecReceiveChannel%5D%20Section%20Options
       .MACsecTransmitAssociation:
+        multiple: true
         comment: '[MACsecTransmitAssociation] section, which only applies to network devices of kind "macsec"'
         fields: https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BMACsecTransmitAssociation%5D%20Section%20Options
       .MACsecReceiveAssociation:
+        multiple: true
         comment: '[MACsecReceiveAssociation] section, which only applies to network devices of kind "macsec"'
         fields: https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BMACsecReceiveAssociation%5D%20Section%20Options
       .Tunnel:
@@ -671,6 +724,15 @@ files:
       .OOM:
         comment: parameters of the systemd userspace out-of-memory (OOM) killer, systemd-oomd.service
         fields: https://www.freedesktop.org/software/systemd/man/oomd.conf.html#%5BOOM%5D%20Section%20Options
+  conf/oomd_rule.go:
+    name: OomdRule
+    comment: |-
+      *.oomrule — Ruleset files of systemd-oomd
+      (see https://www.freedesktop.org/software/systemd/man/oomd.conf.html for details)
+    structs:
+      .Rule:
+        comment: conditions and action of a systemd-oomd ruleset
+        fields: https://www.freedesktop.org/software/systemd/man/oomd.conf.html#OOM%20Rulesets
   conf/journald.go:
     comment: |-
       journald.conf, journald.conf.d, journald@.conf — Journal service configuration files
@@ -744,27 +806,56 @@ files:
         fields: https://www.freedesktop.org/software/systemd/man/pstore.conf.html#Options
   conf/sysupdate.go:
     comment: |-
-      sysupdate.d — Transfer Definition Files for Automatic Updates
-      (see https://www.freedesktop.org/software/systemd/man/sysupdate.d.html for details)
+      sysupdate.transfer, sysupdate.d — Transfer Definition Files for Automatic Updates
+      (see https://www.freedesktop.org/software/systemd/man/sysupdate.transfer.html for details)
     structs:
       .Transfer:
         comment: general properties of this transfer
-        fields: https://www.freedesktop.org/software/systemd/man/sysupdate.d.html#%5BTransfer%5D%20Section%20Options
+        fields: https://www.freedesktop.org/software/systemd/man/sysupdate.transfer.html#%5BTransfer%5D%20Section%20Options
       .Source:
         comment: properties of the transfer source
-        fields: https://www.freedesktop.org/software/systemd/man/sysupdate.d.html#%5BSource%5D%20Section%20Options
+        fields: https://www.freedesktop.org/software/systemd/man/sysupdate.transfer.html#%5BSource%5D%20Section%20Options
       .Target:
         comment: properties of the transfer target
-        fields: https://www.freedesktop.org/software/systemd/man/sysupdate.d.html#%5BTarget%5D%20Section%20Options
+        fields: https://www.freedesktop.org/software/systemd/man/sysupdate.transfer.html#%5BTarget%5D%20Section%20Options
   conf/sysupdate_features.go:
     name: SysupdateFeatures
     comment: |-
-      sysupdate.features — Definition Files for Optional Features
-      (see https://www.freedesktop.org/software/systemd/man/sysupdate.features.html for details)
+      sysupdate.feature — Definition Files for Optional Features
+      (see https://www.freedesktop.org/software/systemd/man/sysupdate.feature.html for details)
     structs:
       .Feature:
         comment: general properties of this feature
-        fields: https://www.freedesktop.org/software/systemd/man/sysupdate.features.html#%5BFeature%5D%20Section%20Options
+        fields: https://www.freedesktop.org/software/systemd/man/sysupdate.feature.html#%5BFeature%5D%20Section%20Options
+  conf/sysupdate_component.go:
+    name: SysupdateComponent
+    comment: |-
+      sysupdate.component — Definition Files for Update Components
+      (see https://www.freedesktop.org/software/systemd/man/sysupdate.component.html for details)
+    structs:
+      .Component:
+        comment: general properties of this component
+        fields: https://www.freedesktop.org/software/systemd/man/sysupdate.component.html#%5BComponent%5D%20Section%20Options
+  conf/sysext.go:
+    comment: |-
+      sysext.conf, confext.conf, sysext.conf.d, confext.conf.d — Configuration files for systemd-sysext
+      (see https://www.freedesktop.org/software/systemd/man/sysext.conf.html for details)
+    structs:
+      .SysExt:
+        comment: behavior of systemd-sysext, only used in sysext.conf
+        fields: https://www.freedesktop.org/software/systemd/man/sysext.conf.html#Options
+      .ConfExt:
+        comment: behavior of systemd-confext, only used in confext.conf
+        fields: https://www.freedesktop.org/software/systemd/man/sysext.conf.html#Options
+  conf/report_geoip.go:
+    name: ReportGeoIP
+    comment: |-
+      report-geoip.conf, report-geoip.conf.d — GeoIP report metrics configuration file
+      (see https://www.freedesktop.org/software/systemd/man/report-geoip.conf.html for details)
+    structs:
+      .GeoIP:
+        comment: behavior of systemd-report-geoip@.service, a metrics source for systemd-report
+        fields: https://www.freedesktop.org/software/systemd/man/report-geoip.conf.html#Options
   conf/ukify.go:
     comment: |-
       ukify — Combine components into a signed Unified Kernel Image for UEFI systems

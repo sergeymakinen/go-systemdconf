@@ -90,11 +90,18 @@ func FindDirectives(url string, o *FindDirectivesOptions) Page {
 	if err != nil {
 		log.Fatalf("failed to create document: %v", err)
 	}
+	refsect, headerTag := cmp.Or(opts.Refsect, "refsect1"), cmp.Or(opts.Header, "h2")
+	if id != "" {
+		headers := doc.Find("." + refsect).ChildrenFiltered(headerTag)
+		if headers.FilterFunction(func(i int, s *goquery.Selection) bool { return s.AttrOr("id", "") == id }).Length() == 0 {
+			log.Fatalf("anchor not found for %q", url)
+		}
+	}
 	p := Page{
 		Description: doc.Find(".titlepage ~ .refnamediv p").Text(),
 	}
-	doc.Find("." + cmp.Or(opts.Refsect, "refsect1") + ":has(dl.variablelist)").Each(func(i int, s *goquery.Selection) {
-		header := s.ChildrenFiltered(cmp.Or(opts.Header, "h2"))
+	doc.Find("." + refsect + ":has(dl.variablelist)").Each(func(i int, s *goquery.Selection) {
+		header := s.ChildrenFiltered(headerTag)
 		if id != "" && header.AttrOr("id", "") != id {
 			return
 		}

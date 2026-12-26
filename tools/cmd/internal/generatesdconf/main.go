@@ -93,7 +93,7 @@ func nodeToString(node *html.Node) string {
 				return indent(buf.String()) + "\n\n"
 			}
 			return buf.String() + "\n\n"
-		case "span", "code", "strong", "a", "b", "em", "ul", "li", "th", "td":
+		case "span", "code", "strong", "a", "b", "em", "ul", "ol", "li", "th", "td":
 			return buf.String()
 		case "dt":
 			return strings.TrimRight(buf.String(), "¶") + ": "
@@ -106,8 +106,6 @@ func nodeToString(node *html.Node) string {
 		case "pre", "dl":
 			return indent(buf.String()) + "\n\n"
 		default:
-			a := buf.String()
-			_ = a
 			log.Panicf("unknown tag %q", node.Data)
 		}
 	default:

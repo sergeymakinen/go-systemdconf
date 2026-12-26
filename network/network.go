@@ -1,4 +1,4 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package network
 
@@ -9,60 +9,62 @@ import "github.com/sergeymakinen/go-systemdconf/v4"
 type NetworkFile struct {
 	systemdconf.File
 
-	Match                           NetworkMatchSection                           // [Match] section, which determines if a given network file may be applied to a given interface
-	Link                            NetworkLinkSection                            // [Link] section
-	SRIOV                           []NetworkSRIOVSection                         `systemd:"SR-IOV"` // [SR-IOV] section, which provides the ability to partition a single physical PCI resource into virtual PCI functions which can then be e.g. injected into a VM
-	Network                         NetworkNetworkSection                         // [Network] section specifying how the interface should be configured
-	Address                         []NetworkAddressSection                       // [Address] section
-	Neighbor                        []NetworkNeighborSection                      // [Neighbor] section, which adds a permanent, static entry to the neighbor table (IPv6) or ARP table (IPv4) for the given hardware address on the links matched for the network
-	IPv6AddressLabel                []NetworkIPv6AddressLabelSection              // [IPv6AddressLabel] section
-	RoutingPolicyRule               []NetworkRoutingPolicyRuleSection             // [RoutingPolicyRule] section
-	NextHop                         []NetworkNextHopSection                       // [NextHop] section, which is used to manipulate entries in the kernel's "nexthop" tables
-	Route                           []NetworkRouteSection                         // [Route] section
-	DHCPv4                          NetworkDHCPv4Section                          // the DHCPv4 client, if it is enabled with the DHCP= setting
-	DHCPv6                          NetworkDHCPv6Section                          // the DHCPv6 client, if it is enabled with the DHCP= setting, or invoked by the IPv6 Router Advertisement
-	DHCPPrefixDelegation            NetworkDHCPPrefixDelegationSection            // subnet prefixes of the delegated prefixes acquired by a DHCPv6 client or by a DHCPv4 client through the 6RD option on another interface
-	IPv6AcceptRA                    NetworkIPv6AcceptRASection                    // the IPv6 Router Advertisement (RA) client, if it is enabled with the IPv6AcceptRA= setting
-	DHCPServer                      NetworkDHCPServerSection                      // settings for the DHCP server, if enabled via the DHCPServer= option
-	DHCPServerStaticLease           []NetworkDHCPServerStaticLeaseSection         // a static DHCP lease to assign a fixed IPv4 address to a specific device based on its MAC address
-	IPv6SendRA                      NetworkIPv6SendRASection                      // settings for sending IPv6 Router Advertisements and whether to act as a router, if enabled via the IPv6SendRA option
-	IPv6Prefix                      []NetworkIPv6PrefixSection                    // an IPv6 prefix that is announced via Router Advertisements
-	IPv6RoutePrefix                 []NetworkIPv6RoutePrefixSection               // an IPv6 prefix route that is announced via Router Advertisements
-	IPv6PREF64Prefix                []NetworkIPv6PREF64PrefixSection              // an IPv6 PREF64 (or NAT64) prefix that is announced via Router Advertisements
-	Bridge                          NetworkBridgeSection                          // [Bridge] section
-	BridgeFDB                       []NetworkBridgeFDBSection                     // the forwarding database table of a port and accepts the following keys
-	BridgeMDB                       []NetworkBridgeMDBSection                     // the multicast membership entries forwarding database table of a port
-	LLDP                            NetworkLLDPSection                            // the Link Layer Discovery Protocol (LLDP)
-	CAN                             NetworkCANSection                             // the Controller Area Network (CAN bus)
-	IPoIB                           NetworkIPoIBSection                           // the IP over Infiniband
-	QDisc                           NetworkQDiscSection                           // the traffic control queueing discipline (qdisc)
-	NetworkEmulator                 NetworkNetworkEmulatorSection                 // the queueing discipline (qdisc) of the network emulator
-	TokenBucketFilter               NetworkTokenBucketFilterSection               // the queueing discipline (qdisc) of token bucket filter (tbf)
-	PIE                             NetworkPIESection                             // the queueing discipline (qdisc) of Proportional Integral controller-Enhanced (PIE)
-	FlowQueuePIE                    NetworkFlowQueuePIESection                    // the queueing discipline (qdisc) of Flow Queue Proportional Integral controller-Enhanced (fq_pie)
-	StochasticFairBlue              NetworkStochasticFairBlueSection              // the queueing discipline (qdisc) of stochastic fair blue (sfb)
-	StochasticFairnessQueueing      NetworkStochasticFairnessQueueingSection      // the queueing discipline (qdisc) of stochastic fairness queueing (sfq)
-	BFIFO                           NetworkBFIFOSection                           // the queueing discipline (qdisc) of Byte limited Packet First In First Out (bfifo)
-	PFIFO                           NetworkPFIFOSection                           // the queueing discipline (qdisc) of Packet First In First Out (pfifo)
-	PFIFOHeadDrop                   NetworkPFIFOHeadDropSection                   // the queueing discipline (qdisc) of Packet First In First Out Head Drop (pfifo_head_drop)
-	PFIFOFast                       NetworkPFIFOFastSection                       // the queueing discipline (qdisc) of Packet First In First Out Fast (pfifo_fast)
-	CAKE                            NetworkCAKESection                            // the queueing discipline (qdisc) of Common Applications Kept Enhanced (CAKE)
-	ControlledDelay                 NetworkControlledDelaySection                 // the queueing discipline (qdisc) of controlled delay (CoDel)
-	DeficitRoundRobinScheduler      NetworkDeficitRoundRobinSchedulerSection      // the queueing discipline (qdisc) of Deficit Round Robin Scheduler (DRR)
-	DeficitRoundRobinSchedulerClass NetworkDeficitRoundRobinSchedulerClassSection // the traffic control class of Deficit Round Robin Scheduler (DRR)
-	EnhancedTransmissionSelection   NetworkEnhancedTransmissionSelectionSection   // the queueing discipline (qdisc) of Enhanced Transmission Selection (ETS)
-	GenericRandomEarlyDetection     NetworkGenericRandomEarlyDetectionSection     // the queueing discipline (qdisc) of Generic Random Early Detection (GRED)
-	FairQueueingControlledDelay     NetworkFairQueueingControlledDelaySection     // the queueing discipline (qdisc) of fair queuing controlled delay (FQ-CoDel)
-	FairQueueing                    NetworkFairQueueingSection                    // the queueing discipline (qdisc) of fair queue traffic policing (FQ)
-	TrivialLinkEqualizer            NetworkTrivialLinkEqualizerSection            // the queueing discipline (qdisc) of trivial link equalizer (teql)
-	HierarchyTokenBucket            NetworkHierarchyTokenBucketSection            // the queueing discipline (qdisc) of hierarchy token bucket (htb)
-	HierarchyTokenBucketClass       NetworkHierarchyTokenBucketClassSection       // the traffic control class of hierarchy token bucket (htb)
-	ClassfulMultiQueueing           NetworkClassfulMultiQueueingSection           // the queueing discipline (qdisc) of Classful Multi Queueing (mq)
-	BandMultiQueueing               NetworkBandMultiQueueingSection               // the queueing discipline (qdisc) of Band Multi Queueing (multiq)
-	HeavyHitterFilter               NetworkHeavyHitterFilterSection               // the queueing discipline (qdisc) of Heavy Hitter Filter (hhf)
-	QuickFairQueueing               NetworkQuickFairQueueingSection               // the queueing discipline (qdisc) of Quick Fair Queueing (QFQ)
-	QuickFairQueueingClass          NetworkQuickFairQueueingClassSection          // the traffic control class of Quick Fair Queueing (qfq)
-	BridgeVLAN                      NetworkBridgeVLANSection                      // the VLAN ID configuration of a bridge master or port
+	Match                           NetworkMatchSection                             // [Match] section, which determines if a given network file may be applied to a given interface
+	Link                            NetworkLinkSection                              // [Link] section
+	SRIOV                           []NetworkSRIOVSection                           `systemd:"SR-IOV"` // [SR-IOV] section, which provides the ability to partition a single physical PCI resource into virtual PCI functions which can then be e.g. injected into a VM
+	Network                         NetworkNetworkSection                           // [Network] section specifying how the interface should be configured
+	Address                         []NetworkAddressSection                         // [Address] section
+	Neighbor                        []NetworkNeighborSection                        // [Neighbor] section, which adds a permanent, static entry to the neighbor table (IPv6) or ARP table (IPv4) for the given hardware address on the links matched for the network
+	IPv6AddressLabel                []NetworkIPv6AddressLabelSection                // [IPv6AddressLabel] section
+	RoutingPolicyRule               []NetworkRoutingPolicyRuleSection               // [RoutingPolicyRule] section
+	NextHop                         []NetworkNextHopSection                         // [NextHop] section, which is used to manipulate entries in the kernel's "nexthop" tables
+	Route                           []NetworkRouteSection                           // [Route] section
+	DHCPv4                          NetworkDHCPv4Section                            // the DHCPv4 client, if it is enabled with the DHCP= setting
+	DHCPv6                          NetworkDHCPv6Section                            // the DHCPv6 client, if it is enabled with the DHCP= setting, or invoked by the IPv6 Router Advertisement
+	DHCPPrefixDelegation            NetworkDHCPPrefixDelegationSection              // subnet prefixes of the delegated prefixes acquired by a DHCPv6 client or by a DHCPv4 client through the 6RD option on another interface
+	IPv6AcceptRA                    NetworkIPv6AcceptRASection                      // the IPv6 Router Advertisement (RA) client, if it is enabled with the IPv6AcceptRA= setting
+	DHCPRelay                       NetworkDHCPRelaySection                         // the DHCP relay agent settings of the interface
+	DHCPServer                      NetworkDHCPServerSection                        // settings for the DHCP server, if enabled via the DHCPServer= option
+	DHCPServerStaticLease           []NetworkDHCPServerStaticLeaseSection           // a static DHCP lease to assign a fixed IPv4 address to a specific device based on its MAC address
+	IPv6SendRA                      NetworkIPv6SendRASection                        // settings for sending IPv6 Router Advertisements and whether to act as a router, if enabled via the IPv6SendRA option
+	IPv6Prefix                      []NetworkIPv6PrefixSection                      // an IPv6 prefix that is announced via Router Advertisements
+	IPv6RoutePrefix                 []NetworkIPv6RoutePrefixSection                 // an IPv6 prefix route that is announced via Router Advertisements
+	IPv6PREF64Prefix                []NetworkIPv6PREF64PrefixSection                // an IPv6 PREF64 (or NAT64) prefix that is announced via Router Advertisements
+	Bridge                          NetworkBridgeSection                            // [Bridge] section
+	BridgeFDB                       []NetworkBridgeFDBSection                       // the forwarding database table of a port and accepts the following keys
+	BridgeMDB                       []NetworkBridgeMDBSection                       // the multicast membership entries forwarding database table of a port
+	LLDP                            NetworkLLDPSection                              // the Link Layer Discovery Protocol (LLDP)
+	CAN                             NetworkCANSection                               // the Controller Area Network (CAN bus)
+	IPoIB                           NetworkIPoIBSection                             // the IP over Infiniband
+	QDisc                           []NetworkQDiscSection                           // the traffic control queueing discipline (qdisc)
+	NetworkEmulator                 []NetworkNetworkEmulatorSection                 // the queueing discipline (qdisc) of the network emulator
+	TokenBucketFilter               []NetworkTokenBucketFilterSection               // the queueing discipline (qdisc) of token bucket filter (tbf)
+	PIE                             []NetworkPIESection                             // the queueing discipline (qdisc) of Proportional Integral controller-Enhanced (PIE)
+	FlowQueuePIE                    []NetworkFlowQueuePIESection                    // the queueing discipline (qdisc) of Flow Queue Proportional Integral controller-Enhanced (fq_pie)
+	StochasticFairBlue              []NetworkStochasticFairBlueSection              // the queueing discipline (qdisc) of stochastic fair blue (sfb)
+	StochasticFairnessQueueing      []NetworkStochasticFairnessQueueingSection      // the queueing discipline (qdisc) of stochastic fairness queueing (sfq)
+	BFIFO                           []NetworkBFIFOSection                           // the queueing discipline (qdisc) of Byte limited Packet First In First Out (bfifo)
+	PFIFO                           []NetworkPFIFOSection                           // the queueing discipline (qdisc) of Packet First In First Out (pfifo)
+	PFIFOHeadDrop                   []NetworkPFIFOHeadDropSection                   // the queueing discipline (qdisc) of Packet First In First Out Head Drop (pfifo_head_drop)
+	PFIFOFast                       []NetworkPFIFOFastSection                       // the queueing discipline (qdisc) of Packet First In First Out Fast (pfifo_fast)
+	CAKE                            []NetworkCAKESection                            // the queueing discipline (qdisc) of Common Applications Kept Enhanced (CAKE)
+	ControlledDelay                 []NetworkControlledDelaySection                 // the queueing discipline (qdisc) of controlled delay (CoDel)
+	DeficitRoundRobinScheduler      []NetworkDeficitRoundRobinSchedulerSection      // the queueing discipline (qdisc) of Deficit Round Robin Scheduler (DRR)
+	DeficitRoundRobinSchedulerClass []NetworkDeficitRoundRobinSchedulerClassSection // the traffic control class of Deficit Round Robin Scheduler (DRR)
+	EnhancedTransmissionSelection   []NetworkEnhancedTransmissionSelectionSection   // the queueing discipline (qdisc) of Enhanced Transmission Selection (ETS)
+	GenericRandomEarlyDetection     []NetworkGenericRandomEarlyDetectionSection     // the queueing discipline (qdisc) of Generic Random Early Detection (GRED)
+	FairQueueingControlledDelay     []NetworkFairQueueingControlledDelaySection     // the queueing discipline (qdisc) of fair queuing controlled delay (FQ-CoDel)
+	FairQueueing                    []NetworkFairQueueingSection                    // the queueing discipline (qdisc) of fair queue traffic policing (FQ)
+	TrivialLinkEqualizer            []NetworkTrivialLinkEqualizerSection            // the queueing discipline (qdisc) of trivial link equalizer (teql)
+	HierarchyTokenBucket            []NetworkHierarchyTokenBucketSection            // the queueing discipline (qdisc) of hierarchy token bucket (htb)
+	HierarchyTokenBucketClass       []NetworkHierarchyTokenBucketClassSection       // the traffic control class of hierarchy token bucket (htb)
+	ClassfulMultiQueueing           []NetworkClassfulMultiQueueingSection           // the queueing discipline (qdisc) of Classful Multi Queueing (mq)
+	BandMultiQueueing               []NetworkBandMultiQueueingSection               // the queueing discipline (qdisc) of Band Multi Queueing (multiq)
+	HeavyHitterFilter               []NetworkHeavyHitterFilterSection               // the queueing discipline (qdisc) of Heavy Hitter Filter (hhf)
+	QuickFairQueueing               []NetworkQuickFairQueueingSection               // the queueing discipline (qdisc) of Quick Fair Queueing (QFQ)
+	QuickFairQueueingClass          []NetworkQuickFairQueueingClassSection          // the traffic control class of Quick Fair Queueing (qfq)
+	BridgeVLAN                      NetworkBridgeVLANSection                        // the VLAN ID configuration of a bridge master or port
+	MobileNetwork                   NetworkMobileNetworkSection                     // the mobile network settings of the interface
 }
 
 // NetworkMatchSection represents [Match] section, which determines if a given network file may be applied to a given interface
@@ -72,21 +74,21 @@ type NetworkMatchSection struct {
 
 	// A whitespace-separated list of hardware addresses. The acceptable formats are:
 	//
-	//	colon-delimited hexadecimal: Each field must be one byte. E.g. "12:34:56:78:90:ab" or "AA:BB:CC:DD:EE:FF".
+	// 	colon-delimited hexadecimal: Each field must be one byte. E.g. "12:34:56:78:90:ab" or "AA:BB:CC:DD:EE:FF".
 	//
-	//	Added in version 250.
-	//	hyphen-delimited hexadecimal: Each field must be one byte. E.g. "12-34-56-78-90-ab" or "AA-BB-CC-DD-EE-FF".
+	// 	Added in version 250.
+	// 	hyphen-delimited hexadecimal: Each field must be one byte. E.g. "12-34-56-78-90-ab" or "AA-BB-CC-DD-EE-FF".
 	//
-	//	Added in version 250.
-	//	dot-delimited hexadecimal: Each field must be two bytes. E.g. "1234.5678.90ab" or "AABB.CCDD.EEFF".
+	// 	Added in version 250.
+	// 	dot-delimited hexadecimal: Each field must be two bytes. E.g. "1234.5678.90ab" or "AABB.CCDD.EEFF".
 	//
-	//	Added in version 250.
-	//	IPv4 address format: E.g. "127.0.0.1" or "192.168.0.1".
+	// 	Added in version 250.
+	// 	IPv4 address format: E.g. "127.0.0.1" or "192.168.0.1".
 	//
-	//	Added in version 250.
-	//	IPv6 address format: E.g. "2001:0db8:85a3::8a2e:0370:7334" or "::1".
+	// 	Added in version 250.
+	// 	IPv6 address format: E.g. "2001:0db8:85a3::8a2e:0370:7334" or "::1".
 	//
-	//	Added in version 250.
+	// 	Added in version 250.
 	//
 	// The total length of each MAC address must be 4 (for IPv4 tunnel), 6 (for Ethernet), 16 (for IPv6 tunnel), or 20 (for InfiniBand).
 	// This option may appear more than once, in which case the lists are merged. If the empty string is assigned to this option,
@@ -137,7 +139,7 @@ type NetworkMatchSection struct {
 	//
 	// Example: if a .link file has the following:
 	//
-	//	Property=ID_MODEL_ID=9999 "ID_VENDOR_FROM_DATABASE=vendor name" "KEY=with \"quotation\""
+	// 	Property=ID_MODEL_ID=9999 "ID_VENDOR_FROM_DATABASE=vendor name" "KEY=with \"quotation\""
 	//
 	// then, the .link file matches only when an interface has all the above three properties.
 	//
@@ -198,6 +200,13 @@ type NetworkMatchSection struct {
 	// Added in version 237.
 	KernelVersion systemdconf.Value
 
+	// Checks whether a software version matches a certain expression. See ConditionVersion= in systemd.unit for details.
+	// When prefixed with an exclamation mark ("!"), the result is negated. If an empty string is assigned, the previously assigned
+	// value is cleared.
+	//
+	// Added in version 258.
+	Version systemdconf.Value
+
 	// Checks whether the specified credential was passed to the systemd-udevd.service service. See System and Service Credentials
 	// for details. When prefixed with an exclamation mark ("!"), the result is negated. If an empty string is assigned, the previously
 	// assigned value is cleared.
@@ -218,6 +227,13 @@ type NetworkMatchSection struct {
 	//
 	// Added in version 249.
 	Firmware systemdconf.Value
+
+	// Matches against the tags assigned to the local machine. See ConditionMachineTag= in systemd.unit for details. When prefixed
+	// with an exclamation mark ("!"), the result is negated. If an empty string is assigned, the previously assigned value is
+	// cleared.
+	//
+	// Added in version 262.
+	MachineTag systemdconf.Value
 }
 
 // NetworkLinkSection represents [Link] section
@@ -240,16 +256,17 @@ type NetworkLinkSection struct {
 	MTUBytes systemdconf.Value
 
 	// Takes a boolean. If set to true, the IPv4 ARP (low-level Address Resolution Protocol) and IPv6 NDP (Neighbor Discovery
-	// Protocol) for this interface are enabled. When unset, the kernel's default will be used.
-	//
-	// For example, disabling ARP is useful when creating multiple MACVLAN or VLAN virtual interfaces atop a single lower-level
-	// physical interface, which will then only serve as a link/"bridge" device aggregating traffic to the same physical link
-	// and not participate in the network otherwise. Defaults to unset.
+	// Protocol) for this interface are enabled. For example, disabling ARP is useful when creating multiple MACVLAN or VLAN
+	// virtual interfaces atop a single lower-level physical interface, which will then only serve as a link/"bridge" device
+	// aggregating traffic to the same physical link and not participate in the network otherwise. Defaults to unset, and enabled
+	// when the IPv4 link-local addressing is enabled in LinkLocalAddressing= or an IPv4 address with DuplicateAddressDetection=
+	// enabled is requested. Otherwise, the kernel's default will be used.
 	//
 	// Added in version 232.
 	ARP systemdconf.Value
 
-	// Takes a boolean. If set to true, the multicast flag on the device is enabled. Defaults to unset.
+	// Takes a boolean. If set to true, the multicast flag on the device is enabled. Defaults to unset and the flag is unchanged.
+	// When disabled, IPv6AcceptRA= and IPv6SendRA= cannot be enabled.
 	//
 	// Added in version 239.
 	Multicast systemdconf.Value
@@ -300,18 +317,18 @@ type NetworkLinkSection struct {
 	//
 	// The boolean value "yes" is translated as follows;
 	//
-	//	CAN devices: "carrier",
+	// 	CAN devices: "carrier",
 	//
-	//	Added in version 256.
-	//	Master devices, e.g. bond or bridge: "degraded-carrier" with RequiredFamilyForOnline=any,
+	// 	Added in version 256.
+	// 	Master devices, e.g. bond or bridge: "degraded-carrier" with RequiredFamilyForOnline=any,
 	//
-	//	Added in version 256.
-	//	Bonding port interfaces: "enslaved",
+	// 	Added in version 256.
+	// 	Bonding port interfaces: "enslaved",
 	//
-	//	Added in version 256.
-	//	Other interfaces: "degraded".
+	// 	Added in version 256.
+	// 	Other interfaces: "degraded".
 	//
-	//	Added in version 236.
+	// 	Added in version 236.
 	//
 	// This setting can be overridden by the command line option for systemd-networkd-wait-online. See systemd-networkd-wait-online.service
 	// for more details.
@@ -321,7 +338,7 @@ type NetworkLinkSection struct {
 
 	// Takes an address family. When specified, an IP address in the given family is deemed required when determining whether
 	// the link is online (including when running systemd-networkd-wait-online). Takes one of "ipv4", "ipv6", "both", or "any".
-	// Defaults to "no". Note that this option has no effect if "RequiredForOnline=no".
+	// Defaults to "any". Note that this option has no effect if "RequiredForOnline=no".
 	//
 	// Added in version 249.
 	RequiredFamilyForOnline systemdconf.Value
@@ -431,12 +448,23 @@ type NetworkNetworkSection struct {
 	// Added in version 211.
 	DHCP systemdconf.Value
 
+	// Takes one of "upstream" or "downstream". When specified, the host acts as a DHCP relay agent. When set to "upstream", the
+	// interface behaves as an upstream interface of the DHCP relay agent. When set to "downstream", the interface behaves as
+	// a downstream interface of the DHCP relay agent. To make the DHCP relay agent work, at least one upstream interface and one
+	// downstream interface must be configured on the host. This requires ServerAddress= in the [DHCPRelay] section to be configured
+	// in networkd.conf. If ServerAddress= is not configured, this setting is ignored. See networkd.conf for more details about
+	// ServerAddress= and other host-wide settings. Also, further per-interface settings can be configured in the [DHCPRelay]
+	// section described below. Defaults to unset, and the interface is not used for DHCP relay forwarding.
+	//
+	// Added in version 261.
+	DHCPRelay systemdconf.Value
+
 	// Takes a boolean. If set to "yes", DHCPv4 server will be started. Defaults to "no". Further settings for the DHCP server may
 	// be set in the [DHCPServer] section described below.
 	//
 	// Even if this is enabled, the DHCP server will not be started automatically and wait for the persistent storage being ready
-	// to load/save leases in the storage, unless RelayTarget= or PersistLeases=no are specified in the [DHCPServer] section.
-	// It will be started after systemd-networkd-persistent-storage.service is started, which calls networkctl persistent-storage
+	// to load/save leases in the storage, unless PersistLeases=no/runtime is specified in the [DHCPServer] section. It will
+	// be started after systemd-networkd-persistent-storage.service is started, which calls networkctl persistent-storage
 	// yes. See networkctl for more details.
 	//
 	// Added in version 215.
@@ -448,6 +476,10 @@ type NetworkNetworkSection struct {
 	// acquire a DHCPv4 lease).
 	//
 	// Defaults to no when KeepMaster= or Bridge= is set or when the specified MACVLAN=/MACVTAP= has Mode=passthru, or ipv6 otherwise.
+	// As WireGuard interfaces do not have a hardware address, the kernel generates the IPv6 link-local address on them in the
+	// same way as the "random" mode even when "eui64" is used, see IPv6LinkLocalAddressGenerationMode= below.
+	//
+	// When IPv4 link-local addressing is enabled, ARP= is enabled unless if it is explicitly configured.
 	//
 	// Added in version 219.
 	LinkLocalAddressing systemdconf.Value
@@ -485,20 +517,20 @@ type NetworkNetworkSection struct {
 	// Takes a boolean. If set to true, sets up the IPv4 default route bound to the interface. Defaults to false. This is useful when
 	// creating routes on point-to-point interfaces. This is equivalent to e.g. the following,
 	//
-	//	ip route add default dev veth99
+	// 	ip route add default dev veth99
 	//
 	// or,
 	//
-	//	[Route] Gateway=0.0.0.0
+	// 	[Route] Gateway=0.0.0.0
 	//
 	// Currently, there are no way to specify e.g., the table for the route configured by this setting. To configure the default
 	// route with such an additional property, please use the following instead:
 	//
-	//	[Route] Gateway=0.0.0.0 Table=1234
+	// 	[Route] Gateway=0.0.0.0 Table=1234
 	//
 	// If you'd like to create an IPv6 default route bound to the interface, please use the following:
 	//
-	//	[Route] Gateway=:: Table=1234
+	// 	[Route] Gateway=:: Table=1234
 	//
 	// Added in version 243.
 	DefaultRouteOnDevice systemdconf.Value
@@ -591,7 +623,7 @@ type NetworkNetworkSection struct {
 	// the address. To assign an IPv4 link-local address without IPv4 Address Conflict Detection, please use [Address] section
 	// to configure the address and disable DuplicateAddressDetection=.
 	//
-	//	[Address] Address=169.254.10.1/24 DuplicateAddressDetection=none
+	// 	[Address] Address=169.254.10.1/24 DuplicateAddressDetection=none
 	//
 	// If an empty string is specified, then the all previous assignments in both [Network] and [Address] sections are cleared.
 	//
@@ -600,6 +632,8 @@ type NetworkNetworkSection struct {
 
 	// The gateway address, which must be in the format described in inet_pton. This is a short-hand for a [Route] section only
 	// containing a Gateway= key. This option may be specified more than once.
+	//
+	// If an empty string is specified, then the all previous assignments in both [Network] and [Route] sections are cleared.
 	//
 	// Added in version 211.
 	Gateway systemdconf.Value
@@ -641,6 +675,8 @@ type NetworkNetworkSection struct {
 	// Domain name routing has no equivalent in the traditional glibc API, which has no concept of domain name servers limited
 	// to a specific link.
 	//
+	// This option may be specified more than once. If an empty string is assigned, then the all previous assignments are cleared.
+	//
 	// Added in version 216.
 	Domains systemdconf.Value
 
@@ -669,25 +705,33 @@ type NetworkNetworkSection struct {
 	// Added in version 256.
 	IPv4Forwarding systemdconf.Value
 
-	// Configures interface-specific host/router behaviour. Takes a boolean value. This controls the net.ipv6.conf.INTERFACE.forwarding
-	// sysctl option of the network interface. See IP Sysctl for more details about the sysctl option. Defaults to true if IPMasquerade=
-	// is enabled for IPv6 or IPv6SendRA= is enabled, otherwise the value specified to the same setting in networkd.conf will
-	// be used. If none of them are specified, the sysctl option will not be changed.
+	// Configures interface-specific host/router behaviour and, with Linux kernel 6.17 or newer, forwarding of IPv6 packets
+	// received on the interface. Takes a boolean value. This controls the net.ipv6.conf.INTERFACE.forwarding sysctl option
+	// of the network interface, and also net.ipv6.conf.INTERFACE.force_forwarding. See IP Sysctl for more details about
+	// the sysctl option. Defaults to true if IPMasquerade= is enabled for IPv6 or IPv6SendRA= is enabled, otherwise the value
+	// specified to the same setting in networkd.conf will be used. If none of them are specified, the sysctl option will not be
+	// changed.
 	//
 	// To control the global setting, use the same setting in networkd.conf.
 	//
-	// Note, unlike IPv4Forwarding=, enabling per-interface IPv6Forwarding= on two or more interfaces DOES NOT make IPv6 packets
-	// forwarded within the interfaces. This setting just controls the per-interface sysctl value, and the sysctl value is not
-	// directly correlated to whether packets are forwarded. To ensure IPv6 packets forwarded, the global setting in networkd.conf
-	// needs to be enabled.
+	// Note, with Linux kernel older than 6.17, unlike IPv4Forwarding=, enabling per-interface IPv6Forwarding= on two or more
+	// interfaces DOES NOT make IPv6 packets forwarded within the interfaces. This setting just controls the per-interface
+	// sysctl value, and the sysctl value is not directly correlated to whether packets are forwarded. To ensure IPv6 packets
+	// forwarded on such kernels, the global setting in networkd.conf needs to be enabled.
+	//
+	// With newer kernels, enabling this setting makes IPv6 packets received on the interface forwarded, even if the global setting
+	// is disabled. This also applies when the setting is implied by IPMasquerade= or IPv6SendRA=. To forward packets in both
+	// directions between interfaces, enable it on all of them. Unlike IPv4Forwarding=, disabling this setting does not stop
+	// forwarding when the global setting is enabled, as the kernel then forwards packets received on any interface. Also, the
+	// kernel resets force_forwarding on all interfaces when net.ipv6.conf.all.forwarding is set to 0.
 	//
 	// Added in version 256.
 	IPv6Forwarding systemdconf.Value
 
 	// Configures IP masquerading for the network interface. If enabled, packets forwarded from the network interface will
-	// be appear as coming from the local host. Typically, this should be enabled on the downstream interface of routers. Takes
-	// one of "ipv4", "ipv6", "both", or "no". Defaults to "no". Note that any positive boolean values such as "yes" or "true" are
-	// now deprecated. Please use one of the values above. Specifying "ipv4" or "both" implies IPv4Forwarding= settings in both
+	// appear as coming from the local host. Typically, this should be enabled on the downstream interface of routers. Takes one
+	// of "ipv4", "ipv6", "both", or "no". Defaults to "no". Note that any positive boolean values such as "yes" or "true" are now
+	// deprecated. Please use one of the values above. Specifying "ipv4" or "both" implies IPv4Forwarding= settings in both
 	// .network file for this interface and the global networkd.conf unless they are explicitly specified. Similarly for IPv6Forwarding=
 	// when "ipv6" or "both" is specified. See IPv4Forwarding=/IPv6Forwarding= in the above for the per-link settings, and
 	// networkd.conf for the global settings.
@@ -707,9 +751,15 @@ type NetworkNetworkSection struct {
 
 	// Takes a boolean. Controls IPv6 Router Advertisement (RA) reception support for the interface. If true, RAs are accepted;
 	// if false, RAs are ignored. When RAs are accepted, they may trigger the start of the DHCPv6 client if the relevant flags are
-	// set in the RA data, or if no routers are found on the link. Defaults to false for bridge devices, when IPv6Forwarding=, IPv6SendRA=,
-	// or KeepMaster= is enabled. Otherwise, enabled by default. Cannot be enabled on devices aggregated in a bond device or when
-	// link-local addressing is disabled.
+	// set in the RA data, or if no routers are found on the link.
+	//
+	// This cannot be enabled on devices aggregated in a bond device, or when IPv6 link-local addressing (see LinkLocalAddressing=)
+	// or multicasting (see Multicast=) is disabled. Note, multicasting is disabled by default for some configurations, e.g.
+	// bridge ports. Hence, in that case Multicast= needs to be explicitly enabled to make this feature usable. When IPv6SendRA=,
+	// IPv6Forwarding=, or IPMasquerade= is enabled, this feature is disabled by default, but can be overridden by explicitly
+	// enabling this setting. Note, IPv6Forwarding= may be indirectly enabled when the global setting with the same name is enabled,
+	// or when IPMasquerade= is enabled on any other interfaces. See also IPv6Forwarding= and IPMasquerade= for more details.
+	// Enabled by default otherwise.
 	//
 	// Further settings for the IPv6 RA support may be configured in the [IPv6AcceptRA] section, see below.
 	//
@@ -743,6 +793,13 @@ type NetworkNetworkSection struct {
 	//
 	// Added in version 256.
 	IPv6RetransmissionTimeSec systemdconf.Value
+
+	// Configures the maximum timeout for IPv4 Duplicate Address Detection (RFC 5227). Must be a value between 1 millisecond
+	// and 60 seconds. If set, Duplicate Address Detection takes a randomized time between 57% (4/7) and 100% of the given value.
+	// If unset, defaults to 200 milliseconds.
+	//
+	// Added in version 258.
+	IPv4DuplicateAddressDetectionTimeoutSec systemdconf.Value
 
 	// Configure IPv4 Reverse Path Filtering. If enabled, when an IPv4 packet is received, the machine will first check whether
 	// the source of the packet would be routed through the interface it came in. If there is no route to the source on that interface,
@@ -779,6 +836,14 @@ type NetworkNetworkSection struct {
 	// Added in version 248.
 	IPv4RouteLocalnet systemdconf.Value
 
+	// Takes a boolean. When enabled, the packet's firewall mark (fwmark) is included in the reverse path filter route lookup
+	// for source address validation on this interface. This is particularly useful for policy routing setups where packets
+	// may arrive with source addresses that are only valid in routing tables selected by their fwmark. When unset, the kernel's
+	// default will be used.
+	//
+	// Added in version 261.
+	IPv4SrcValidMark systemdconf.Value
+
 	// Takes a boolean. Configures proxy ARP for IPv4. Proxy ARP is the technique in which one host, usually a router, answers ARP
 	// requests intended for another machine. By "faking" its identity, the router accepts responsibility for routing packets
 	// to the "real" destination. See RFC 1027. When unset, the kernel's default will be used.
@@ -807,13 +872,14 @@ type NetworkNetworkSection struct {
 	// Added in version 234.
 	IPv6ProxyNDP systemdconf.Value
 
-	// An IPv6 address, for which Neighbour Advertisement messages will be proxied. This option may be specified more than once.
-	// systemd-networkd will add the IPv6ProxyNDPAddress= entries to the kernel's IPv6 neighbor proxy table. This setting
-	// implies IPv6ProxyNDP=yes but has no effect if IPv6ProxyNDP= has been set to false. When unset, the kernel's default will
-	// be used.
+	// Takes an IPv4 or IPv6 address for which ARP requests or Neighbour Advertisement messages will be proxied. This option may
+	// be specified more than once. systemd-networkd will add the specified address to the kernel's neighbour proxy table. For
+	// an IPv4 address, a proxy ARP entry will be added. For an IPv6 address, a proxy NDP entry will be added. When an IPv6 address
+	// is specified, IPv6ProxyNDP=yes is implied. If IPv6ProxyNDP= is explicitly disabled, IPv6 addresses specified with
+	// ProxyNeighbor= are ignored. Note, unlike IPv6, specifying an IPv4 address does not imply IPv4ProxyARP=.
 	//
-	// Added in version 233.
-	IPv6ProxyNDPAddress systemdconf.Value
+	// Added in version 262.
+	ProxyNeighbor systemdconf.Value
 
 	// Whether to enable or disable Router Advertisement sending on a link. Takes a boolean value. When enabled, prefixes configured
 	// in [IPv6Prefix] sections and routes configured in the [IPv6RoutePrefix] sections are distributed as defined in the [IPv6SendRA]
@@ -840,6 +906,15 @@ type NetworkNetworkSection struct {
 	//
 	// Added in version 239.
 	IPv6MTUBytes systemdconf.Value
+
+	// Control whether Multi-protocol Label Switching (MPLS) routing is enabled on this interface. This configures /proc/sys/net/mpls/conf/INTERFACE/input.
+	// Takes a boolean. Defaults to unset, and the kernel's default will be used.
+	//
+	// Note, systemd-networkd does not load any required kernel modules for MPLS. To enable the feature, mpls_router kernel
+	// module must be loaded before systemd-networkd.service is started. Consider adding the kernel module to modules-load.d.
+	//
+	// Added in version 258.
+	MPLSRouting systemdconf.Value
 
 	// Takes a boolean value. When enabled, the current master interface index will not be changed, and BatmanAdvanced=, Bond=,
 	// Bridge=, and VRF= settings are ignored. This may be useful when a netdev with a master interface is created by another program,
@@ -868,62 +943,62 @@ type NetworkNetworkSection struct {
 	// Added in version 211.
 	VRF systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	IPoIB systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	IPVLAN systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	IPVTAP systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	MACsec systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	MACVLAN systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	MACVTAP systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	Tunnel systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	VLAN systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	VXLAN systemdconf.Value
 
-	// The name of an IPoIB, IPVLAN, IPVTAP, MACsec, MACVLAN, MACVTAP, tunnel, VLAN, VXLAN, or Xfrm to be created on the link. See
-	// systemd.netdev. This option may be specified more than once.
+	// Takes a space-separated list of stacked netdevs to be created on the interface. See systemd.netdev. This option may be
+	// specified more than once. If an empty string is specified, previous assignments for all netdev types are cleared.
 	//
 	// Added in version 211.
 	Xfrm systemdconf.Value
@@ -978,7 +1053,7 @@ type NetworkNetworkSection struct {
 	IgnoreCarrierLoss systemdconf.Value
 
 	// Takes a boolean or one of "static", "dynamic-on-stop", and "dynamic". When "static", systemd-networkd will not drop
-	// statically configured addresses and routes on starting up process. When "dynamic-on-stop", the dynamically configurad
+	// statically configured addresses and routes on starting up process. When "dynamic-on-stop", the dynamically configured
 	// addresses and routes, such as DHCPv4, DHCPv6, SLAAC, and IPv4 link-local address, will not be dropped when systemd-networkd
 	// is being stopped. When "dynamic", the dynamically configured addresses and routes will never be dropped, and the lifetime
 	// of DHCPv4 leases will be ignored. This is contrary to the DHCP specification, but may be the best choice if, e.g., the root
@@ -1007,7 +1082,7 @@ type NetworkAddressSection struct {
 
 	// Takes an IPv4 address or boolean value. The address must be in the format described in inet_pton. If set to true, then the
 	// IPv4 broadcast address will be derived from the Address= setting. If set to false, then the broadcast address will not be
-	// set. Defaults to true, except for wireguard interfaces, where it default to false.
+	// set. Defaults to true, except for wireguard interfaces, where it defaults to false.
 	//
 	// Added in version 211.
 	Broadcast systemdconf.Value
@@ -1051,6 +1126,8 @@ type NetworkAddressSection struct {
 	// "ipv6", performs IPv6 Duplicate Address Detection. See RFC 4862. Defaults to "ipv4" for IPv4 link-local addresses (169.254.0.0/16),
 	// "ipv6" for IPv6 addresses, and "none" otherwise.
 	//
+	// When enabled, regardless implicitly or not, ARP= is enabled unless it is explicitly configured.
+	//
 	// Added in version 232.
 	DuplicateAddressDetection systemdconf.Value
 
@@ -1085,30 +1162,30 @@ type NetworkAddressSection struct {
 	// not available yet, with netlabelctl, and the per-interface configuration with systemd-networkd once the interfaces
 	// appear later. Currently this feature is only implemented for SELinux.
 	//
-	// The option expects a single NetLabel label. The label must conform to lexical restrictions of LSM labels. When an interface
-	// is configured with IP addresses, the addresses and subnetwork masks will be appended to the NetLabel Fallback Peer Labeling
-	// rules. They will be removed when the interface is deconfigured. Failures to manage the labels will be ignored.
+	// The option expects a single NetLabel label. The label must conform to lexicographic restrictions of LSM labels. When an
+	// interface is configured with IP addresses, the addresses and subnetwork masks will be appended to the NetLabel Fallback
+	// Peer Labeling rules. They will be removed when the interface is deconfigured. Failures to manage the labels will be ignored.
 	//
-	//	Warning
+	// 	Warning
 	//
-	//	Once labeling is enabled for network traffic, a lot of LSM access control points in Linux networking stack go from dormant
-	//	to active. Care should be taken to avoid getting into a situation where for example remote connectivity is broken, when
-	//	the security policy has not been updated to consider LSM per-packet access controls and no rules would allow any network
-	//	traffic. Also note that additional configuration with netlabelctl is needed.
+	// 	Once labeling is enabled for network traffic, a lot of LSM access control points in Linux networking stack go from dormant
+	// 	to active. Care should be taken to avoid getting into a situation where for example remote connectivity is broken, when
+	// 	the security policy has not been updated to consider LSM per-packet access controls and no rules would allow any network
+	// 	traffic. Also note that additional configuration with netlabelctl is needed.
 	//
 	// Example:
 	//
-	//	[Address] NetLabel=system_u:object_r:localnet_peer_t:s0
+	// 	[Address] NetLabel=system_u:object_r:localnet_peer_t:s0
 	//
 	// With the example rules applying for interface "eth0", when the interface is configured with an IPv4 address of 10.0.0.123/8,
 	// systemd-networkd performs the equivalent of netlabelctl operation
 	//
-	//	netlabelctl unlbl add interface eth0 address:10.0.0.0/8 label:system_u:object_r:localnet_peer_t:s0
+	// 	netlabelctl unlbl add interface eth0 address:10.0.0.0/8 label:system_u:object_r:localnet_peer_t:s0
 	//
 	// and the reverse operation when the IPv4 address is deconfigured. The configuration can be used with LSM rules; in case of
 	// SELinux to allow a SELinux domain to receive data from objects of SELinux "peer" class. For example:
 	//
-	//	type localnet_peer_t; allow my_server_t localnet_peer_t:peer recv;
+	// 	type localnet_peer_t; allow my_server_t localnet_peer_t:peer recv;
 	//
 	// The effect of the above configuration and rules (in absence of other rules as may be the case) is to only allow "my_server_t"
 	// (and nothing else) to receive data from local subnet 10.0.0.0/8 of interface "eth0".
@@ -1124,18 +1201,18 @@ type NetworkAddressSection struct {
 	//
 	// This option expects a whitespace separated list of NFT set definitions. Each definition consists of a colon-separated
 	// tuple of source type (one of "address", "prefix" or "ifindex"), NFT address family (one of "arp", "bridge", "inet", "ip",
-	// "ip6", or "netdev"), table name and set name. The names of tables and sets must conform to lexical restrictions of NFT table
-	// names. The type of the element used in the NFT filter must match the type implied by the directive ("address", "prefix" or
-	// "ifindex") and address type (IPv4 or IPv6) as shown in the table below.
+	// "ip6", or "netdev"), table name and set name. The names of tables and sets must conform to lexicographic restrictions of
+	// NFT table names. The type of the element used in the NFT filter must match the type implied by the directive ("address", "prefix"
+	// or "ifindex") and address type (IPv4 or IPv6) as shown in the table below.
 	//
-	//	+-------------+-----------------+--------------------------------+
-	//	| SOURCE TYPE |   DESCRIPTION   |  CORRESPONDING NFT TYPE NAME   |
-	//	+-------------+-----------------+--------------------------------+
-	//	| "address"   | host IP address | "ipv4_addr" or "ipv6_addr"     |
-	//	| "prefix"    | network prefix  | "ipv4_addr" or "ipv6_addr",    |
-	//	|             |                 | with "flags interval"          |
-	//	| "ifindex"   | interface index | "iface_index"                  |
-	//	+-------------+-----------------+--------------------------------+
+	// 	+-------------+-----------------+-----------------------------+
+	// 	| SOURCE TYPE |   DESCRIPTION   | CORRESPONDING NFT TYPE NAME |
+	// 	+-------------+-----------------+-----------------------------+
+	// 	| "address"   | host IP address | "ipv4_addr" or "ipv6_addr"  |
+	// 	| "prefix"    | network prefix  | "ipv4_addr" or "ipv6_addr", |
+	// 	|             |                 | with "flags interval"       |
+	// 	| "ifindex"   | interface index | "iface_index"               |
+	// 	+-------------+-----------------+-----------------------------+
 	//
 	// When an interface is configured with IP addresses, the addresses, subnetwork masks or interface index will be appended
 	// to the NFT sets. The information will be removed when the interface is deconfigured. systemd-networkd only inserts elements
@@ -1144,12 +1221,12 @@ type NetworkAddressSection struct {
 	//
 	// Example:
 	//
-	//	[Address] NFTSet=prefix:netdev:filter:eth_ipv4_prefix
+	// 	[Address] NFTSet=prefix:netdev:filter:eth_ipv4_prefix
 	//
 	// Corresponding NFT rules:
 	//
-	//	table netdev filter { set eth_ipv4_prefix { type ipv4_addr flags interval } chain eth_ingress { type filter hook ingress
-	//	device "eth0" priority filter; policy drop; ip daddr != @eth_ipv4_prefix drop accept } }
+	// 	table netdev filter { set eth_ipv4_prefix { type ipv4_addr flags interval } chain eth_ingress { type filter hook ingress
+	// 	device "eth0" priority filter; policy drop; ip daddr != @eth_ipv4_prefix drop accept } }
 	//
 	// Added in version 255.
 	NFTSet systemdconf.Value
@@ -1359,7 +1436,8 @@ type NetworkRouteSection struct {
 	systemdconf.Section
 
 	// Takes the gateway address or the special values "_dhcp4" and "_ipv6ra". If "_dhcp4" or "_ipv6ra" is set, then the gateway
-	// address provided by DHCPv4 or IPv6 RA is used.
+	// address provided by DHCPv4 or IPv6 RA is used. When"_dhcp4", the acquired DHCPv4 address will be used as the preferred source
+	// address of the route, unless it is explicitly configured in PreferredSource=.
 	//
 	// Added in version 211.
 	Gateway systemdconf.Value
@@ -1413,7 +1491,9 @@ type NetworkRouteSection struct {
 	// Added in version 219.
 	Scope systemdconf.Value
 
-	// The preferred source address of the route. The address must be in the format described in inet_pton.
+	// The preferred source address of the route. Takes "no" or an address in the format described in inet_pton. If Gateway=_dhcp4
+	// is specified, defaults to the acquired DHCPv4 address. Otherwise, defaults to unset. The value "no" may be useful to configure
+	// a route with Gateway=_dhcp4 without setting preferred source route address.
 	//
 	// Added in version 227.
 	PreferredSource systemdconf.Value
@@ -1493,16 +1573,21 @@ type NetworkRouteSection struct {
 	// Added in version 252.
 	TCPCongestionControlAlgorithm systemdconf.Value
 
-	// Specifies the TCP Retransmission Timeout (RTO) for the route. Takes time values in seconds. This value specifies the timeout
-	// of an alive TCP connection, when retransmissions remain unacknowledged. When unset, the kernel's default will be used.
+	// Specifies the minimum TCP Retransmission Timeout (RTO) for the route, which is how long TCP waits at least before retransmitting
+	// unacknowledged data. Takes a timespan (if no unit is specified, the value is in seconds), e.g. "10ms" or "0.2". The value
+	// is rounded up to whole milliseconds. When unset, the kernel's default will be used.
 	//
 	// Added in version 255.
 	TCPRetransmissionTimeoutSec systemdconf.Value
 
 	// Configures multipath route. Multipath routing is the technique of using multiple alternative paths through a network.
-	// Takes gateway address. Optionally, takes a network interface name or index separated with "@", and a weight in 1..256 for
-	// this multipath route separated with whitespace. This setting can be specified multiple times. If an empty string is assigned,
-	// then the all previous assignments are cleared.
+	// Takes a gateway address and/or a network interface name or index (prefixed with "@"). At least one of these must be specified.
+	// Optionally, a weight in 1..256 can be specified, separated with whitespace. This setting can be specified multiple times.
+	// If an empty string is assigned, then all previous assignments are cleared.
+	//
+	// Examples:
+	//
+	// 	MultiPathRoute=10.0.0.1@eth0 20 MultiPathRoute=192.168.1.1 50 MultiPathRoute=@wg0 15 MultiPathRoute=2001:db8::1@eth0
 	//
 	// Added in version 245.
 	MultiPathRoute systemdconf.Value
@@ -1527,18 +1612,29 @@ type NetworkDHCPv4Section struct {
 	RequestAddress systemdconf.Value
 
 	// When true (the default), the machine's hostname (or the value specified with Hostname=, described below) will be sent
-	// to the DHCP server. Note that the hostname must consist only of 7-bit ASCII lower-case characters and no spaces or dots,
-	// and be formatted as a valid DNS domain name. Otherwise, the hostname is not sent even if this option is true.
+	// to the DHCP server. Note that the hostname must consist only of 7-bit ASCII lower-case characters and no spaces, and be formatted
+	// as a valid DNS domain name. A single-label hostname is sent as DHCP option 12 (Host Name, RFC 2132); a multi-label hostname
+	// (FQDN) is sent instead as DHCP option 81 (Client FQDN, RFC 4702). Otherwise, the hostname is not sent even if this option
+	// is true.
 	//
 	// Added in version 215.
 	SendHostname systemdconf.Value
 
 	// Use this value for the hostname which is sent to the DHCP server, instead of machine's hostname. Note that the specified
-	// hostname must consist only of 7-bit ASCII lower-case characters and no spaces or dots, and be formatted as a valid DNS domain
-	// name.
+	// hostname must consist only of 7-bit ASCII lower-case characters and no spaces, and be formatted as a valid DNS domain name.
+	// Multi-label hostnames (FQDNs) are acceptable; see SendHostname= above for details.
 	//
 	// Added in version 223.
 	Hostname systemdconf.Value
+
+	// Takes a boolean. When true (the default) and the machine's hostname is sent to the DHCP server, the hostname sent by the running
+	// DHCP client is updated when the machine's hostname is changed, and the lease is renewed immediately to send the new hostname.
+	// When false, the hostname known when the interface was configured is sent until the interface is reconfigured. Disabling
+	// this may be useful when the DHCP server provides different settings depending on the hostname sent by the client. This setting
+	// has no effect when SendHostname=no, Hostname=, or Anonymize=yes is specified.
+	//
+	// Added in version 263.
+	SendHostnameUpdates systemdconf.Value
 
 	// When configured, the specified Manufacturer Usage Description (MUD) URL will be sent to the DHCPv4 server. Takes a URL
 	// of length up to 255 characters. A superficial verification that the string is a valid URL will be performed. DHCPv4 clients
@@ -1553,7 +1649,8 @@ type NetworkDHCPv4Section struct {
 
 	// The DHCPv4 client identifier to use. Takes one of mac or duid. If set to mac, the MAC address of the link is used. If set to duid,
 	// an RFC4361-compliant Client ID, which is the combination of IAID and DUID, is used. IAID can be configured by IAID=. DUID
-	// can be configured by DUIDType= and DUIDRawData=. Defaults to duid.
+	// can be configured by DUIDType= and DUIDRawData=. When Anonymize= is enabled, mac is unconditionally used and the specified
+	// value will be ignored. When unspecified, the value specified in the same setting in networkd.conf will be used.
 	//
 	// Added in version 220.
 	ClientIdentifier systemdconf.Value
@@ -1647,6 +1744,12 @@ type NetworkDHCPv4Section struct {
 	//
 	// Added in version 253.
 	SocketPriority systemdconf.Value
+
+	// Takes a boolean. When enabled, the DHCPv4 client will be configured to communicate with BOOTP servers, rather than with
+	// DHCP servers. Defaults to off.
+	//
+	// Added in version 258.
+	BOOTP systemdconf.Value
 
 	// Specifies the label for the IPv4 address received from the DHCP server. The label must be a 7-bit ASCII string with a length
 	// of 1…15 characters. Defaults to unset.
@@ -1796,7 +1899,7 @@ type NetworkDHCPv4Section struct {
 	// Takes "none", or one of the reject types: "unreachable", "prohibit", "blackhole", or "throw". If a reject type is specified,
 	// the reject route corresponding to the acquired 6RD prefix will be configured. For example, when "unreachable",
 	//
-	//	unreachable 2001:db8::/56 dev lo proto dhcp metric 1024 pref medium
+	// 	unreachable 2001:db8::/56 dev lo proto dhcp metric 1024 pref medium
 	//
 	// will be configured. See RFC 7084. If "none" is specified, such route will not be configured. This may be useful when custom
 	// firewall rules that handle packets for unassigned subnets will be configured. Defaults to "unreachable".
@@ -1956,13 +2059,22 @@ type NetworkDHCPv6Section struct {
 	// Takes "none" or one of the reject types: "unreachable", "prohibit", "blackhole", or "throw". If a reject type is specified,
 	// the reject route corresponding to the delegated prefix will be configured. For example, when "unreachable",
 	//
-	//	unreachable 2001:db8::/56 dev lo proto dhcp metric 1024 pref medium
+	// 	unreachable 2001:db8::/56 dev lo proto dhcp metric 1024 pref medium
 	//
 	// will be configured. See RFC 7084. If "none" is specified, such route will not be configured. This may be useful when custom
 	// firewall rules that handle packets for unassigned subnets will be configured. Defaults to "unreachable".
 	//
 	// Added in version 257.
 	UnassignedSubnetPolicy systemdconf.Value
+
+	// The table identifier for routes installed by the DHCPv6 client, e.g. unreachable routes for delegated prefixes. Takes
+	// one of the predefined names "default", "main", and "local", names defined in RouteTable= in networkd.conf, or a number
+	// between 1…4294967295.
+	//
+	// When used in combination with VRF=, the VRF's routing table is used when this parameter is not specified.
+	//
+	// Added in version 261.
+	RouteTable systemdconf.Value
 
 	// Takes a boolean. The DHCPv6 client can obtain configuration parameters from a DHCPv6 server through a rapid two-message
 	// exchange (solicit and reply). When the rapid commit option is set by both the DHCPv6 client and the DHCPv6 server, the two-message
@@ -1987,6 +2099,11 @@ type NetworkDHCPv6Section struct {
 	// Added in version 255.
 	Hostname systemdconf.Value
 
+	// As in the [DHCPv4] section, but for the DHCPv6 client. This setting has no effect when SendHostname=no or Hostname= is specified.
+	//
+	// Added in version 263.
+	SendHostnameUpdates systemdconf.Value
+
 	// When true (the default), the IP addresses provided by the DHCPv6 server will be assigned.
 	//
 	// Added in version 248.
@@ -1997,6 +2114,11 @@ type NetworkDHCPv6Section struct {
 	//
 	// Added in version 254.
 	UseCaptivePortal systemdconf.Value
+
+	// When true, the timezone received from the DHCPv6 server will be set as timezone of the local system. Defaults to false.
+	//
+	// Added in version 263.
+	UseTimezone systemdconf.Value
 
 	// When true (the default), the client will request the DHCPv6 server to delegate prefixes. If the server provides prefixes
 	// to be delegated, then subnets of the prefixes are assigned to the interfaces that have DHCPPrefixDelegation=yes. See
@@ -2020,6 +2142,11 @@ type NetworkDHCPv6Section struct {
 	//
 	// Added in version 243.
 	UseNTP systemdconf.Value
+
+	// As in the [DHCPv4] section.
+	//
+	// Added in version 243.
+	UseSIP systemdconf.Value
 
 	// As in the [DHCPv4] section.
 	//
@@ -2079,7 +2206,8 @@ type NetworkDHCPPrefixDelegationSection struct {
 
 	// Takes a boolean. When enabled, and IPv6SendRA= in [Network] section is enabled, the delegated prefixes are distributed
 	// through the IPv6 Router Advertisement. This setting will be ignored when the DHCPPrefixDelegation= setting is enabled
-	// on the upstream interface. Defaults to yes.
+	// on the upstream interface. When a delegated prefix is replaced, the old one is still advertised with zero lifetimes for
+	// as long as hosts may use it, as required by RFC 9096, so that they stop using it right away. Defaults to yes.
 	//
 	// Added in version 247.
 	Announce systemdconf.Value
@@ -2137,33 +2265,33 @@ type NetworkIPv6AcceptRASection struct {
 	// Specifies an optional address generation mode for the Stateless Address Autoconfiguration (SLAAC). The following values
 	// are supported:
 	//
-	//	eui64: The EUI-64 algorithm will be used to generate an address for that prefix. Only supported by Ethernet or InfiniBand
-	//	interfaces.
+	// 	eui64: The EUI-64 algorithm will be used to generate an address for that prefix. Only supported by Ethernet or InfiniBand
+	// 	interfaces.
 	//
-	//	Added in version 250.
-	//	static:ADDRESS: An IPv6 address must be specified after a colon (":"), and the lower bits of the supplied address are combined
-	//	with the upper bits of a prefix received in a Router Advertisement (RA) message to form a complete address. Note that if multiple
-	//	prefixes are received in an RA message, or in multiple RA messages, addresses will be formed from each of them using the supplied
-	//	address. This mode implements SLAAC but uses a static interface identifier instead of an identifier generated by using
-	//	the EUI-64 algorithm. Because the interface identifier is static, if Duplicate Address Detection detects that the computed
-	//	address is a duplicate (in use by another node on the link), then this mode will fail to provide an address for that prefix.
-	//	If an IPv6 address without mode is specified, then "static" mode is assumed.
+	// 	Added in version 250.
+	// 	static:ADDRESS: An IPv6 address must be specified after a colon (":"), and the lower bits of the supplied address are combined
+	// 	with the upper bits of a prefix received in a Router Advertisement (RA) message to form a complete address. Note that if multiple
+	// 	prefixes are received in an RA message, or in multiple RA messages, addresses will be formed from each of them using the supplied
+	// 	address. This mode implements SLAAC but uses a static interface identifier instead of an identifier generated by using
+	// 	the EUI-64 algorithm. Because the interface identifier is static, if Duplicate Address Detection detects that the computed
+	// 	address is a duplicate (in use by another node on the link), then this mode will fail to provide an address for that prefix.
+	// 	If an IPv6 address without "static" is specified, then "static" mode is assumed.
 	//
-	//	Added in version 250.
-	//	prefixstable[:ADDRESS][,UUID]: The algorithm specified in RFC 7217 will be used to generate interface identifiers.
-	//	This mode can optionally take an IPv6 address separated with a colon (":"). If an IPv6 address is specified, then an interface
-	//	identifier is generated only when a prefix received in an RA message matches the supplied address.
+	// 	Added in version 250.
+	// 	prefixstable[:ADDRESS][,UUID]: The algorithm specified in RFC 7217 will be used to generate interface identifiers.
+	// 	This mode can optionally take an IPv6 address separated with a colon (":"). If an IPv6 address is specified, then an interface
+	// 	identifier is generated only when a prefix received in an RA message matches the supplied address.
 	//
-	//	 This mode can also optionally take a non-null UUID in the format which sd_id128_from_string() accepts, e.g. "86b123b969ba4b7eb8b3d8605123525a"
-	//	or "86b123b9-69ba-4b7e-b8b3-d8605123525a". If a UUID is specified, the value is used as the secret key to generate interface
-	//	identifiers. If not specified, then an application specific ID generated with the system's machine-ID will be used as
-	//	the secret key. See sd-id128, sd_id128_from_string, and sd_id128_get_machine.
+	// 	 This mode can also optionally take a non-null UUID in the format which sd_id128_from_string() accepts, e.g. "86b123b969ba4b7eb8b3d8605123525a"
+	// 	or "86b123b9-69ba-4b7e-b8b3-d8605123525a". If a UUID is specified, the value is used as the secret key to generate interface
+	// 	identifiers. If not specified, then an application specific ID generated with the system's machine-ID will be used as
+	// 	the secret key. See sd-id128, sd_id128_from_string, and sd_id128_get_machine.
 	//
-	//	 Note that the "prefixstable" algorithm uses both the interface name and MAC address as input to the hash to compute the
-	//	interface identifier, so if either of those are changed the resulting interface identifier (and address) will be changed,
-	//	even if the prefix received in the RA message has not been changed.
+	// 	 Note that the "prefixstable" algorithm uses both the interface name and MAC address as input to the hash to compute the
+	// 	interface identifier, so if either of those are changed the resulting interface identifier (and address) will be changed,
+	// 	even if the prefix received in the RA message has not been changed.
 	//
-	//	Added in version 250.
+	// 	Added in version 250.
 	//
 	// If no address generation mode is specified (which is the default), or a received prefix does not match any of the addresses
 	// provided in "prefixstable" mode, then the EUI-64 algorithm will be used for Ethernet or InfiniBand interfaces, otherwise
@@ -2173,7 +2301,7 @@ type NetworkIPv6AcceptRASection struct {
 	//
 	// Examples:
 	//
-	//	Token=eui64 Token=::1a:2b:3c:4d Token=static:::1a:2b:3c:4d Token=prefixstable Token=prefixstable:2002:da8:1::
+	// 	Token=eui64 Token=::1a:2b:3c:4d Token=static:::1a:2b:3c:4d Token=prefixstable Token=prefixstable:2002:da8:1::
 	//
 	// Added in version 250.
 	Token systemdconf.Value
@@ -2345,6 +2473,63 @@ type NetworkIPv6AcceptRASection struct {
 	NFTSet systemdconf.Value
 }
 
+// NetworkDHCPRelaySection represents the DHCP relay agent settings of the interface
+// (see https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BDHCPRelay%5D%20Section%20Options for details).
+type NetworkDHCPRelaySection struct {
+	systemdconf.Section
+
+	// Takes an IPv4 address. The specified address is used as the source IP address of packets forwarded to the upstream DHCP server.
+	// The address may also be used for the Server Identifier Override sub-option and the Link Selection sub-option in the Relay
+	// Agent Information option appended to DHCP messages forwarded to the upstream DHCP server. This setting applies to both
+	// upstream and downstream interfaces. Defaults to unset. If unset, a statically configured IPv4 address in the .network
+	// file is selected automatically. When multiple static IPv4 addresses are configured, it is recommended to specify this
+	// setting explicitly.
+	//
+	// Added in version 261.
+	AgentAddress systemdconf.Value
+
+	// Takes an IPv4 address. The specified address is set to the "giaddr" field of the DHCP message header when the DHCP message
+	// is forwarded to the upstream DHCP server. This is used only when DHCPRelay=downstream, and ignored otherwise. Defaults
+	// to unset, and the same address specified with AgentAddress= will be used.
+	//
+	// Added in version 261.
+	GatewayAddress systemdconf.Value
+
+	// Specifies the circuit ID of the downstream interface. This is set as the Circuit ID sub-option in the Relay Agent Information
+	// option in the forwarded DHCP message. Takes a data type and data separated with a colon ("type:value"). The type takes one
+	// of "uint8", "uint16", "uint32", "ipv4address", "ipv6address", or "string". Special characters in the data string may
+	// be escaped using C-style escapes. This is used only when DHCPRelay=downstream, and ignored otherwise. If unset, the name
+	// of the interface will be used.
+	//
+	// Added in version 261.
+	CircuitId systemdconf.Value
+
+	// Specifies a unique identifier used by the DHCP server to select the downstream subnet independently of giaddr. This value
+	// is used as the Virtual Subnet Selection sub-option in the Relay Agent Information option in the forwarded DHCP message.
+	// Takes a value in the same format as CircuitId=. This is used only when DHCPRelay=downstream, and ignored otherwise. Defaults
+	// to unset, and the sub-option is not set.
+	//
+	// Added in version 261.
+	VirtualSubnetSelection systemdconf.Value
+
+	// Specifies an extra sub-option in the Relay Agent Information option, which is appended to DHCP messages forwarded to the
+	// upstream DHCP server. Takes a sub-option code, data type, and data separated with a colon ("code:type:value"). The code
+	// is an integer in 1…254. See CircuitId= in the above for the acceptable type and data. This setting can be specified multiple
+	// times. When an empty string is specified, all previous assignments are cleared. This is used only when DHCPRelay=downstream,
+	// and ignored otherwise. Defaults to unset, and no extra sub-option will be appended.
+	//
+	// Added in version 261.
+	ExtraOption systemdconf.Value
+
+	// Specifies the priority of the upstream interface. Takes an integer value. When the host has multiple upstream interfaces,
+	// the upstream interface with the highest (largest) priority will be used for forwarding DHCP messages to the upstream DHCP
+	// server. When multiple interfaces have the same priority, which interface is used is unspecified. This is used only when
+	// DHCPRelay=upstream, and ignored otherwise. Defaults to zero.
+	//
+	// Added in version 261.
+	InterfacePriority systemdconf.Value
+}
+
 // NetworkDHCPServerSection represents settings for the DHCP server, if enabled via the DHCPServer= option
 // (see https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BDHCPServer%5D%20Section%20Options for details).
 type NetworkDHCPServerSection struct {
@@ -2357,15 +2542,15 @@ type NetworkDHCPServerSection struct {
 	//
 	// This implies Address= in [Network] or [Address] section with the same address and prefix length. That is,
 	//
-	//	[Network] DHCPServer=yes Address=192.168.0.1/24 Address=192.168.0.2/24 [DHCPServer] ServerAddress=192.168.0.1/24
+	// 	[Network] DHCPServer=yes Address=192.168.0.1/24 Address=192.168.0.2/24 [DHCPServer] ServerAddress=192.168.0.1/24
 	//
 	// or
 	//
-	//	[Network] DHCPServer=yes [Address] Address=192.168.0.1/24 [Address] Address=192.168.0.2/24 [DHCPServer] ServerAddress=192.168.0.1/24
+	// 	[Network] DHCPServer=yes [Address] Address=192.168.0.1/24 [Address] Address=192.168.0.2/24 [DHCPServer] ServerAddress=192.168.0.1/24
 	//
 	// are equivalent to the following:
 	//
-	//	[Network] DHCPServer=yes Address=192.168.0.2/24 [DHCPServer] ServerAddress=192.168.0.1/24
+	// 	[Network] DHCPServer=yes Address=192.168.0.2/24 [DHCPServer] ServerAddress=192.168.0.1/24
 	//
 	// Since version 255, like the Address= setting in [Network] or [Address] section, this also supports a null address, e.g.
 	// "0.0.0.0/24", and an unused address will be automatically selected. For more details about the automatic address selection,
@@ -2558,6 +2743,23 @@ type NetworkDHCPServerSection struct {
 	// Added in version 226.
 	Timezone systemdconf.Value
 
+	// Takes a boolean. Configures whether the DHCP leases handed out to clients shall contain domain name information (DHCP
+	// option 15). Defaults to "no".
+	//
+	// Added in version 259.
+	EmitDomain systemdconf.Value
+
+	// Takes a domain name (such as "example.com") to pass to DHCP clients. This configures the DNS default domain for DHCP clients.
+	// When set, DHCP clients will use this as their DNS search domain.
+	//
+	// When EmitDomain=yes is set but Domain= is not configured, the domain name will be automatically derived from the system's
+	// fully qualified hostname. For example, if the system's hostname is "host.example.com", the domain "example.com" will
+	// be sent to clients. If the system's hostname does not contain a domain part (e.g., hostname is just "host"), no domain name
+	// will be sent to DHCP clients. When empty or unset, defaults to no domain name.
+	//
+	// Added in version 259.
+	Domain systemdconf.Value
+
 	// Takes an IPv4 address of the boot server used by e.g. PXE boot systems. When specified, this address is sent in the siaddr
 	// field of the DHCP message header. See RFC 2131 for more details. Defaults to unset.
 	//
@@ -2601,33 +2803,6 @@ type NetworkDHCPServerSection struct {
 	// Added in version 246.
 	SendVendorOption systemdconf.Value
 
-	// Takes a boolean value. When "yes", DHCP server socket will be bound to its network interface and all socket communication
-	// will be restricted to this interface. Defaults to "yes", except if RelayTarget= is used (see below), in which case it defaults
-	// to "no".
-	//
-	// Added in version 249.
-	BindToInterface systemdconf.Value
-
-	// Takes an IPv4 address, which must be in the format described in inet_pton. Turns this DHCP server into a DHCP relay agent.
-	// See RFC 1542. The address is the address of DHCP server or another relay agent to forward DHCP messages to and from.
-	//
-	// Added in version 249.
-	RelayTarget systemdconf.Value
-
-	// Specifies value for Agent Circuit ID suboption of Relay Agent Information option. Takes a string, which must be in the format
-	// "string:value", where "value" should be replaced with the value of the suboption. Defaults to unset (means no Agent Circuit
-	// ID suboption is generated). Ignored if RelayTarget= is not specified.
-	//
-	// Added in version 249.
-	RelayAgentCircuitId systemdconf.Value
-
-	// Specifies value for Agent Remote ID suboption of Relay Agent Information option. Takes a string, which must be in the format
-	// "string:value", where "value" should be replaced with the value of the suboption. Defaults to unset (means no Agent Remote
-	// ID suboption is generated). Ignored if RelayTarget= is not specified.
-	//
-	// Added in version 249.
-	RelayAgentRemoteId systemdconf.Value
-
 	// Takes a boolean. When true, the server supports RFC 4039. When a client sends a DHCPDISCOVER message with the Rapid Commit
 	// option to the server, then the server will reply with a DHCPACK message to the client, instead of DHCPOFFER. Defaults to
 	// true.
@@ -2635,14 +2810,27 @@ type NetworkDHCPServerSection struct {
 	// Added in version 255.
 	RapidCommit systemdconf.Value
 
-	// Takes a boolean. When true, the DHCP server will load and save leases in the persistent storage. When false, the DHCP server
-	// will neither load nor save leases in the persistent storage. Hence, bound leases will be lost when the interface is reconfigured
-	// e.g. by networkctl reconfigure, or systemd-networkd.service is restarted. That may cause address conflict on the network.
-	// So, please take an extra care when disable this setting. When unspecified, the value specified in the same setting in networkd.conf,
-	// which defaults to "yes", will be used.
+	// Takes a boolean or special value "runtime". When "yes", the DHCP server will load and save leases in the persistent storage.
+	// When "runtime", the DHCP server will load and save leases in the runtime storage, hence bound leases will be lost when the
+	// runtime storage is cleared by e.g. by calling systemctl clean systemd-networkd.service or the system is rebooted. When
+	// "no", the DHCP server will neither load nor save leases in the persistent storage, hence bound leases will be lost when the
+	// interface is reconfigured e.g. by networkctl reconfigure, or systemd-networkd.service is restarted. Using "runtime"
+	// and "no" may cause address conflict on the network after the leases are lost. So, please take an extra care when disable this
+	// setting. When unspecified, the value specified in the same setting in networkd.conf, which defaults to "yes", will be
+	// used.
 	//
 	// Added in version 256.
 	PersistLeases systemdconf.Value
+
+	// Takes a DNS domain name as argument. If specified, systemd-networkd.service will integrate with systemd-resolved.service
+	// and ensure that the hostnames associated with each handed out DHCP lease may be resolved to the IP addresses of the lease.
+	// The hostnames are suffixed with the specified domain name.
+	//
+	// Note that this purely about hostname resolution on the local system, i.e. from programs with access to the same systemd-resolved
+	// instances via D-Bus IPC, Varlink IPC, or the local DNS stub.
+	//
+	// Added in version 259.
+	LocalLeaseDomain systemdconf.Value
 }
 
 // NetworkDHCPServerStaticLeaseSection represents a static DHCP lease to assign a fixed IPv4 address to a specific device based on its MAC address
@@ -2650,15 +2838,56 @@ type NetworkDHCPServerSection struct {
 type NetworkDHCPServerStaticLeaseSection struct {
 	systemdconf.Section
 
-	// The hardware address of a device to match. This key is mandatory.
+	// The hardware address of a device to match. This key is mandatory when ClientIdentifier= is mac, and ignored when it is duid.
 	//
 	// Added in version 249.
 	MACAddress systemdconf.Value
 
-	// The IPv4 address that should be assigned to the device that was matched with MACAddress=. This key is mandatory.
+	// Specifies how the client identifier (option 61) of a device to match is built, as in the [DHCPv4] section. Takes one of mac
+	// or duid. When mac, the client identifier is built from MACAddress=. As the server falls back to the hardware address of a
+	// device when no static lease matches the client identifier the device sends, such a lease matches the device whatever client
+	// identifier it sends. When duid, the client identifier is built from IAID= and the DUID specified by DUIDType= and DUIDRawData=
+	// (RFC 4361), and all of them must be specified. Such a lease matches only a device that sends exactly that client identifier.
+	// This is useful e.g. to tell apart hosts that share a hardware address, like ipvlan interfaces in L2 mode. Defaults to mac.
+	//
+	// Added in version 263.
+	ClientIdentifier systemdconf.Value
+
+	// The IAID of a device to match, a 32-bit unsigned integer, as in the [DHCPv4] section of the client. Used only when ClientIdentifier=duid.
+	//
+	// Added in version 263.
+	IAID systemdconf.Value
+
+	// The DUID of a device to match, as in the [DHCPv4] section of the client. See networkd.conf for the format. As the DUID cannot
+	// be generated on the server side, both must be specified when ClientIdentifier=duid, and they are ignored otherwise.
+	//
+	// Added in version 263.
+	DUIDType systemdconf.Value
+
+	// The DUID of a device to match, as in the [DHCPv4] section of the client. See networkd.conf for the format. As the DUID cannot
+	// be generated on the server side, both must be specified when ClientIdentifier=duid, and they are ignored otherwise.
+	//
+	// Added in version 263.
+	DUIDRawData systemdconf.Value
+
+	// The IPv4 address that should be assigned to the device that was matched with MACAddress= or ClientIdentifier=. This key
+	// is mandatory.
 	//
 	// Added in version 249.
 	Address systemdconf.Value
+
+	// The hostname to send to the client in DHCP replies. This can be either a simple hostname (e.g., "mydevice") or a fully qualified
+	// domain name (e.g., "mydevice.example.com"), following RFC 1123 naming conventions. Each label can be up to 63 characters,
+	// with a total maximum length of 253 characters for FQDNs. When this option is set, the DHCP server will include the hostname
+	// in DHCP replies (both OFFER and ACK) to the client with the matched MAC address or client identifier.
+	//
+	// The server automatically selects the appropriate DHCP option based on the hostname format: simple hostnames (single
+	// DNS label) are sent via option 12 (Host Name) per RFC 2132, while FQDNs with multiple labels are sent via option 81 (Client
+	// FQDN) per RFC 4702 using DNS wire format encoding. The configured hostname is sent unconditionally, any hostname requested
+	// by the client in its DHCP message is ignored.
+	//
+	// Added in version 259.
+	Hostname systemdconf.Value
 }
 
 // NetworkIPv6SendRASection represents settings for sending IPv6 Router Advertisements and whether to act as a router, if enabled via the IPv6SendRA option
@@ -2851,6 +3080,11 @@ type NetworkIPv6RoutePrefixSection struct {
 	//
 	// Added in version 244.
 	LifetimeSec systemdconf.Value
+
+	// Specifies the preference of the route option. Takes one of "high", "medium", or "low". Defaults to "medium".
+	//
+	// Added in version 258.
+	Preference systemdconf.Value
 }
 
 // NetworkIPv6PREF64PrefixSection represents an IPv6 PREF64 (or NAT64) prefix that is announced via Router Advertisements
@@ -2970,6 +3204,36 @@ type NetworkBridgeSection struct {
 	//
 	// Added in version 234.
 	Priority systemdconf.Value
+
+	// Takes a boolean. Configures whether the port is "locked" and does not allow traffic forwarded until fully authenticated,
+	// e.g. via 802.1x. When unset, the kernel's default will be used.
+	//
+	// Added in version 258.
+	//
+	// Takes a boolean. Configures whether a locked port has "MAC Authentication Bypass" enabled and creates newly learned fdb
+	// entries in a "locked" state. User space can authenticate these entries by clearing the locked flag. Requires Learning
+	// to be enabled. When unset, the kernel's default will be used.
+	//
+	// Added in version 258.
+	Locked systemdconf.Value
+
+	// Takes a boolean. Configures whether the port is "locked" and does not allow traffic forwarded until fully authenticated,
+	// e.g. via 802.1x. When unset, the kernel's default will be used.
+	//
+	// Added in version 258.
+	//
+	// Takes a boolean. Configures whether a locked port has "MAC Authentication Bypass" enabled and creates newly learned fdb
+	// entries in a "locked" state. User space can authenticate these entries by clearing the locked flag. Requires Learning
+	// to be enabled. When unset, the kernel's default will be used.
+	//
+	// Added in version 258.
+	MACAuthenticationBypass systemdconf.Value
+
+	// Takes a boolean. Configures whether vlan tunnel mode is to be enabled on this port. When unset, the kernel's default will
+	// be used.
+	//
+	// Added in version 258.
+	VLANTunnel systemdconf.Value
 }
 
 // NetworkBridgeFDBSection represents the forwarding database table of a port and accepts the following keys
@@ -3211,7 +3475,7 @@ type NetworkCANSection struct {
 	// Takes a boolean. When "yes", the interface will ignore missing CAN ACKs. When unset, the kernel's default will be used.
 	//
 	// Added in version 250.
-	PresumeAck systemdconf.Value
+	PresumeACK systemdconf.Value
 
 	// Takes a boolean. When "yes", the interface will handle the 4bit data length code (DLC). When unset, the kernel's default
 	// will be used.
@@ -3238,11 +3502,11 @@ type NetworkIPoIBSection struct {
 	// Added in version 250.
 	Mode systemdconf.Value
 
-	// Takes an boolean value. When true, the kernel ignores multicast groups handled by userspace. Defaults to unset, and the
+	// Takes a boolean value. When true, the kernel ignores multicast groups handled by userspace. Defaults to unset, and the
 	// kernel's default is used.
 	//
 	// Added in version 250.
-	IgnoreUserspaceMulticastGroup systemdconf.Value
+	IgnoreUserspaceMulticastGroups systemdconf.Value
 }
 
 // NetworkQDiscSection represents the traffic control queueing discipline (qdisc)
@@ -3582,37 +3846,37 @@ type NetworkCAKESection struct {
 	// specifies whether the fairness is based on source address, destination address, individual flows, or any combination
 	// of those. The available values are:
 	//
-	//	none: The flow isolation is disabled, and all traffic passes through a single queue.
+	// 	none: The flow isolation is disabled, and all traffic passes through a single queue.
 	//
-	//	Added in version 250.
-	//	src-host: Flows are defined only by source address. Equivalent to the "srchost" option for tc qdisc command. See also
-	//	tc-cake.
+	// 	Added in version 250.
+	// 	src-host: Flows are defined only by source address. Equivalent to the "srchost" option for tc qdisc command. See also
+	// 	tc-cake.
 	//
-	//	Added in version 250.
-	//	dst-host: Flows are defined only by destination address. Equivalent to the "dsthost" option for tc qdisc command. See
-	//	also tc-cake.
+	// 	Added in version 250.
+	// 	dst-host: Flows are defined only by destination address. Equivalent to the "dsthost" option for tc qdisc command. See
+	// 	also tc-cake.
 	//
-	//	Added in version 250.
-	//	hosts: Flows are defined by source-destination host pairs. Equivalent to the same option for tc qdisc command. See also
-	//	tc-cake.
+	// 	Added in version 250.
+	// 	hosts: Flows are defined by source-destination host pairs. Equivalent to the same option for tc qdisc command. See also
+	// 	tc-cake.
 	//
-	//	Added in version 250.
-	//	flows: Flows are defined by the entire 5-tuple of source address, destination address, transport protocol, source port
-	//	and destination port. Equivalent to the same option for tc qdisc command. See also tc-cake.
+	// 	Added in version 250.
+	// 	flows: Flows are defined by the entire 5-tuple of source address, destination address, transport protocol, source port
+	// 	and destination port. Equivalent to the same option for tc qdisc command. See also tc-cake.
 	//
-	//	Added in version 250.
-	//	dual-src-host: Flows are defined by the 5-tuple (see "flows" in the above), and fairness is applied first over source
-	//	addresses, then over individual flows. Equivalent to the "dual-srchost" option for tc qdisc command. See also tc-cake.
+	// 	Added in version 250.
+	// 	dual-src-host: Flows are defined by the 5-tuple (see "flows" in the above), and fairness is applied first over source
+	// 	addresses, then over individual flows. Equivalent to the "dual-srchost" option for tc qdisc command. See also tc-cake.
 	//
-	//	Added in version 250.
-	//	dual-dst-host: Flows are defined by the 5-tuple (see "flows" in the above), and fairness is applied first over destination
-	//	addresses, then over individual flows. Equivalent to the "dual-dsthost" option for tc qdisc command. See also tc-cake.
+	// 	Added in version 250.
+	// 	dual-dst-host: Flows are defined by the 5-tuple (see "flows" in the above), and fairness is applied first over destination
+	// 	addresses, then over individual flows. Equivalent to the "dual-dsthost" option for tc qdisc command. See also tc-cake.
 	//
-	//	Added in version 250.
-	//	triple: Flows are defined by the 5-tuple (see "flows"), and fairness is applied over source and destination addresses,
-	//	and also over individual flows. Equivalent to the "triple-isolate" option for tc qdisc command. See also tc-cake.
+	// 	Added in version 250.
+	// 	triple: Flows are defined by the 5-tuple (see "flows"), and fairness is applied over source and destination addresses,
+	// 	and also over individual flows. Equivalent to the "triple-isolate" option for tc qdisc command. See also tc-cake.
 	//
-	//	Added in version 250.
+	// 	Added in version 250.
 	//
 	// Defaults to unset and the kernel's default is used.
 	//
@@ -3630,26 +3894,26 @@ type NetworkCAKESection struct {
 	// CAKE divides traffic into "tins", and each tin has its own independent set of flow-isolation queues, bandwidth threshold,
 	// and priority. This specifies the preset of tin profiles. The available values are:
 	//
-	//	besteffort: Disables priority queueing by placing all traffic in one tin.
+	// 	besteffort: Disables priority queueing by placing all traffic in one tin.
 	//
-	//	Added in version 250.
-	//	precedence: Enables priority queueing based on the legacy interpretation of TOS "Precedence" field. Use of this preset
-	//	on the modern Internet is firmly discouraged.
+	// 	Added in version 250.
+	// 	precedence: Enables priority queueing based on the legacy interpretation of TOS "Precedence" field. Use of this preset
+	// 	on the modern Internet is firmly discouraged.
 	//
-	//	Added in version 250.
-	//	diffserv8: Enables priority queueing based on the Differentiated Service ("DiffServ") field with eight tins: Background
-	//	Traffic, High Throughput, Best Effort, Video Streaming, Low Latency Transactions, Interactive Shell, Minimum Latency,
-	//	and Network Control.
+	// 	Added in version 250.
+	// 	diffserv8: Enables priority queueing based on the Differentiated Service ("DiffServ") field with eight tins: Background
+	// 	Traffic, High Throughput, Best Effort, Video Streaming, Low Latency Transactions, Interactive Shell, Minimum Latency,
+	// 	and Network Control.
 	//
-	//	Added in version 250.
-	//	diffserv4: Enables priority queueing based on the Differentiated Service ("DiffServ") field with four tins: Background
-	//	Traffic, Best Effort, Streaming Media, and Latency Sensitive.
+	// 	Added in version 250.
+	// 	diffserv4: Enables priority queueing based on the Differentiated Service ("DiffServ") field with four tins: Background
+	// 	Traffic, Best Effort, Streaming Media, and Latency Sensitive.
 	//
-	//	Added in version 250.
-	//	diffserv3: Enables priority queueing based on the Differentiated Service ("DiffServ") field with three tins: Background
-	//	Traffic, Best Effort, and Latency Sensitive.
+	// 	Added in version 250.
+	// 	diffserv3: Enables priority queueing based on the Differentiated Service ("DiffServ") field with three tins: Background
+	// 	Traffic, Best Effort, and Latency Sensitive.
 	//
-	//	Added in version 250.
+	// 	Added in version 250.
 	//
 	// Defaults to unset, and the kernel's default is used.
 	//
@@ -4204,4 +4468,65 @@ type NetworkBridgeVLANSection struct {
 	//
 	// Added in version 231.
 	PVID systemdconf.Value
+}
+
+// NetworkMobileNetworkSection represents the mobile network settings of the interface
+// (see https://www.freedesktop.org/software/systemd/man/systemd.network.html#%5BMobileNetwork%5D%20Section%20Options for details).
+type NetworkMobileNetworkSection struct {
+	systemdconf.Section
+
+	// An Access Point Name (APN) is the name of a gateway between a mobile network (GSM, GPRS, 3G, 4G and 5G) and another computer
+	// network. Required in 3GPP. Defaults to unset and no attempt to establish the connection is made.
+	//
+	// Added in version 260.
+	APN systemdconf.Value
+
+	// Authentication method to use. Specifies the white-space separated list of "none", "pap", "chap", "mschap", "mschapv2",
+	// or "eap" methods. Optional in 3GPP. Defaults to unset and an automatically picked authentication method will be used.
+	//
+	// Added in version 260.
+	AllowedAuthenticationMechanisms systemdconf.Value
+
+	// User name (if any) required by the network. Optional in 3GPP. Defaults to unset.
+	//
+	// Added in version 260.
+	User systemdconf.Value
+
+	// Password (if any) required by the network. Optional in 3GPP. Defaults to unset.
+	//
+	// Added in version 260.
+	Password systemdconf.Value
+
+	// Addressing type. Takes one of "ipv4", "ipv6", "both", or "any". Optional in 3GPP and CDMA. Defaults to unset and automatically
+	// selected.
+	//
+	// Added in version 260.
+	IPFamily systemdconf.Value
+
+	// A boolean. When true, connection is allowed during roaming. When false, connection is not allowed during roaming. Optional
+	// in 3GPP. Defaults to "yes".
+	//
+	// Added in version 260.
+	AllowRoaming systemdconf.Value
+
+	// SIM-PIN unlock code. Defaults to unset.
+	//
+	// Added in version 260.
+	PIN systemdconf.Value
+
+	// ETSI MCC-MNC of a network to force registration. Defaults to unset.
+	//
+	// Added in version 260.
+	OperatorId systemdconf.Value
+
+	// Set the routing metric for routes specified by the mobile network (including the prefix route added for the specified prefix).
+	// Takes an unsigned integer in the range 0…4294967295. When unset or set to 0, the kernel's default value will be used.
+	//
+	// Added in version 260.
+	RouteMetric systemdconf.Value
+
+	// When true (the default), the router address will be configured as the default gateway.
+	//
+	// Added in version 260.
+	UseGateway systemdconf.Value
 }

@@ -1,4 +1,4 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package unit
 
@@ -28,6 +28,18 @@ type ExecOptions struct {
 	// that the process binary and all its auxiliary files are available in the new root. Note that setting this parameter might
 	// result in additional dependencies to be added to the unit (see above).
 	//
+	// If multiple root settings are configured, the first one that is set is used, in this order:
+	//
+	// RootDirectoryFileDescriptor= (the transient unit property set by systemd-run's --root-directory=)
+	//
+	// RootImage=
+	//
+	// RootDirectory=
+	//
+	// RootMStack=
+	//
+	// The other settings are ignored, but still shown by systemctl show.
+	//
 	// The MountAPIVFS= and PrivateUsers= settings are particularly useful in conjunction with RootDirectory=. For details,
 	// see below.
 	//
@@ -40,7 +52,7 @@ type ExecOptions struct {
 	// The host's os-release file will be made available for the service (read-only) as /run/host/os-release. It will be updated
 	// automatically on soft reboot (see: systemd-soft-reboot.service), in case the service is configured to survive it.
 	//
-	//	BindReadOnlyPaths=/dev/log /run/systemd/journal/socket /run/systemd/journal/stdout
+	// 	BindReadOnlyPaths=/dev/log /run/systemd/journal/socket /run/systemd/journal/stdout
 	//
 	// In place of the directory path a ".v/" versioned directory may be specified, see systemd.v for details.
 	//
@@ -52,8 +64,8 @@ type ExecOptions struct {
 	// Takes a path to a block device node or regular file as argument. This call is similar to RootDirectory= however mounts a file
 	// system hierarchy from a block device node or loopback file instead of a directory. The device node or file system image file
 	// needs to contain a file system without a partition table, or a file system within an MBR/MS-DOS or GPT partition table with
-	// only a single Linux-compatible partition, or a set of file systems within a GPT partition table that follows the  Discoverable
-	// Partitions Specification.
+	// only a single Linux-compatible partition, or a set of file systems within a GPT partition table that follows the UAPI.2
+	// Discoverable Partitions Specification.
 	//
 	// When DevicePolicy= is set to "closed" or "strict", or set to "auto" and DeviceAllow= is set, then this setting adds /dev/loop-control
 	// with rw mode, "block-loop" and "block-blkext" with rwm mode to DeviceAllow=. See systemd.resource-control for the details
@@ -64,10 +76,23 @@ type ExecOptions struct {
 	// The host's os-release file will be made available for the service (read-only) as /run/host/os-release. It will be updated
 	// automatically on soft reboot (see: systemd-soft-reboot.service), in case the service is configured to survive it.
 	//
+	// If multiple root settings are configured, the first one that is set is used, in this order:
+	//
+	// RootDirectoryFileDescriptor= (the transient unit property set by systemd-run's --root-directory=)
+	//
+	// RootImage=
+	//
+	// RootDirectory=
+	//
+	// RootMStack=
+	//
+	// The other settings are ignored, but still shown by systemctl show.
+	//
 	// In place of the image path a ".v/" versioned directory may be specified, see systemd.v for details.
 	//
-	// This option is only available for system services and is not supported for services running in per-user instances of the
-	// service manager.
+	// When enabled for services running in per-user instances of the service manager this option implicitly enables PrivateUsers=
+	// (requires unprivileged user namespaces support to be enabled in the kernel via the "kernel.unprivileged_userns_clone="
+	// sysctl) and also relies on systemd-mountfsd.service.
 	//
 	// Added in version 233.
 	RootImage systemdconf.Value
@@ -75,25 +100,42 @@ type ExecOptions struct {
 	// Takes a comma-separated list of mount options that will be used on disk images specified by RootImage=. Optionally a partition
 	// name can be prefixed, followed by colon, in case the image has multiple partitions, otherwise partition name "root" is
 	// implied. Options for multiple partitions can be specified in a single line with space separators. Assigning an empty string
-	// removes previous assignments. Duplicated options are ignored. For a list of valid mount options, please refer to mount.
+	// removes previous assignments. For a list of valid mount options, please refer to mount.
 	//
 	// Valid partition names follow the  Discoverable Partitions Specification: root, usr, home, srv, esp, xbootldr, tmp, var.
 	//
 	// This option is only available for system services and is not supported for services running in per-user instances of the
 	// service manager.
 	//
+	// When enabled for services running in per-user instances of the service manager using mount options is disabled by default,
+	// due to the security implications. It is possible to use a polkit policy to allow specific mount options, for example:
+	//
+	// /etc/polkit-1/rules.d/mountoptions.rules:
+	//
+	// 	polkit.addRule(function(action, subject) { if (action.id == "io.systemd.mount-file-system.mount-untrusted-image-privately"
+	// 	&& action.lookup("mount_options") == "root:nosuid") { return polkit.Result.YES; } });
+	//
+	// /etc/polkit-1/rules.d/mountoptions.rules:
+	//
+	// 	polkit.addRule(function(action, subject) { if (action.id == "io.systemd.mount-file-system.mount-untrusted-image-privately"
+	// 	&& action.lookup("mount_options") == "root:nosuid") { return polkit.Result.YES; } });
+	//
 	// Added in version 247.
 	RootImageOptions systemdconf.Value
 
-	// Takes a boolean argument. If enabled, executed processes will run in an ephemeral copy of the root directory or root image.
+	// Takes a boolean argument. If enabled, executed processes will run in an ephemeral copy of the root directory, root image,
+	// or the directory passed as RootDirectoryFileDescriptor= (the transient unit property set by systemd-run's --root-directory=).
 	// The ephemeral copy is placed in /var/lib/systemd/ephemeral-trees/ while the service is active and is cleaned up when
 	// the service is stopped or restarted. If RootDirectory= is used and the root directory is a subvolume, the ephemeral copy
 	// will be created by making a snapshot of the subvolume.
 	//
-	// To make sure making ephemeral copies can be made efficiently, the root directory or root image should be located on the same
-	// filesystem as /var/lib/systemd/ephemeral-trees/. When using RootEphemeral= with root directories, btrfs should
-	// be used as the filesystem and the root directory should ideally be a subvolume which systemd can snapshot to make the ephemeral
-	// copy. For root images, a filesystem with support for reflinks should be used to ensure an efficient ephemeral copy.
+	// This setting is ignored if none of RootDirectory=, RootImage=, or RootDirectoryFileDescriptor= is set.
+	//
+	// To make sure making ephemeral copies can be made efficiently, the root directory, root image, or directory passed as RootDirectoryFileDescriptor=
+	// should be located on the same filesystem as /var/lib/systemd/ephemeral-trees/. When using RootEphemeral= with root
+	// directories, btrfs should be used as the filesystem and the root directory should ideally be a subvolume which systemd
+	// can snapshot to make the ephemeral copy. For root images, a filesystem with support for reflinks should be used to ensure
+	// an efficient ephemeral copy.
 	//
 	// This option is only available for system services and is not supported for services running in per-user instances of the
 	// service manager.
@@ -115,24 +157,28 @@ type ExecOptions struct {
 	// via an extended attribute "user.verity.usrhash" or a .usrhash file adjacent to the disk image. There's currently no option
 	// to configure the root hash for the /usr/ file system via the unit file directly.
 	//
-	// This option is only available for system services and is not supported for services running in per-user instances of the
-	// service manager.
+	// When enabled for services running in per-user instances of the service manager this option implicitly enables PrivateUsers=
+	// (requires unprivileged user namespaces support to be enabled in the kernel via the "kernel.unprivileged_userns_clone="
+	// sysctl) and also relies on systemd-mountfsd.service.
 	//
 	// Added in version 246.
 	RootHash systemdconf.Value
 
 	// Takes a PKCS7 signature of the RootHash= option as a path to a DER-encoded signature file, or as an ASCII base64 string encoding
-	// of a DER-encoded signature prefixed by "base64:". The dm-verity volume will only be opened if the signature of the root
-	// hash is valid and signed by a public key present in the kernel keyring. If this option is not specified, but a file with the
-	// .roothash.p7s suffix is found next to the image file, bearing otherwise the same name (except if the image has the .raw suffix,
-	// in which case the signature file must not have it in its name), the signature is read from it and automatically used.
+	// of a DER-encoded signature prefixed by "base64:". The signature is validated against the public keys in the kernel keyring
+	// and the certificates in /etc/verity.d/. If neither validates the signature, the dm-verity volume is only opened if RootImagePolicy=
+	// allows verity for the root partition, which the default policy does. To require a valid signature, set RootImagePolicy=
+	// to a policy that allows signed but not verity for the root partition. If this option is not specified, but a file with the .roothash.p7s
+	// suffix is found next to the image file, bearing otherwise the same name (except if the image has the .raw suffix, in which
+	// case the signature file must not have it in its name), the signature is read from it and automatically used.
 	//
 	// If the disk image contains a separate /usr/ partition it may also be Verity protected, in which case the signature for the
 	// root hash may configured via a .usrhash.p7s file adjacent to the disk image. There's currently no option to configure the
 	// root hash signature for the /usr/ via the unit file directly.
 	//
-	// This option is only available for system services and is not supported for services running in per-user instances of the
-	// service manager.
+	// When enabled for services running in per-user instances of the service manager this option implicitly enables PrivateUsers=
+	// (requires unprivileged user namespaces support to be enabled in the kernel via the "kernel.unprivileged_userns_clone="
+	// sysctl) and also relies on systemd-mountfsd.service.
 	//
 	// Added in version 246.
 	RootHashSignature systemdconf.Value
@@ -147,8 +193,9 @@ type ExecOptions struct {
 	// Images that contain a GPT partition table should instead include both root file system and matching Verity data in the same
 	// image, implementing the  Discoverable Partitions Specification.
 	//
-	// This option is only available for system services and is not supported for services running in per-user instances of the
-	// service manager.
+	// When enabled for services running in per-user instances of the service manager this option implicitly enables PrivateUsers=
+	// (requires unprivileged user namespaces support to be enabled in the kernel via the "kernel.unprivileged_userns_clone="
+	// sysctl) and also relies on systemd-mountfsd.service.
 	//
 	// Added in version 246.
 	RootVerity systemdconf.Value
@@ -157,12 +204,12 @@ type ExecOptions struct {
 	// MountImage=, ExtensionImage=, respectively. If not specified the following policy string is the default for RootImagePolicy=
 	// and MountImagePolicy:
 	//
-	//	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent: \ home=encrypted+unprotected+absent:
-	//	\ srv=encrypted+unprotected+absent: \ tmp=encrypted+unprotected+absent: \ var=encrypted+unprotected+absent
+	// 	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent: \ home=encrypted+unprotected+absent:
+	// 	\ srv=encrypted+unprotected+absent: \ tmp=encrypted+unprotected+absent: \ var=encrypted+unprotected+absent
 	//
 	// The default policy for ExtensionImagePolicy= is:
 	//
-	//	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent
+	// 	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent
 	//
 	// Added in version 254.
 	RootImagePolicy systemdconf.Value
@@ -171,12 +218,12 @@ type ExecOptions struct {
 	// MountImage=, ExtensionImage=, respectively. If not specified the following policy string is the default for RootImagePolicy=
 	// and MountImagePolicy:
 	//
-	//	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent: \ home=encrypted+unprotected+absent:
-	//	\ srv=encrypted+unprotected+absent: \ tmp=encrypted+unprotected+absent: \ var=encrypted+unprotected+absent
+	// 	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent: \ home=encrypted+unprotected+absent:
+	// 	\ srv=encrypted+unprotected+absent: \ tmp=encrypted+unprotected+absent: \ var=encrypted+unprotected+absent
 	//
 	// The default policy for ExtensionImagePolicy= is:
 	//
-	//	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent
+	// 	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent
 	//
 	// Added in version 254.
 	MountImagePolicy systemdconf.Value
@@ -185,22 +232,52 @@ type ExecOptions struct {
 	// MountImage=, ExtensionImage=, respectively. If not specified the following policy string is the default for RootImagePolicy=
 	// and MountImagePolicy:
 	//
-	//	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent: \ home=encrypted+unprotected+absent:
-	//	\ srv=encrypted+unprotected+absent: \ tmp=encrypted+unprotected+absent: \ var=encrypted+unprotected+absent
+	// 	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent: \ home=encrypted+unprotected+absent:
+	// 	\ srv=encrypted+unprotected+absent: \ tmp=encrypted+unprotected+absent: \ var=encrypted+unprotected+absent
 	//
 	// The default policy for ExtensionImagePolicy= is:
 	//
-	//	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent
+	// 	root=verity+signed+encrypted+unprotected+absent: \ usr=verity+signed+encrypted+unprotected+absent
 	//
 	// Added in version 254.
 	ExtensionImagePolicy systemdconf.Value
+
+	// Takes a path to a systemd.mstack directory encapsulating a mount stack consisting of layers and bind mounts. Similar to
+	// RootDirectory= and RootImage= this runs the service off a distinct root file system, in this case set up via "overlayfs".
+	//
+	// If multiple root settings are configured, the first one that is set is used, in this order:
+	//
+	// RootDirectoryFileDescriptor= (the transient unit property set by systemd-run's --root-directory=)
+	//
+	// RootImage=
+	//
+	// RootDirectory=
+	//
+	// RootMStack=
+	//
+	// The other settings are ignored, but still shown by systemctl show.
+	//
+	// Since .mstack/ directories may reference disk images (DDIs) similar device policy extensions and dependencies are in
+	// effect when RootMStack= is used as are if RootImage= is used.
+	//
+	// In place of the image path a ".v/" versioned directory may be specified, see systemd.v for details.
+	//
+	// When enabled for services running in per-user instances of the service manager this option implicitly enables PrivateUsers=
+	// (requires unprivileged user namespaces support to be enabled in the kernel via the "kernel.unprivileged_userns_clone="
+	// sysctl) and also relies on systemd-mountfsd.service.
+	//
+	// Added in version 260.
+	RootMStack systemdconf.Value
 
 	// Takes a boolean argument. If on, a private mount namespace for the unit's processes is created and the API file systems /proc/,
 	// /sys/, /dev/ and /run/ (as an empty "tmpfs") are mounted inside of it, unless they are already mounted. Note that this option
 	// has no effect unless used in conjunction with RootDirectory=/RootImage= as these four mounts are generally mounted in
 	// the host anyway, and unless the root directory is changed, the private mount namespace will be a 1:1 copy of the host's, and
-	// include these four mounts. Note that the /dev/ file system of the host is bind mounted if this option is used without PrivateDevices=.
-	// To run the service with a private, minimal version of /dev/, combine this option with PrivateDevices=.
+	// include these four mounts. A writable /run/ "tmpfs" is only set up when a separate root directory (RootDirectory=/RootImage=)
+	// is used, where /run/ is private. Otherwise /run/ is the host's and, under ProtectSystem=strict, read-only like the rest
+	// of the hierarchy; request a writable /run/ (or a subdirectory of it) explicitly via ReadWritePaths= or RuntimeDirectory=
+	// if needed. Note that the /dev/ file system of the host is bind mounted if this option is used without PrivateDevices=. To
+	// run the service with a private, minimal version of /dev/, combine this option with PrivateDevices=.
 	//
 	// In order to allow propagating mounts at runtime in a safe manner, /run/systemd/propagate/ on the host will be used to set
 	// up new mounts, and /run/host/incoming/ in the private namespace will be used as an intermediate step to store them before
@@ -261,18 +338,18 @@ type ExecOptions struct {
 	// If only a source path is specified the source and destination is taken to be the same. The option string may be either "rbind"
 	// or "norbind" for configuring a recursive or non-recursive bind mount. If the destination path is omitted, the option string
 	// must be omitted too. Each bind mount definition may be prefixed with "-", in which case it will be ignored when its source
-	// path does not exist.
+	// path does not exist or is not accessible.
 	//
 	// BindPaths= creates regular writable bind mounts (unless the source file system mount is already marked read-only), while
 	// BindReadOnlyPaths= creates read-only bind mounts. These settings may be used more than once, each usage appends to the
 	// unit's list of bind mounts. If the empty string is assigned to either of these two options the entire list of bind mounts defined
-	// prior to this is reset. Note that in this case both read-only and regular bind mounts are reset, regardless which of the two
-	// settings is used.
+	// prior to this is reset. Note that, in this case, both read-only and regular bind mounts are reset, regardless which of the
+	// two settings is used.
 	//
 	// Using this option implies that a mount namespace is allocated for the unit, i.e. it implies the effect of PrivateMounts=
 	// (see below).
 	//
-	// This option is particularly useful when RootDirectory=/RootImage= is used. In this case the source path refers to a path
+	// This option is particularly useful when RootDirectory=/RootImage= is used. In this case, the source path refers to a path
 	// on the host file system, while the destination path refers to a path below the root directory of the unit.
 	//
 	// Note that the destination directory must exist or systemd must be able to create it. Thus, it is not possible to use those
@@ -290,18 +367,18 @@ type ExecOptions struct {
 	// If only a source path is specified the source and destination is taken to be the same. The option string may be either "rbind"
 	// or "norbind" for configuring a recursive or non-recursive bind mount. If the destination path is omitted, the option string
 	// must be omitted too. Each bind mount definition may be prefixed with "-", in which case it will be ignored when its source
-	// path does not exist.
+	// path does not exist or is not accessible.
 	//
 	// BindPaths= creates regular writable bind mounts (unless the source file system mount is already marked read-only), while
 	// BindReadOnlyPaths= creates read-only bind mounts. These settings may be used more than once, each usage appends to the
 	// unit's list of bind mounts. If the empty string is assigned to either of these two options the entire list of bind mounts defined
-	// prior to this is reset. Note that in this case both read-only and regular bind mounts are reset, regardless which of the two
-	// settings is used.
+	// prior to this is reset. Note that, in this case, both read-only and regular bind mounts are reset, regardless which of the
+	// two settings is used.
 	//
 	// Using this option implies that a mount namespace is allocated for the unit, i.e. it implies the effect of PrivateMounts=
 	// (see below).
 	//
-	// This option is particularly useful when RootDirectory=/RootImage= is used. In this case the source path refers to a path
+	// This option is particularly useful when RootDirectory=/RootImage= is used. In this case, the source path refers to a path
 	// on the host file system, while the destination path refers to a path below the root directory of the unit.
 	//
 	// Note that the destination directory must exist or systemd must be able to create it. Thus, it is not possible to use those
@@ -337,8 +414,22 @@ type ExecOptions struct {
 	// with rw mode, "block-loop" and "block-blkext" with rwm mode to DeviceAllow=. See systemd.resource-control for the details
 	// about DevicePolicy= or DeviceAllow=. Also, see PrivateDevices= below, as it may change the setting of DevicePolicy=.
 	//
-	// This option is only available for system services and is not supported for services running in per-user instances of the
-	// service manager.
+	// When enabled for services running in per-user instances of the service manager this option implicitly enables PrivateUsers=
+	// (requires unprivileged user namespaces support to be enabled in the kernel via the "kernel.unprivileged_userns_clone="
+	// sysctl) and also relies on systemd-mountfsd.service.
+	//
+	// When enabled for services running in per-user instances of the service manager using mount options is disabled by default,
+	// due to the security implications. It is possible to use a polkit policy to allow specific mount options, for example:
+	//
+	// /etc/polkit-1/rules.d/mountoptions.rules:
+	//
+	// 	polkit.addRule(function(action, subject) { if (action.id == "io.systemd.mount-file-system.mount-untrusted-image-privately"
+	// 	&& action.lookup("mount_options") == "root:nosuid") { return polkit.Result.YES; } });
+	//
+	// /etc/polkit-1/rules.d/mountoptions.rules:
+	//
+	// 	polkit.addRule(function(action, subject) { if (action.id == "io.systemd.mount-file-system.mount-untrusted-image-privately"
+	// 	&& action.lookup("mount_options") == "root:nosuid") { return polkit.Result.YES; } });
 	//
 	// Added in version 247.
 	MountImages systemdconf.Value
@@ -368,14 +459,33 @@ type ExecOptions struct {
 	// RootImage=/RootDirectory= or the host. See: os-release. To disable the safety check that the extension-release file
 	// name matches the image file name, the x-systemd.relax-extension-release-check mount option may be appended.
 	//
+	// If a service employs this option with systemd.v, and has RefreshOnReload=extensions enabled (the default), the confexts
+	// will be refreshed to pick up any changes on service reload. This only applies to confext extensions. Note that in case a service
+	// has this configuration enabled at first, and then it is subsequently removed in an update followed by a daemon-reload operation,
+	// reloading the confexts will be a no-op, and a full service restart is required instead. See systemd.service also for details.
+	//
 	// When DevicePolicy= is set to "closed" or "strict", or set to "auto" and DeviceAllow= is set, then this setting adds /dev/loop-control
 	// with rw mode, "block-loop" and "block-blkext" with rwm mode to DeviceAllow=. See systemd.resource-control for the details
 	// about DevicePolicy= or DeviceAllow=. Also, see PrivateDevices= below, as it may change the setting of DevicePolicy=.
 	//
 	// In place of the image path a ".v/" versioned directory may be specified, see systemd.v for details.
 	//
-	// This option is only available for system services and is not supported for services running in per-user instances of the
-	// service manager.
+	// When enabled for services running in per-user instances of the service manager this option implicitly enables PrivateUsers=
+	// (requires unprivileged user namespaces support to be enabled in the kernel via the "kernel.unprivileged_userns_clone="
+	// sysctl) and also relies on systemd-mountfsd.service.
+	//
+	// When enabled for services running in per-user instances of the service manager using mount options is disabled by default,
+	// due to the security implications. It is possible to use a polkit policy to allow specific mount options, for example:
+	//
+	// /etc/polkit-1/rules.d/mountoptions.rules:
+	//
+	// 	polkit.addRule(function(action, subject) { if (action.id == "io.systemd.mount-file-system.mount-untrusted-image-privately"
+	// 	&& action.lookup("mount_options") == "root:nosuid") { return polkit.Result.YES; } });
+	//
+	// /etc/polkit-1/rules.d/mountoptions.rules:
+	//
+	// 	polkit.addRule(function(action, subject) { if (action.id == "io.systemd.mount-file-system.mount-untrusted-image-privately"
+	// 	&& action.lookup("mount_options") == "root:nosuid") { return polkit.Result.YES; } });
 	//
 	// Added in version 248.
 	ExtensionImages systemdconf.Value
@@ -398,6 +508,11 @@ type ExecOptions struct {
 	// directory must carry a /etc/extension-release.d/extension-release.IMAGE file, with the appropriate metadata which
 	// matches RootImage=/RootDirectory= or the host. See: os-release.
 	//
+	// If a service employs this option with systemd.v, and has RefreshOnReload=extensions enabled (the default), the confexts
+	// will be refreshed to pick up any changes on service reload. This only applies to confext extensions. Note that in case a service
+	// has this configuration enabled at first, and then it is subsequently removed in an update followed by a daemon-reload operation,
+	// reloading the confexts will be a no-op, and a full service restart is required instead. See systemd.service also for details.
+	//
 	// Note that usage from user units requires overlayfs support in unprivileged user namespaces, which was first introduced
 	// in kernel v5.11.
 	//
@@ -410,251 +525,133 @@ type ExecOptions struct {
 	// Added in version 251.
 	ExtensionDirectories systemdconf.Value
 
-	// Pass a credential to the unit. Credentials are limited-size binary or textual objects that may be passed to unit processes.
-	// They are primarily used for passing cryptographic keys (both public and private) or certificates, user account information
-	// or identity information from host to services. The data is accessible from the unit's processes via the file system, at
-	// a read-only location that (if possible and permitted) is backed by non-swappable memory. The data is only accessible to
-	// the user associated with the unit, via the User=/DynamicUser= settings (as well as the superuser). When available, the
-	// location of credentials is exported as the $CREDENTIALS_DIRECTORY environment variable to the unit's processes.
+	// Set the UNIX user or group that the processes are executed as, respectively. Takes a single user or group name, or a numeric
+	// ID as argument. For system services (services run by the system service manager, i.e. managed by PID 1) and for user services
+	// of the root user (services managed by root's instance of systemd --user), the default is "root", but User= may be used to
+	// specify a different user. For user services of any other user, switching user identity is not permitted, hence the only
+	// valid setting is the same user the user's service manager is running as. If no group is set, the default group of the user is
+	// used. This setting does not affect commands whose command line is prefixed with "+".
 	//
-	// The LoadCredential= setting takes a textual ID to use as name for a credential plus a file system path, separated by a colon.
-	// The ID must be a short ASCII string suitable as filename in the filesystem, and may be chosen freely by the user. If the specified
-	// path is absolute it is opened as regular file and the credential data is read from it. If the absolute path refers to an AF_UNIX
-	// stream socket in the file system a connection is made to it (only once at unit start-up) and the credential data read from
-	// the connection, providing an easy IPC integration point for dynamically transferring credentials from other services.
+	// Note that this enforces only weak restrictions on the user/group name syntax, but will generate warnings in many cases
+	// where user/group names do not adhere to the following rules: the specified name should consist only of the characters a-z,
+	// A-Z, 0-9, "_" and "-", except for the first character which must be one of a-z, A-Z and "_" (i.e. digits and "-" are not permitted
+	// as first character). The user/group name must have at least one character, and at most 31. These restrictions are made in
+	// order to avoid ambiguities and to ensure user/group names and unit files remain portable among Linux systems. For further
+	// details on the names accepted and the names warned about see User/Group Name Syntax.
 	//
-	// If the specified path is not absolute and itself qualifies as valid credential identifier it is attempted to find a credential
-	// that the service manager itself received under the specified name — which may be used to propagate credentials from an invoking
-	// environment (e.g. a container manager that invoked the service manager) into a service. If no matching system credential
-	// is found, the directories /etc/credstore/, /run/credstore/ and /usr/lib/credstore/ are searched for files under the
-	// credential's name — which hence are recommended locations for credential data on disk. If LoadCredentialEncrypted=
-	// is used /run/credstore.encrypted/, /etc/credstore.encrypted/, and /usr/lib/credstore.encrypted/ are searched
-	// as well.
+	// When used in conjunction with DynamicUser= the user/group name specified is dynamically allocated at the time the service
+	// is started, and released at the time the service is stopped — unless it is already allocated statically (see below). If DynamicUser=
+	// is not used the specified user and group must have been created statically in the user database no later than the moment the
+	// service is started, for example using the sysusers.d facility, which is applied at boot or package install time. If the
+	// user does not exist by then program invocation will fail.
 	//
-	// If the file system path is omitted it is chosen identical to the credential name, i.e. this is a terse way to declare credentials
-	// to inherit from the service manager into a service. This option may be used multiple times, each time defining an additional
-	// credential to pass to the unit.
-	//
-	// Note that if the path is not specified or a valid credential identifier is given, i.e. in the above two cases, a missing credential
-	// is not considered fatal.
-	//
-	// If an absolute path referring to a directory is specified, every file in that directory (recursively) will be loaded as
-	// a separate credential. The ID for each credential will be the provided ID suffixed with "_$FILENAME" (e.g., "Key_file1").
-	// When loading from a directory, symlinks will be ignored.
-	//
-	// The contents of the file/socket may be arbitrary binary or textual data, including newline characters and NUL bytes.
-	//
-	// The LoadCredentialEncrypted= setting is identical to LoadCredential=, except that the credential data is decrypted
-	// and authenticated before being passed on to the executed processes. Specifically, the referenced path should refer to
-	// a file or socket with an encrypted credential, as implemented by systemd-creds. This credential is loaded, decrypted,
-	// authenticated and then passed to the application in plaintext form, in the same way a regular credential specified via
-	// LoadCredential= would be. A credential configured this way may be symmetrically encrypted/authenticated with a secret
-	// key derived from the system's TPM2 security chip, or with a secret key stored in /var/lib/systemd/credentials.secret,
-	// or with both. Using encrypted and authenticated credentials improves security as credentials are not stored in plaintext
-	// and only authenticated and decrypted into plaintext the moment a service requiring them is started. Moreover, credentials
-	// may be bound to the local hardware and installations, so that they cannot easily be analyzed offline, or be generated externally.
-	// When DevicePolicy= is set to "closed" or "strict", or set to "auto" and DeviceAllow= is set, or PrivateDevices= is set,
-	// then this setting adds /dev/tpmrm0 with rw mode to DeviceAllow=. See systemd.resource-control for the details about
-	// DevicePolicy= or DeviceAllow=.
-	//
-	// Note that encrypted credentials targeted for services of the per-user service manager must be encrypted with systemd-creds
-	// encrypt --user, and those for the system service manager without the --user switch. Encrypted credentials are always
-	// targeted to a specific user or the system as a whole, and it is ensured that per-user service managers cannot decrypt secrets
-	// intended for the system or for other users.
-	//
-	// The credential files/IPC sockets must be accessible to the service manager, but do not have to be directly accessible to
-	// the unit's processes: the credential data is read and copied into separate, read-only copies for the unit that are accessible
-	// to appropriately privileged processes. This is particularly useful in combination with DynamicUser= as this way privileged
-	// data can be made available to processes running under a dynamic UID (i.e. not a previously known one) without having to open
-	// up access to all users.
-	//
-	// In order to reference the path a credential may be read from within a ExecStart= command line use "${CREDENTIALS_DIRECTORY}/mycred",
-	// e.g. "ExecStart=cat ${CREDENTIALS_DIRECTORY}/mycred". In order to reference the path a credential may be read from
-	// within a Environment= line use "%d/mycred", e.g. "Environment=MYCREDPATH=%d/mycred". For system services the path
-	// may also be referenced as "/run/credentials/UNITNAME" in cases where no interpolation is possible, e.g. configuration
-	// files of software that does not yet support credentials natively. $CREDENTIALS_DIRECTORY is considered the primary
-	// interface to look for credentials, though, since it also works for user services.
-	//
-	// Currently, an accumulated credential size limit of 1 MB per unit is enforced.
-	//
-	// The service manager itself may receive system credentials that can be propagated to services from a hosting container
-	// manager or VM hypervisor. See the Container Interface documentation for details about the former. For the latter, pass
-	// DMI/SMBIOS OEM string table entries (field type 11) with a prefix of "io.systemd.credential:" or "io.systemd.credential.binary:".
-	// In both cases a key/value pair separated by "=" is expected, in the latter case the right-hand side is Base64 decoded when
-	// parsed (thus permitting binary data to be passed in). Example qemu switch: "-smbios type=11,value=io.systemd.credential:xx=yy",
-	// or "-smbios type=11,value=io.systemd.credential.binary:rick=TmV2ZXIgR29ubmEgR2l2ZSBZb3UgVXA=". Alternatively,
-	// use the qemu "fw_cfg" node "opt/io.systemd.credentials/". Example qemu switch: "-fw_cfg name=opt/io.systemd.credentials/mycred,string=supersecret".
-	// They may also be passed from the UEFI firmware environment via systemd-stub, from the initrd (see systemd), or be specified
-	// on the kernel command line using the "systemd.set_credential=" and "systemd.set_credential_binary=" switches (see
-	// systemd – this is not recommended since unprivileged userspace can read the kernel command line).
-	//
-	// If referencing an AF_UNIX stream socket to connect to, the connection will originate from an abstract namespace socket,
-	// that includes information about the unit and the credential ID in its socket name. Use getpeername to query this information.
-	// The returned socket name is formatted as NUL RANDOM "/unit/" UNIT "/" ID, i.e. a NUL byte (as required for abstract namespace
-	// socket names), followed by a random string (consisting of alphadecimal characters), followed by the literal string "/unit/",
-	// followed by the requesting unit name, followed by the literal character "/", followed by the textual credential ID requested.
-	// Example: "\0adf9d86b6eda275e/unit/foobar.service/credx" in case the credential "credx" is requested for a unit "foobar.service".
-	// This functionality is useful for using a single listening socket to serve credentials to multiple consumers.
-	//
-	// For further information see System and Service Credentials documentation.
-	//
-	// Added in version 247.
-	LoadCredential systemdconf.Value
+	// If the User= setting is used the supplementary group list is initialized from the specified user's default group list,
+	// as defined in the system's user and group database. Additional groups may be configured through the SupplementaryGroups=
+	// setting (see below).
+	User systemdconf.Value
 
-	// Pass a credential to the unit. Credentials are limited-size binary or textual objects that may be passed to unit processes.
-	// They are primarily used for passing cryptographic keys (both public and private) or certificates, user account information
-	// or identity information from host to services. The data is accessible from the unit's processes via the file system, at
-	// a read-only location that (if possible and permitted) is backed by non-swappable memory. The data is only accessible to
-	// the user associated with the unit, via the User=/DynamicUser= settings (as well as the superuser). When available, the
-	// location of credentials is exported as the $CREDENTIALS_DIRECTORY environment variable to the unit's processes.
+	// Set the UNIX user or group that the processes are executed as, respectively. Takes a single user or group name, or a numeric
+	// ID as argument. For system services (services run by the system service manager, i.e. managed by PID 1) and for user services
+	// of the root user (services managed by root's instance of systemd --user), the default is "root", but User= may be used to
+	// specify a different user. For user services of any other user, switching user identity is not permitted, hence the only
+	// valid setting is the same user the user's service manager is running as. If no group is set, the default group of the user is
+	// used. This setting does not affect commands whose command line is prefixed with "+".
 	//
-	// The LoadCredential= setting takes a textual ID to use as name for a credential plus a file system path, separated by a colon.
-	// The ID must be a short ASCII string suitable as filename in the filesystem, and may be chosen freely by the user. If the specified
-	// path is absolute it is opened as regular file and the credential data is read from it. If the absolute path refers to an AF_UNIX
-	// stream socket in the file system a connection is made to it (only once at unit start-up) and the credential data read from
-	// the connection, providing an easy IPC integration point for dynamically transferring credentials from other services.
+	// Note that this enforces only weak restrictions on the user/group name syntax, but will generate warnings in many cases
+	// where user/group names do not adhere to the following rules: the specified name should consist only of the characters a-z,
+	// A-Z, 0-9, "_" and "-", except for the first character which must be one of a-z, A-Z and "_" (i.e. digits and "-" are not permitted
+	// as first character). The user/group name must have at least one character, and at most 31. These restrictions are made in
+	// order to avoid ambiguities and to ensure user/group names and unit files remain portable among Linux systems. For further
+	// details on the names accepted and the names warned about see User/Group Name Syntax.
 	//
-	// If the specified path is not absolute and itself qualifies as valid credential identifier it is attempted to find a credential
-	// that the service manager itself received under the specified name — which may be used to propagate credentials from an invoking
-	// environment (e.g. a container manager that invoked the service manager) into a service. If no matching system credential
-	// is found, the directories /etc/credstore/, /run/credstore/ and /usr/lib/credstore/ are searched for files under the
-	// credential's name — which hence are recommended locations for credential data on disk. If LoadCredentialEncrypted=
-	// is used /run/credstore.encrypted/, /etc/credstore.encrypted/, and /usr/lib/credstore.encrypted/ are searched
-	// as well.
+	// When used in conjunction with DynamicUser= the user/group name specified is dynamically allocated at the time the service
+	// is started, and released at the time the service is stopped — unless it is already allocated statically (see below). If DynamicUser=
+	// is not used the specified user and group must have been created statically in the user database no later than the moment the
+	// service is started, for example using the sysusers.d facility, which is applied at boot or package install time. If the
+	// user does not exist by then program invocation will fail.
 	//
-	// If the file system path is omitted it is chosen identical to the credential name, i.e. this is a terse way to declare credentials
-	// to inherit from the service manager into a service. This option may be used multiple times, each time defining an additional
-	// credential to pass to the unit.
-	//
-	// Note that if the path is not specified or a valid credential identifier is given, i.e. in the above two cases, a missing credential
-	// is not considered fatal.
-	//
-	// If an absolute path referring to a directory is specified, every file in that directory (recursively) will be loaded as
-	// a separate credential. The ID for each credential will be the provided ID suffixed with "_$FILENAME" (e.g., "Key_file1").
-	// When loading from a directory, symlinks will be ignored.
-	//
-	// The contents of the file/socket may be arbitrary binary or textual data, including newline characters and NUL bytes.
-	//
-	// The LoadCredentialEncrypted= setting is identical to LoadCredential=, except that the credential data is decrypted
-	// and authenticated before being passed on to the executed processes. Specifically, the referenced path should refer to
-	// a file or socket with an encrypted credential, as implemented by systemd-creds. This credential is loaded, decrypted,
-	// authenticated and then passed to the application in plaintext form, in the same way a regular credential specified via
-	// LoadCredential= would be. A credential configured this way may be symmetrically encrypted/authenticated with a secret
-	// key derived from the system's TPM2 security chip, or with a secret key stored in /var/lib/systemd/credentials.secret,
-	// or with both. Using encrypted and authenticated credentials improves security as credentials are not stored in plaintext
-	// and only authenticated and decrypted into plaintext the moment a service requiring them is started. Moreover, credentials
-	// may be bound to the local hardware and installations, so that they cannot easily be analyzed offline, or be generated externally.
-	// When DevicePolicy= is set to "closed" or "strict", or set to "auto" and DeviceAllow= is set, or PrivateDevices= is set,
-	// then this setting adds /dev/tpmrm0 with rw mode to DeviceAllow=. See systemd.resource-control for the details about
-	// DevicePolicy= or DeviceAllow=.
-	//
-	// Note that encrypted credentials targeted for services of the per-user service manager must be encrypted with systemd-creds
-	// encrypt --user, and those for the system service manager without the --user switch. Encrypted credentials are always
-	// targeted to a specific user or the system as a whole, and it is ensured that per-user service managers cannot decrypt secrets
-	// intended for the system or for other users.
-	//
-	// The credential files/IPC sockets must be accessible to the service manager, but do not have to be directly accessible to
-	// the unit's processes: the credential data is read and copied into separate, read-only copies for the unit that are accessible
-	// to appropriately privileged processes. This is particularly useful in combination with DynamicUser= as this way privileged
-	// data can be made available to processes running under a dynamic UID (i.e. not a previously known one) without having to open
-	// up access to all users.
-	//
-	// In order to reference the path a credential may be read from within a ExecStart= command line use "${CREDENTIALS_DIRECTORY}/mycred",
-	// e.g. "ExecStart=cat ${CREDENTIALS_DIRECTORY}/mycred". In order to reference the path a credential may be read from
-	// within a Environment= line use "%d/mycred", e.g. "Environment=MYCREDPATH=%d/mycred". For system services the path
-	// may also be referenced as "/run/credentials/UNITNAME" in cases where no interpolation is possible, e.g. configuration
-	// files of software that does not yet support credentials natively. $CREDENTIALS_DIRECTORY is considered the primary
-	// interface to look for credentials, though, since it also works for user services.
-	//
-	// Currently, an accumulated credential size limit of 1 MB per unit is enforced.
-	//
-	// The service manager itself may receive system credentials that can be propagated to services from a hosting container
-	// manager or VM hypervisor. See the Container Interface documentation for details about the former. For the latter, pass
-	// DMI/SMBIOS OEM string table entries (field type 11) with a prefix of "io.systemd.credential:" or "io.systemd.credential.binary:".
-	// In both cases a key/value pair separated by "=" is expected, in the latter case the right-hand side is Base64 decoded when
-	// parsed (thus permitting binary data to be passed in). Example qemu switch: "-smbios type=11,value=io.systemd.credential:xx=yy",
-	// or "-smbios type=11,value=io.systemd.credential.binary:rick=TmV2ZXIgR29ubmEgR2l2ZSBZb3UgVXA=". Alternatively,
-	// use the qemu "fw_cfg" node "opt/io.systemd.credentials/". Example qemu switch: "-fw_cfg name=opt/io.systemd.credentials/mycred,string=supersecret".
-	// They may also be passed from the UEFI firmware environment via systemd-stub, from the initrd (see systemd), or be specified
-	// on the kernel command line using the "systemd.set_credential=" and "systemd.set_credential_binary=" switches (see
-	// systemd – this is not recommended since unprivileged userspace can read the kernel command line).
-	//
-	// If referencing an AF_UNIX stream socket to connect to, the connection will originate from an abstract namespace socket,
-	// that includes information about the unit and the credential ID in its socket name. Use getpeername to query this information.
-	// The returned socket name is formatted as NUL RANDOM "/unit/" UNIT "/" ID, i.e. a NUL byte (as required for abstract namespace
-	// socket names), followed by a random string (consisting of alphadecimal characters), followed by the literal string "/unit/",
-	// followed by the requesting unit name, followed by the literal character "/", followed by the textual credential ID requested.
-	// Example: "\0adf9d86b6eda275e/unit/foobar.service/credx" in case the credential "credx" is requested for a unit "foobar.service".
-	// This functionality is useful for using a single listening socket to serve credentials to multiple consumers.
-	//
-	// For further information see System and Service Credentials documentation.
-	//
-	// Added in version 247.
-	LoadCredentialEncrypted systemdconf.Value
+	// If the User= setting is used the supplementary group list is initialized from the specified user's default group list,
+	// as defined in the system's user and group database. Additional groups may be configured through the SupplementaryGroups=
+	// setting (see below).
+	Group systemdconf.Value
 
-	// Pass one or more credentials to the unit. Takes a credential name for which we will attempt to find a credential that the service
-	// manager itself received under the specified name — which may be used to propagate credentials from an invoking environment
-	// (e.g. a container manager that invoked the service manager) into a service. If the credential name is a glob, all credentials
-	// matching the glob are passed to the unit. Matching credentials are searched for in the system credentials, the encrypted
-	// system credentials, and under /etc/credstore/, /run/credstore/, /usr/lib/credstore/, /run/credstore.encrypted/,
-	// /etc/credstore.encrypted/, and /usr/lib/credstore.encrypted/ in that order. When multiple credentials of the same
-	// name are found, the first one found is used.
+	// Takes a boolean parameter. If set, a UNIX user and group pair is allocated dynamically when the unit is started, and released
+	// as soon as it is stopped. The user and group will not be added to /etc/passwd or /etc/group, but are managed transiently during
+	// runtime. The nss-systemd glibc NSS module provides integration of these dynamic users/groups into the system's user
+	// and group databases. The user and group name to use may be configured via User= and Group= (see above). If these options are
+	// not used and dynamic user/group allocation is enabled for a unit, the name of the dynamic user/group is implicitly derived
+	// from the unit name. If the unit name without the type suffix qualifies as valid user name it is used directly, otherwise a
+	// name incorporating a hash of it is used. If a statically allocated user or group of the configured name already exists, it
+	// is used and no dynamic user/group is allocated. Note that if User= is specified and the static group with the name exists,
+	// then it is required that the static user with the name already exists. Similarly, if Group= is specified and the static user
+	// with the name exists, then it is required that the static group with the name already exists. Dynamic users/groups are allocated
+	// from the UID/GID range 61184…65519. It is recommended to avoid this range for regular system or login users. At any point
+	// in time each UID/GID from this range is only assigned to zero or one dynamically allocated users/groups in use. However,
+	// UID/GIDs are recycled after a unit is terminated. Care should be taken that any processes running as part of a unit for which
+	// dynamic users/groups are enabled do not leave files or directories owned by these users/groups around, as a different
+	// unit might get the same UID/GID assigned later on, and thus gain access to these files or directories. If DynamicUser= is
+	// enabled, RemoveIPC= is implied (and cannot be turned off). This ensures that the lifetime of IPC objects and temporary
+	// files created by the executed processes is bound to the runtime of the service, and hence the lifetime of the dynamic user/group.
+	// Since /tmp/ and /var/tmp/ are usually the only world-writable directories on a system, unless PrivateTmp= is manually
+	// set to "true", "disconnected" would be implied. This ensures that a unit making use of dynamic user/group allocation cannot
+	// leave files around after unit termination. Furthermore NoNewPrivileges= and RestrictSUIDSGID= are implicitly enabled
+	// (and cannot be disabled), to ensure that processes invoked cannot take benefit or create SUID/SGID files or directories.
+	// Moreover, ProtectSystem=strict and ProtectHome=read-only are implied, thus prohibiting the service to write to arbitrary
+	// file system locations. In order to allow the service to write to certain directories, they have to be allow-listed using
+	// ReadWritePaths=, but care must be taken so that UID/GID recycling does not create security issues involving files created
+	// by the service. Use RuntimeDirectory= (see below) in order to assign a writable runtime directory to a service, owned by
+	// the dynamic user/group and removed automatically when the unit is terminated. Use StateDirectory=, CacheDirectory=
+	// and LogsDirectory= in order to assign a set of writable directories for specific purposes to the service in a way that they
+	// are protected from vulnerabilities due to UID reuse (see below). If this option is enabled, care should be taken that the
+	// unit's processes do not get access to directories outside of these explicitly configured and managed ones. Specifically,
+	// do not use BindPaths= and be careful with AF_UNIX file descriptor passing for directory file descriptors, as this would
+	// permit processes to create files or directories owned by the dynamic user/group that are not subject to the lifecycle and
+	// access guarantees of the service. Note that this option is currently incompatible with D-Bus policies, thus a service
+	// using this option may currently not allocate a D-Bus service name (note that this does not affect calling into other D-Bus
+	// services). Defaults to off.
 	//
-	// The globbing expression implements a restrictive subset of glob: only a single trailing "*" wildcard may be specified.
-	// Both "?" and "[]" wildcards are not permitted, nor are "*" wildcards anywhere except at the end of the glob expression.
-	//
-	// Optionally, the credential name or glob may be followed by a colon followed by a rename pattern. If specified, all credentials
-	// matching the credential name or glob are renamed according to the given pattern. For example, if "ImportCredential=my.original.cred:my.renamed.cred"
-	// is specified, the service manager will read the "my.original.cred" credential and make it available as the "my.renamed.cred"
-	// credential to the service. Similarly, if "ImportCredential=my.original.*:my.renamed." is specified, the service
-	// manager will read all credentials starting with "my.original." and make them available as "my.renamed.xxx" to the service.
-	//
-	// If ImportCredential= is specified multiple times and multiple credentials end up with the same name after renaming, the
-	// first one is kept and later ones are dropped.
-	//
-	// When multiple credentials of the same name are found, credentials found by LoadCredential= and LoadCredentialEncrypted=
-	// take priority over credentials found by ImportCredential=.
-	//
-	// Added in version 254.
-	ImportCredential systemdconf.Value
+	// Added in version 232.
+	DynamicUser systemdconf.Value
 
-	// The SetCredential= setting is similar to LoadCredential= but accepts a literal value to use as data for the credential,
-	// instead of a file system path to read the data from. Do not use this option for data that is supposed to be secret, as it is accessible
-	// to unprivileged processes via IPC. It's only safe to use this for user IDs, public key material and similar non-sensitive
-	// data. For everything else use LoadCredential=. In order to embed binary data into the credential data use C-style escaping
-	// (i.e. "\n" to embed a newline, or "\x00" to embed a NUL byte).
-	//
-	// The SetCredentialEncrypted= setting is identical to SetCredential= but expects an encrypted credential in literal
-	// form as value. This allows embedding confidential credentials securely directly in unit files. Use systemd-creds' -p
-	// switch to generate suitable SetCredentialEncrypted= lines directly from plaintext credentials. For further details
-	// see LoadCredentialEncrypted= above.
-	//
-	// When multiple credentials of the same name are found, credentials found by LoadCredential=, LoadCredentialEncrypted=
-	// and ImportCredential= take priority over credentials found by SetCredential=. As such, SetCredential= will act as default
-	// if no credentials are found by any of the former. In this case not being able to retrieve the credential from the path specified
-	// in LoadCredential= or LoadCredentialEncrypted= is not considered fatal.
-	//
-	// Added in version 247.
-	SetCredential systemdconf.Value
+	// Sets the supplementary Unix groups the processes are executed as. This takes a space-separated list of group names or IDs.
+	// This option may be specified more than once, in which case all listed groups are set as supplementary groups. When the empty
+	// string is assigned, the list of supplementary groups is reset, and all assignments prior to this one will have no effect.
+	// In any way, this option does not override, but extends the list of supplementary groups configured in the system group database
+	// for the user. This does not affect commands prefixed with "+".
+	SupplementaryGroups systemdconf.Value
 
-	// The SetCredential= setting is similar to LoadCredential= but accepts a literal value to use as data for the credential,
-	// instead of a file system path to read the data from. Do not use this option for data that is supposed to be secret, as it is accessible
-	// to unprivileged processes via IPC. It's only safe to use this for user IDs, public key material and similar non-sensitive
-	// data. For everything else use LoadCredential=. In order to embed binary data into the credential data use C-style escaping
-	// (i.e. "\n" to embed a newline, or "\x00" to embed a NUL byte).
+	// Takes a boolean parameter that controls whether to set the $HOME, $LOGNAME, and $SHELL environment variables. If not set,
+	// this defaults to true if User=, DynamicUser= or PAMName= are set, false otherwise. If set to true, the variables will always
+	// be set for system services, i.e. even when the default user "root" is used. If set to false, the mentioned variables are not
+	// set by the service manager, no matter whether User=, DynamicUser=, or PAMName= are used or not. This option normally has
+	// no effect on services of the per-user service manager, since in that case these variables are typically inherited from
+	// user manager's own environment anyway.
 	//
-	// The SetCredentialEncrypted= setting is identical to SetCredential= but expects an encrypted credential in literal
-	// form as value. This allows embedding confidential credentials securely directly in unit files. Use systemd-creds' -p
-	// switch to generate suitable SetCredentialEncrypted= lines directly from plaintext credentials. For further details
-	// see LoadCredentialEncrypted= above.
+	// Added in version 255.
+	SetLoginEnvironment systemdconf.Value
+
+	// Sets the PAM service name to set up a session as. If set, the executed process will be registered as a PAM session under the
+	// specified service name. This is only useful in conjunction with the User= setting, and is otherwise ignored. If not set,
+	// no PAM session will be opened for the executed processes. See pam for details.
 	//
-	// When multiple credentials of the same name are found, credentials found by LoadCredential=, LoadCredentialEncrypted=
-	// and ImportCredential= take priority over credentials found by SetCredential=. As such, SetCredential= will act as default
-	// if no credentials are found by any of the former. In this case not being able to retrieve the credential from the path specified
-	// in LoadCredential= or LoadCredentialEncrypted= is not considered fatal.
+	// Note that for each unit making use of this option a PAM session handler process will be maintained as part of the unit and stays
+	// around as long as the unit is active, to ensure that appropriate actions can be taken when the unit and hence the PAM session
+	// terminates. This process is named "(sd-pam)" and is an immediate child process of the unit's main process.
 	//
-	// Added in version 247.
-	SetCredentialEncrypted systemdconf.Value
+	// Note that when this option is used for a unit it is very likely (depending on PAM configuration) that the main unit process
+	// will be migrated to its own session scope unit when it is activated. This process will hence be associated with two units:
+	// the unit it was originally started from (and for which PAMName= was configured), and the session scope unit. Any child processes
+	// of that process will however be associated with the session scope unit only. This has implications when used in combination
+	// with NotifyAccess=all, as these child processes will not be able to affect changes in the original unit through notification
+	// messages. These messages will be considered belonging to the session scope unit and not the original unit. It is hence not
+	// recommended to use PAMName= in combination with NotifyAccess=all.
+	//
+	// If a PAM module interactively requests input (a password or suchlike) it will be attempted to be read from a service credential
+	// (as configured via SetCredential=, ImportCredential= and related calls) under the name pam.authtok.pamservice, where
+	// pamservice is replaced by the PAM service name as configured with PAMName=. (Note that the credential remains accessible
+	// for the runtime of the service!) If no matching credential is set, the user is prompted for it interactively via the Password
+	// Agent logic.
+	PAMName systemdconf.Value
 
 	// Controls which capabilities to include in the capability bounding set for the executed process. See capabilities for
 	// details. Takes a whitespace-separated list of capability names, e.g. CAP_SYS_ADMIN, CAP_DAC_OVERRIDE, CAP_SYS_PTRACE.
@@ -672,11 +669,11 @@ type ExecOptions struct {
 	//
 	// Example: if a unit has the following,
 	//
-	//	CapabilityBoundingSet=CAP_A CAP_B CapabilityBoundingSet=CAP_B CAP_C
+	// 	CapabilityBoundingSet=CAP_A CAP_B CapabilityBoundingSet=CAP_B CAP_C
 	//
 	// then CAP_A, CAP_B, and CAP_C are set. If the second line is prefixed with "~", e.g.,
 	//
-	//	CapabilityBoundingSet=CAP_A CAP_B CapabilityBoundingSet=~CAP_B CAP_C
+	// 	CapabilityBoundingSet=CAP_A CAP_B CapabilityBoundingSet=~CAP_B CAP_C
 	//
 	// then, only CAP_A is set.
 	CapabilityBoundingSet systemdconf.Value
@@ -691,7 +688,7 @@ type ExecOptions struct {
 	// set adds them to the process's inherited capability set.
 	//
 	// Ambient capability sets are useful if you want to execute a process as a non-privileged user but still want to give it some
-	// capabilities. Note that in this case option keep-caps is automatically added to SecureBits= to retain the capabilities
+	// capabilities. Note that, in this case, option keep-caps is automatically added to SecureBits= to retain the capabilities
 	// over the user change. AmbientCapabilities= does not affect commands prefixed with "+".
 	//
 	// Added in version 229.
@@ -711,9 +708,12 @@ type ExecOptions struct {
 	NoNewPrivileges systemdconf.Value
 
 	// Controls the secure bits set for the executed process. Takes a space-separated combination of options from the following
-	// list: keep-caps, keep-caps-locked, no-setuid-fixup, no-setuid-fixup-locked, noroot, and noroot-locked. This option
-	// may appear more than once, in which case the secure bits are ORed. If the empty string is assigned to this option, the bits
-	// are reset to 0. This does not affect commands prefixed with "+". See capabilities for details.
+	// list: keep-caps, keep-caps-locked, no-setuid-fixup, no-setuid-fixup-locked, noroot, noroot-locked, no-cap-ambient-raise,
+	// no-cap-ambient-raise-locked, exec-restrict-file, exec-restrict-file-locked, exec-deny-interactive, and exec-deny-interactive-locked.
+	// This option may appear more than once, in which case the secure bits are ORed. If the empty string is assigned to this option,
+	// the bits are reset to 0. This does not affect commands prefixed with "+". Bits set for the service manager itself, see SecureBits=
+	// in systemd-system.conf, are inherited and cannot be cleared here, the listed bits are added to them. See capabilities
+	// and Executability check for details.
 	SecureBits systemdconf.Value
 
 	// Set the SELinux security context of the executed process. If set, this will override the automated domain transition.
@@ -773,6 +773,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -786,67 +789,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitCPU systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -873,6 +876,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -886,67 +892,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitFSIZE systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -973,6 +979,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -986,67 +995,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitDATA systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1073,6 +1082,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1086,67 +1098,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitSTACK systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1173,6 +1185,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1186,67 +1201,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitCORE systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1273,6 +1288,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1286,67 +1304,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitRSS systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1373,6 +1391,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1386,67 +1407,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitNOFILE systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1473,6 +1494,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1486,67 +1510,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitAS systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1573,6 +1597,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1586,67 +1613,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitNPROC systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1673,6 +1700,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1686,67 +1716,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitMEMLOCK systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1773,6 +1803,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1786,67 +1819,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitLOCKS systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1873,6 +1906,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1886,67 +1922,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitSIGPENDING systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -1973,6 +2009,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -1986,67 +2025,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitMSGQUEUE systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -2073,6 +2112,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -2086,67 +2128,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitNICE systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -2173,6 +2215,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -2186,67 +2231,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitRTPRIO systemdconf.Value
 
 	// Set soft and hard limits on various resources for executed processes. See setrlimit for details on the process resource
@@ -2273,6 +2318,9 @@ type ExecOptions struct {
 	// LimitNPROC= will not be enforced if the service is running as root (and not dropping privileges). Due to these limitations,
 	// TasksMax= (see systemd.resource-control) is typically a better choice than LimitNPROC=.
 	//
+	// These settings, including the defaults described below, do not affect commands prefixed with "+". Such commands inherit
+	// the resource limits of the service manager itself, which may be different.
+	//
 	// Resource limits not configured explicitly for a unit default to the value configured in the various DefaultLimitCPU=,
 	// DefaultLimitFSIZE=, … options available in systemd-system.conf, and – if not configured there – the kernel or per-user
 	// defaults, as defined by the OS (the latter only for user services, see below).
@@ -2286,67 +2334,67 @@ type ExecOptions struct {
 	// higher per-user resource limits via PAM or by setting limits on the system service encapsulating the user's service manager,
 	// i.e. the user's instance of user@.service. After making such changes, make sure to restart the user's service manager.
 	//
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
-	//	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
-	//	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
-	//	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
-	//	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
-	//	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
-	//	|                  |                   |                            | Linux.                         |
-	//	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
-	//	|                  |                   |                            | when raising the soft limit    |
-	//	|                  |                   |                            | above 1024, since select       |
-	//	|                  |                   |                            | cannot function with file      |
-	//	|                  |                   |                            | descriptors above 1023 on      |
-	//	|                  |                   |                            | Linux. Nowadays, the hard      |
-	//	|                  |                   |                            | limit defaults to 524288, a    |
-	//	|                  |                   |                            | very high value compared to    |
-	//	|                  |                   |                            | historical defaults. Typically |
-	//	|                  |                   |                            | applications should increase   |
-	//	|                  |                   |                            | their soft limit to the hard   |
-	//	|                  |                   |                            | limit on their own, if they    |
-	//	|                  |                   |                            | are OK with working with file  |
-	//	|                  |                   |                            | descriptors above 1023, i.e.   |
-	//	|                  |                   |                            | do not use select. Note that   |
-	//	|                  |                   |                            | file descriptors are nowadays  |
-	//	|                  |                   |                            | accounted like any other form  |
-	//	|                  |                   |                            | of memory, thus there should   |
-	//	|                  |                   |                            | not be any need to lower the   |
-	//	|                  |                   |                            | hard limit. Use MemoryMax= to  |
-	//	|                  |                   |                            | control overall service memory |
-	//	|                  |                   |                            | use, including file descriptor |
-	//	|                  |                   |                            | memory.                        |
-	//	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
-	//	|                  |                   |                            | the allowed address range,     |
-	//	|                  |                   |                            | not memory use! Defaults       |
-	//	|                  |                   |                            | to unlimited and should not    |
-	//	|                  |                   |                            | be lowered. To limit memory    |
-	//	|                  |                   |                            | use, see MemoryMax= in         |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
-	//	|                  |                   |                            | on the number of processes     |
-	//	|                  |                   |                            | belonging to the user.         |
-	//	|                  |                   |                            | Typically it is better to      |
-	//	|                  |                   |                            | track processes per service,   |
-	//	|                  |                   |                            | i.e. use TasksMax=, see        |
-	//	|                  |                   |                            | systemd.resource-control.      |
-	//	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
-	//	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
-	//	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
-	//	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
-	//	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
-	//	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
-	//	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
-	//	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	|    DIRECTIVE     | ULIMIT EQUIVALENT |            UNIT            |             NOTES              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
+	// 	| LimitCPU=        | ulimit -t         | Seconds                    | -                              |
+	// 	| LimitFSIZE=      | ulimit -f         | Bytes                      | -                              |
+	// 	| LimitDATA=       | ulimit -d         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitSTACK=      | ulimit -s         | Bytes                      | -                              |
+	// 	| LimitCORE=       | ulimit -c         | Bytes                      | -                              |
+	// 	| LimitRSS=        | ulimit -m         | Bytes                      | Do not use. No effect on       |
+	// 	|                  |                   |                            | Linux.                         |
+	// 	| LimitNOFILE=     | ulimit -n         | Number of File Descriptors | Do not use. Be careful         |
+	// 	|                  |                   |                            | when raising the soft limit    |
+	// 	|                  |                   |                            | above 1024, since select       |
+	// 	|                  |                   |                            | cannot function with file      |
+	// 	|                  |                   |                            | descriptors above 1023 on      |
+	// 	|                  |                   |                            | Linux. Nowadays, the hard      |
+	// 	|                  |                   |                            | limit defaults to 524288, a    |
+	// 	|                  |                   |                            | very high value compared to    |
+	// 	|                  |                   |                            | historical defaults. Typically |
+	// 	|                  |                   |                            | applications should increase   |
+	// 	|                  |                   |                            | their soft limit to the hard   |
+	// 	|                  |                   |                            | limit on their own, if they    |
+	// 	|                  |                   |                            | are OK with working with file  |
+	// 	|                  |                   |                            | descriptors above 1023, i.e.   |
+	// 	|                  |                   |                            | do not use select. Note that   |
+	// 	|                  |                   |                            | file descriptors are nowadays  |
+	// 	|                  |                   |                            | accounted like any other form  |
+	// 	|                  |                   |                            | of memory, thus there should   |
+	// 	|                  |                   |                            | not be any need to lower the   |
+	// 	|                  |                   |                            | hard limit. Use MemoryMax= to  |
+	// 	|                  |                   |                            | control overall service memory |
+	// 	|                  |                   |                            | use, including file descriptor |
+	// 	|                  |                   |                            | memory.                        |
+	// 	| LimitAS=         | ulimit -v         | Bytes                      | Do not use. This limits        |
+	// 	|                  |                   |                            | the allowed address range,     |
+	// 	|                  |                   |                            | not memory use! Defaults       |
+	// 	|                  |                   |                            | to unlimited and should not    |
+	// 	|                  |                   |                            | be lowered. To limit memory    |
+	// 	|                  |                   |                            | use, see MemoryMax= in         |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitNPROC=      | ulimit -u         | Number of Processes        | This limit is enforced based   |
+	// 	|                  |                   |                            | on the number of processes     |
+	// 	|                  |                   |                            | belonging to the user.         |
+	// 	|                  |                   |                            | Typically it is better to      |
+	// 	|                  |                   |                            | track processes per service,   |
+	// 	|                  |                   |                            | i.e. use TasksMax=, see        |
+	// 	|                  |                   |                            | systemd.resource-control.      |
+	// 	| LimitMEMLOCK=    | ulimit -l         | Bytes                      | -                              |
+	// 	| LimitLOCKS=      | ulimit -x         | Number of Locks            | -                              |
+	// 	| LimitSIGPENDING= | ulimit -i         | Number of Queued Signals   | -                              |
+	// 	| LimitMSGQUEUE=   | ulimit -q         | Bytes                      | -                              |
+	// 	| LimitNICE=       | ulimit -e         | Nice Level                 | -                              |
+	// 	| LimitRTPRIO=     | ulimit -r         | Realtime Priority          | -                              |
+	// 	| LimitRTTIME=     | ulimit -R         | Microseconds               | -                              |
+	// 	+------------------+-------------------+----------------------------+--------------------------------+
 	LimitRTTIME systemdconf.Value
 
 	// Controls the file mode creation mask. Takes an access mode in octal notation. See umask for details. Defaults to 0022 for
@@ -2364,7 +2412,7 @@ type ExecOptions struct {
 	// shared-anonymous elf-headers private-huge"). See core for the meaning of the mapping types. When specified multiple
 	// times, all specified masks are ORed. When not set, or if the empty value is assigned, the inherited value is not changed.
 	//
-	//	CoredumpFilter=default private-dax shared-dax
+	// 	CoredumpFilter=default private-dax shared-dax
 	//
 	// Added in version 246.
 	CoredumpFilter systemdconf.Value
@@ -2385,7 +2433,7 @@ type ExecOptions struct {
 
 	// Sets the adjustment value for the Linux kernel's Out-Of-Memory (OOM) killer score for executed processes. Takes an integer
 	// between -1000 (to disable OOM killing of processes of this unit) and 1000 (to make killing of processes of this unit under
-	// memory pressure very likely). See The /proc Filesystem for details. If not specified defaults to the OOM score adjustment
+	// memory pressure very likely). See The /proc Filesystem for details. If not specified, defaults to the OOM score adjustment
 	// level of the service manager itself, which is normally at 0.
 	//
 	// Use the OOMPolicy= setting of service units to configure how the service manager shall react to the kernel OOM killer or
@@ -2418,7 +2466,7 @@ type ExecOptions struct {
 	// the unit's processes, larger values mean less resources will be made available. See setpriority for details.
 	Nice systemdconf.Value
 
-	// Sets the CPU scheduling policy for executed processes. Takes one of other, batch, idle, fifo or rr. See sched_setscheduler
+	// Sets the CPU scheduling policy for executed processes. Takes one of other, batch, idle, fifo, rr or ext. See sched_setscheduler
 	// for details.
 	CPUSchedulingPolicy systemdconf.Value
 
@@ -2439,9 +2487,12 @@ type ExecOptions struct {
 	// assigned, the mask is reset, all assignments prior to this will have no effect. See sched_setaffinity for details.
 	CPUAffinity systemdconf.Value
 
-	// Controls the NUMA memory policy of the executed processes. Takes a policy type, one of: default, preferred, bind, interleave
-	// and local. A list of NUMA nodes that should be associated with the policy must be specified in NUMAMask=. For more details
-	// on each policy please see, set_mempolicy. For overall overview of NUMA support in Linux see, numa.
+	// Controls the NUMA memory policy of the executed processes. Takes a policy type, one of: default, preferred, bind, interleave,
+	// local, preferred-many (requires Linux 5.15 or newer) and weighted-interleave (requires Linux 6.9 or newer, weights
+	// are configured via /sys/kernel/mm/mempolicy/weighted_interleave/). A list of NUMA nodes that should be associated
+	// with the policy must be specified in NUMAMask=. For more details on each policy please see, set_mempolicy. For overall
+	// overview of NUMA support in Linux see, numa. If the kernel does not support the requested policy, a warning is logged and
+	// the setting is ignored.
 	//
 	// Added in version 243.
 	NUMAPolicy systemdconf.Value
@@ -2497,6 +2548,9 @@ type ExecOptions struct {
 	// setting is implied if DynamicUser= is set. This setting cannot ensure protection in all cases. In general it has the same
 	// limitations as ReadOnlyPaths=, see below.
 	//
+	// Note that this setting provides no protection if home directories are placed at a non-standard location, i.e. outside
+	// of the hierarchies listed above.
+	//
 	// This option is only available for system services, or for services running in per-user instances of the service manager
 	// in which case PrivateUsers= is implicitly enabled (requires unprivileged user namespaces support to be enabled in the
 	// kernel via the "kernel.unprivileged_userns_clone=" sysctl).
@@ -2514,15 +2568,15 @@ type ExecOptions struct {
 	// by "nobody" in the host namespace and will be mapped to (and will be owned by) the service's UID/GID in its own namespace.
 	// For backward compatibility, existing directories created without id-mapped mounts will be kept untouched.
 	//
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
-	//	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
-	//	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
-	//	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
-	//	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
+	// 	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
+	// 	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
+	// 	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
+	// 	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
 	//
 	// In case of RuntimeDirectory= the innermost subdirectories are removed when the unit is stopped. It is possible to preserve
 	// the specified directories in this case if RuntimeDirectoryPreserve= is configured to restart or yes (see below). The
@@ -2536,6 +2590,9 @@ type ExecOptions struct {
 	// already owned by the right user and group, files and directories below of them are left as-is, even if they do not match what
 	// is requested. The innermost specified directories will have their access mode adjusted to the what is specified in RuntimeDirectoryMode=,
 	// StateDirectoryMode=, CacheDirectoryMode=, LogsDirectoryMode= and ConfigurationDirectoryMode=.
+	//
+	// When a system unit specifies both a directory and one of its descendants, for example StateDirectory=app app/data/db,
+	// the components below the outer directory (data and db in this example) must be directories, not symbolic links.
 	//
 	// These options imply BindPaths= for the specified paths. When combined with RootDirectory= or RootImage= these paths
 	// always reside on the host and are mounted from there into the unit's file system namespace.
@@ -2561,7 +2618,14 @@ type ExecOptions struct {
 	// be read only if at least one is configured to be read only. To pass a flag without a destination symlink, the second parameter
 	// can be empty, for example:
 	//
-	//	ConfigurationDirectory=foo::ro
+	// 	ConfigurationDirectory=foo::ro
+	//
+	// Because ":" separates the parameters, a directory name that contains a literal colon must have it escaped as "\:". Note
+	// that when these settings are instead passed over D-Bus to create a transient unit, for example with systemd-run --property=,
+	// the value is unescaped once more by the client, so a literal colon requires "\\:" in the value received by the client after
+	// shell quoting. For example:
+	//
+	// 	systemd-run --property='ConfigurationDirectory=foo\\:bar' /usr/bin/true
 	//
 	// The directories defined by these options are always created under the standard paths used by systemd (/var/, /run/, /etc/,
 	// …). If the service needs directories in a different location, a different mechanism has to be used to create them.
@@ -2575,7 +2639,7 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar baz
+	// 	RuntimeDirectory=foo/bar baz
 	//
 	// the service manager creates /run/foo (if it does not exist), /run/foo/bar, and /run/baz. The directories /run/foo/bar
 	// and /run/baz except /run/foo are owned by the user and group specified in User= and Group=, and removed when the service
@@ -2583,13 +2647,13 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
+	// 	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
 	//
 	// then the environment variable "RUNTIME_DIRECTORY" is set with "/run/foo/bar", and "STATE_DIRECTORY" is set with "/var/lib/aaa/bbb:/var/lib/ccc".
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo:bar foo:baz
+	// 	RuntimeDirectory=foo:bar foo:baz
 	//
 	// the service manager creates /run/foo (if it does not exist), and /run/bar plus /run/baz as symlinks to /run/foo.
 	//
@@ -2606,15 +2670,15 @@ type ExecOptions struct {
 	// by "nobody" in the host namespace and will be mapped to (and will be owned by) the service's UID/GID in its own namespace.
 	// For backward compatibility, existing directories created without id-mapped mounts will be kept untouched.
 	//
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
-	//	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
-	//	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
-	//	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
-	//	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
+	// 	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
+	// 	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
+	// 	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
+	// 	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
 	//
 	// In case of RuntimeDirectory= the innermost subdirectories are removed when the unit is stopped. It is possible to preserve
 	// the specified directories in this case if RuntimeDirectoryPreserve= is configured to restart or yes (see below). The
@@ -2628,6 +2692,9 @@ type ExecOptions struct {
 	// already owned by the right user and group, files and directories below of them are left as-is, even if they do not match what
 	// is requested. The innermost specified directories will have their access mode adjusted to the what is specified in RuntimeDirectoryMode=,
 	// StateDirectoryMode=, CacheDirectoryMode=, LogsDirectoryMode= and ConfigurationDirectoryMode=.
+	//
+	// When a system unit specifies both a directory and one of its descendants, for example StateDirectory=app app/data/db,
+	// the components below the outer directory (data and db in this example) must be directories, not symbolic links.
 	//
 	// These options imply BindPaths= for the specified paths. When combined with RootDirectory= or RootImage= these paths
 	// always reside on the host and are mounted from there into the unit's file system namespace.
@@ -2653,7 +2720,14 @@ type ExecOptions struct {
 	// be read only if at least one is configured to be read only. To pass a flag without a destination symlink, the second parameter
 	// can be empty, for example:
 	//
-	//	ConfigurationDirectory=foo::ro
+	// 	ConfigurationDirectory=foo::ro
+	//
+	// Because ":" separates the parameters, a directory name that contains a literal colon must have it escaped as "\:". Note
+	// that when these settings are instead passed over D-Bus to create a transient unit, for example with systemd-run --property=,
+	// the value is unescaped once more by the client, so a literal colon requires "\\:" in the value received by the client after
+	// shell quoting. For example:
+	//
+	// 	systemd-run --property='ConfigurationDirectory=foo\\:bar' /usr/bin/true
 	//
 	// The directories defined by these options are always created under the standard paths used by systemd (/var/, /run/, /etc/,
 	// …). If the service needs directories in a different location, a different mechanism has to be used to create them.
@@ -2667,7 +2741,7 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar baz
+	// 	RuntimeDirectory=foo/bar baz
 	//
 	// the service manager creates /run/foo (if it does not exist), /run/foo/bar, and /run/baz. The directories /run/foo/bar
 	// and /run/baz except /run/foo are owned by the user and group specified in User= and Group=, and removed when the service
@@ -2675,13 +2749,13 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
+	// 	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
 	//
 	// then the environment variable "RUNTIME_DIRECTORY" is set with "/run/foo/bar", and "STATE_DIRECTORY" is set with "/var/lib/aaa/bbb:/var/lib/ccc".
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo:bar foo:baz
+	// 	RuntimeDirectory=foo:bar foo:baz
 	//
 	// the service manager creates /run/foo (if it does not exist), and /run/bar plus /run/baz as symlinks to /run/foo.
 	//
@@ -2698,15 +2772,15 @@ type ExecOptions struct {
 	// by "nobody" in the host namespace and will be mapped to (and will be owned by) the service's UID/GID in its own namespace.
 	// For backward compatibility, existing directories created without id-mapped mounts will be kept untouched.
 	//
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
-	//	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
-	//	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
-	//	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
-	//	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
+	// 	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
+	// 	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
+	// 	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
+	// 	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
 	//
 	// In case of RuntimeDirectory= the innermost subdirectories are removed when the unit is stopped. It is possible to preserve
 	// the specified directories in this case if RuntimeDirectoryPreserve= is configured to restart or yes (see below). The
@@ -2720,6 +2794,9 @@ type ExecOptions struct {
 	// already owned by the right user and group, files and directories below of them are left as-is, even if they do not match what
 	// is requested. The innermost specified directories will have their access mode adjusted to the what is specified in RuntimeDirectoryMode=,
 	// StateDirectoryMode=, CacheDirectoryMode=, LogsDirectoryMode= and ConfigurationDirectoryMode=.
+	//
+	// When a system unit specifies both a directory and one of its descendants, for example StateDirectory=app app/data/db,
+	// the components below the outer directory (data and db in this example) must be directories, not symbolic links.
 	//
 	// These options imply BindPaths= for the specified paths. When combined with RootDirectory= or RootImage= these paths
 	// always reside on the host and are mounted from there into the unit's file system namespace.
@@ -2745,7 +2822,14 @@ type ExecOptions struct {
 	// be read only if at least one is configured to be read only. To pass a flag without a destination symlink, the second parameter
 	// can be empty, for example:
 	//
-	//	ConfigurationDirectory=foo::ro
+	// 	ConfigurationDirectory=foo::ro
+	//
+	// Because ":" separates the parameters, a directory name that contains a literal colon must have it escaped as "\:". Note
+	// that when these settings are instead passed over D-Bus to create a transient unit, for example with systemd-run --property=,
+	// the value is unescaped once more by the client, so a literal colon requires "\\:" in the value received by the client after
+	// shell quoting. For example:
+	//
+	// 	systemd-run --property='ConfigurationDirectory=foo\\:bar' /usr/bin/true
 	//
 	// The directories defined by these options are always created under the standard paths used by systemd (/var/, /run/, /etc/,
 	// …). If the service needs directories in a different location, a different mechanism has to be used to create them.
@@ -2759,7 +2843,7 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar baz
+	// 	RuntimeDirectory=foo/bar baz
 	//
 	// the service manager creates /run/foo (if it does not exist), /run/foo/bar, and /run/baz. The directories /run/foo/bar
 	// and /run/baz except /run/foo are owned by the user and group specified in User= and Group=, and removed when the service
@@ -2767,13 +2851,13 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
+	// 	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
 	//
 	// then the environment variable "RUNTIME_DIRECTORY" is set with "/run/foo/bar", and "STATE_DIRECTORY" is set with "/var/lib/aaa/bbb:/var/lib/ccc".
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo:bar foo:baz
+	// 	RuntimeDirectory=foo:bar foo:baz
 	//
 	// the service manager creates /run/foo (if it does not exist), and /run/bar plus /run/baz as symlinks to /run/foo.
 	//
@@ -2790,15 +2874,15 @@ type ExecOptions struct {
 	// by "nobody" in the host namespace and will be mapped to (and will be owned by) the service's UID/GID in its own namespace.
 	// For backward compatibility, existing directories created without id-mapped mounts will be kept untouched.
 	//
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
-	//	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
-	//	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
-	//	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
-	//	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
+	// 	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
+	// 	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
+	// 	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
+	// 	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
 	//
 	// In case of RuntimeDirectory= the innermost subdirectories are removed when the unit is stopped. It is possible to preserve
 	// the specified directories in this case if RuntimeDirectoryPreserve= is configured to restart or yes (see below). The
@@ -2812,6 +2896,9 @@ type ExecOptions struct {
 	// already owned by the right user and group, files and directories below of them are left as-is, even if they do not match what
 	// is requested. The innermost specified directories will have their access mode adjusted to the what is specified in RuntimeDirectoryMode=,
 	// StateDirectoryMode=, CacheDirectoryMode=, LogsDirectoryMode= and ConfigurationDirectoryMode=.
+	//
+	// When a system unit specifies both a directory and one of its descendants, for example StateDirectory=app app/data/db,
+	// the components below the outer directory (data and db in this example) must be directories, not symbolic links.
 	//
 	// These options imply BindPaths= for the specified paths. When combined with RootDirectory= or RootImage= these paths
 	// always reside on the host and are mounted from there into the unit's file system namespace.
@@ -2837,7 +2924,14 @@ type ExecOptions struct {
 	// be read only if at least one is configured to be read only. To pass a flag without a destination symlink, the second parameter
 	// can be empty, for example:
 	//
-	//	ConfigurationDirectory=foo::ro
+	// 	ConfigurationDirectory=foo::ro
+	//
+	// Because ":" separates the parameters, a directory name that contains a literal colon must have it escaped as "\:". Note
+	// that when these settings are instead passed over D-Bus to create a transient unit, for example with systemd-run --property=,
+	// the value is unescaped once more by the client, so a literal colon requires "\\:" in the value received by the client after
+	// shell quoting. For example:
+	//
+	// 	systemd-run --property='ConfigurationDirectory=foo\\:bar' /usr/bin/true
 	//
 	// The directories defined by these options are always created under the standard paths used by systemd (/var/, /run/, /etc/,
 	// …). If the service needs directories in a different location, a different mechanism has to be used to create them.
@@ -2851,7 +2945,7 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar baz
+	// 	RuntimeDirectory=foo/bar baz
 	//
 	// the service manager creates /run/foo (if it does not exist), /run/foo/bar, and /run/baz. The directories /run/foo/bar
 	// and /run/baz except /run/foo are owned by the user and group specified in User= and Group=, and removed when the service
@@ -2859,13 +2953,13 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
+	// 	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
 	//
 	// then the environment variable "RUNTIME_DIRECTORY" is set with "/run/foo/bar", and "STATE_DIRECTORY" is set with "/var/lib/aaa/bbb:/var/lib/ccc".
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo:bar foo:baz
+	// 	RuntimeDirectory=foo:bar foo:baz
 	//
 	// the service manager creates /run/foo (if it does not exist), and /run/bar plus /run/baz as symlinks to /run/foo.
 	//
@@ -2882,15 +2976,15 @@ type ExecOptions struct {
 	// by "nobody" in the host namespace and will be mapped to (and will be owned by) the service's UID/GID in its own namespace.
 	// For backward compatibility, existing directories created without id-mapped mounts will be kept untouched.
 	//
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
-	//	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
-	//	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
-	//	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
-	//	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
-	//	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
-	//	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	|        DIRECTORY        | BELOW PATH FOR SYSTEM UNITS | BELOW PATH FOR USER UNITS | ENVIRONMENT VARIABLE SET |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
+	// 	| RuntimeDirectory=       | /run/                       | $XDG_RUNTIME_DIR          | $RUNTIME_DIRECTORY       |
+	// 	| StateDirectory=         | /var/lib/                   | $XDG_STATE_HOME           | $STATE_DIRECTORY         |
+	// 	| CacheDirectory=         | /var/cache/                 | $XDG_CACHE_HOME           | $CACHE_DIRECTORY         |
+	// 	| LogsDirectory=          | /var/log/                   | $XDG_STATE_HOME/log/      | $LOGS_DIRECTORY          |
+	// 	| ConfigurationDirectory= | /etc/                       | $XDG_CONFIG_HOME          | $CONFIGURATION_DIRECTORY |
+	// 	+-------------------------+-----------------------------+---------------------------+--------------------------+
 	//
 	// In case of RuntimeDirectory= the innermost subdirectories are removed when the unit is stopped. It is possible to preserve
 	// the specified directories in this case if RuntimeDirectoryPreserve= is configured to restart or yes (see below). The
@@ -2904,6 +2998,9 @@ type ExecOptions struct {
 	// already owned by the right user and group, files and directories below of them are left as-is, even if they do not match what
 	// is requested. The innermost specified directories will have their access mode adjusted to the what is specified in RuntimeDirectoryMode=,
 	// StateDirectoryMode=, CacheDirectoryMode=, LogsDirectoryMode= and ConfigurationDirectoryMode=.
+	//
+	// When a system unit specifies both a directory and one of its descendants, for example StateDirectory=app app/data/db,
+	// the components below the outer directory (data and db in this example) must be directories, not symbolic links.
 	//
 	// These options imply BindPaths= for the specified paths. When combined with RootDirectory= or RootImage= these paths
 	// always reside on the host and are mounted from there into the unit's file system namespace.
@@ -2929,7 +3026,14 @@ type ExecOptions struct {
 	// be read only if at least one is configured to be read only. To pass a flag without a destination symlink, the second parameter
 	// can be empty, for example:
 	//
-	//	ConfigurationDirectory=foo::ro
+	// 	ConfigurationDirectory=foo::ro
+	//
+	// Because ":" separates the parameters, a directory name that contains a literal colon must have it escaped as "\:". Note
+	// that when these settings are instead passed over D-Bus to create a transient unit, for example with systemd-run --property=,
+	// the value is unescaped once more by the client, so a literal colon requires "\\:" in the value received by the client after
+	// shell quoting. For example:
+	//
+	// 	systemd-run --property='ConfigurationDirectory=foo\\:bar' /usr/bin/true
 	//
 	// The directories defined by these options are always created under the standard paths used by systemd (/var/, /run/, /etc/,
 	// …). If the service needs directories in a different location, a different mechanism has to be used to create them.
@@ -2943,7 +3047,7 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar baz
+	// 	RuntimeDirectory=foo/bar baz
 	//
 	// the service manager creates /run/foo (if it does not exist), /run/foo/bar, and /run/baz. The directories /run/foo/bar
 	// and /run/baz except /run/foo are owned by the user and group specified in User= and Group=, and removed when the service
@@ -2951,13 +3055,13 @@ type ExecOptions struct {
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
+	// 	RuntimeDirectory=foo/bar StateDirectory=aaa/bbb ccc
 	//
 	// then the environment variable "RUNTIME_DIRECTORY" is set with "/run/foo/bar", and "STATE_DIRECTORY" is set with "/var/lib/aaa/bbb:/var/lib/ccc".
 	//
 	// Example: if a system service unit has the following,
 	//
-	//	RuntimeDirectory=foo:bar foo:baz
+	// 	RuntimeDirectory=foo:bar foo:baz
 	//
 	// the service manager creates /run/foo (if it does not exist), and /run/bar plus /run/baz as symlinks to /run/foo.
 	//
@@ -2999,12 +3103,96 @@ type ExecOptions struct {
 	// Added in version 234.
 	ConfigurationDirectoryMode systemdconf.Value
 
+	// Specifies the storage limits for the directories specified in StateDirectory=, CacheDirectory=, or LogsDirectory=
+	// respectively.
+	//
+	// The storage quota is defined in terms of disk blocks and inodes, as per quotactl. Takes an absolute size limit in bytes. If
+	// the value is suffixed with K, M, G or T, the specified size is parsed as Kilobytes, Megabytes, Gigabytes, or Terabytes (with
+	// the base 1024), respectively. If an absolute size limit is specified, only the block quota is set (rounded up to the nearest
+	// block). Alternatively, a percentage value may be specified, which applies the same percent quota to both blocks and inodes.
+	// Defaults to off, in which case no storage limits will be set.
+	//
+	// Only hard limits are set, not soft limits. If the underlying filesystem for the specified directories does not support
+	// project quotas, the specified storage limits will not be set. In addition to enabling per-unit quotas with these settings,
+	// it is necessary to enable prjquota on the file system level as well (i.e. tune2fs -Q prjquota). Quotas must also be turned
+	// on with quotaon.
+	//
+	// Added in version 258.
+	StateDirectoryQuota systemdconf.Value
+
+	// Specifies the storage limits for the directories specified in StateDirectory=, CacheDirectory=, or LogsDirectory=
+	// respectively.
+	//
+	// The storage quota is defined in terms of disk blocks and inodes, as per quotactl. Takes an absolute size limit in bytes. If
+	// the value is suffixed with K, M, G or T, the specified size is parsed as Kilobytes, Megabytes, Gigabytes, or Terabytes (with
+	// the base 1024), respectively. If an absolute size limit is specified, only the block quota is set (rounded up to the nearest
+	// block). Alternatively, a percentage value may be specified, which applies the same percent quota to both blocks and inodes.
+	// Defaults to off, in which case no storage limits will be set.
+	//
+	// Only hard limits are set, not soft limits. If the underlying filesystem for the specified directories does not support
+	// project quotas, the specified storage limits will not be set. In addition to enabling per-unit quotas with these settings,
+	// it is necessary to enable prjquota on the file system level as well (i.e. tune2fs -Q prjquota). Quotas must also be turned
+	// on with quotaon.
+	//
+	// Added in version 258.
+	CacheDirectoryQuota systemdconf.Value
+
+	// Specifies the storage limits for the directories specified in StateDirectory=, CacheDirectory=, or LogsDirectory=
+	// respectively.
+	//
+	// The storage quota is defined in terms of disk blocks and inodes, as per quotactl. Takes an absolute size limit in bytes. If
+	// the value is suffixed with K, M, G or T, the specified size is parsed as Kilobytes, Megabytes, Gigabytes, or Terabytes (with
+	// the base 1024), respectively. If an absolute size limit is specified, only the block quota is set (rounded up to the nearest
+	// block). Alternatively, a percentage value may be specified, which applies the same percent quota to both blocks and inodes.
+	// Defaults to off, in which case no storage limits will be set.
+	//
+	// Only hard limits are set, not soft limits. If the underlying filesystem for the specified directories does not support
+	// project quotas, the specified storage limits will not be set. In addition to enabling per-unit quotas with these settings,
+	// it is necessary to enable prjquota on the file system level as well (i.e. tune2fs -Q prjquota). Quotas must also be turned
+	// on with quotaon.
+	//
+	// Added in version 258.
+	LogsDirectoryQuota systemdconf.Value
+
+	// Takes a boolean argument. If true, a project ID is assigned to the directories specified in StateDirectory=, CacheDirectory=,
+	// or LogsDirectory= respectively, which is used for tracking disk usage when disk quotas are turned on (see repquota). Defaults
+	// to false.
+	//
+	// To set and enforce disk quotas, StateDirectoryQuota=, CacheDirectoryQuota=, or LogsDirectoryQuota= must be specified.
+	//
+	// Added in version 258.
+	StateDirectoryAccounting systemdconf.Value
+
+	// Takes a boolean argument. If true, a project ID is assigned to the directories specified in StateDirectory=, CacheDirectory=,
+	// or LogsDirectory= respectively, which is used for tracking disk usage when disk quotas are turned on (see repquota). Defaults
+	// to false.
+	//
+	// To set and enforce disk quotas, StateDirectoryQuota=, CacheDirectoryQuota=, or LogsDirectoryQuota= must be specified.
+	//
+	// Added in version 258.
+	CacheDirectoryAccounting systemdconf.Value
+
+	// Takes a boolean argument. If true, a project ID is assigned to the directories specified in StateDirectory=, CacheDirectory=,
+	// or LogsDirectory= respectively, which is used for tracking disk usage when disk quotas are turned on (see repquota). Defaults
+	// to false.
+	//
+	// To set and enforce disk quotas, StateDirectoryQuota=, CacheDirectoryQuota=, or LogsDirectoryQuota= must be specified.
+	//
+	// Added in version 258.
+	LogsDirectoryAccounting systemdconf.Value
+
 	// Takes a boolean argument or restart. If set to no (the default), the directories specified in RuntimeDirectory= are always
 	// removed when the service stops. If set to restart the directories are preserved when the service is both automatically
 	// and manually restarted. Here, the automatic restart means the operation specified in Restart=, and manual restart means
 	// the one triggered by systemctl restart foo.service. If set to yes, then the directories are not removed when the service
 	// is stopped. Note that since the runtime directory /run/ is a mount point of "tmpfs", then for system services the directories
 	// specified in RuntimeDirectory= are removed when the system is rebooted.
+	//
+	// If DynamicUser= is used together with RuntimeDirectoryPreserve= set to values other than no, the logic is slightly altered:
+	// the RuntimeDirectory= directories are created below /run/private/, which is a host directory made inaccessible to unprivileged
+	// users, which ensures that access to these directories cannot be gained through dynamic user ID recycling. Symbolic links
+	// are created to hide this difference in behaviour. Both from the perspective of the host and from inside the unit, the relevant
+	// directories hence always appear directly below /run/.
 	//
 	// Added in version 235.
 	RuntimeDirectoryPreserve systemdconf.Value
@@ -3043,8 +3231,11 @@ type ExecOptions struct {
 	//
 	// Paths in ReadWritePaths=, ReadOnlyPaths=, InaccessiblePaths=, ExecPaths= and NoExecPaths= may be prefixed with "-",
 	// in which case they will be ignored when they do not exist. If prefixed with "+" the paths are taken relative to the root directory
-	// of the unit, as configured with RootDirectory=/RootImage=, instead of relative to the root directory of the host (see
-	// above). When combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	// of the unit, as configured with RootDirectory=, instead of relative to the root directory of the host (see above). When
+	// combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	//
+	// Note that this distinction only exists for RootDirectory=. If the root is configured differently (for example with RootImage=),
+	// plain paths are taken relative to the root directory of the unit as well, and the "+" prefix makes no difference.
 	//
 	// Note that these settings will disconnect propagation of mounts from the unit's processes to the host. This means that this
 	// setting may not be used for services which shall be able to install mount points in the main mount namespace. For ReadWritePaths=
@@ -3064,8 +3255,8 @@ type ExecOptions struct {
 	//
 	// Simple allow-list example using these directives:
 	//
-	//	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
-	//	/usr/lib /usr/lib64
+	// 	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
+	// 	/usr/lib /usr/lib64
 	//
 	// These options are only available for system services, or for services running in per-user instances of the service manager
 	// in which case PrivateUsers= is implicitly enabled (requires unprivileged user namespaces support to be enabled in the
@@ -3101,8 +3292,11 @@ type ExecOptions struct {
 	//
 	// Paths in ReadWritePaths=, ReadOnlyPaths=, InaccessiblePaths=, ExecPaths= and NoExecPaths= may be prefixed with "-",
 	// in which case they will be ignored when they do not exist. If prefixed with "+" the paths are taken relative to the root directory
-	// of the unit, as configured with RootDirectory=/RootImage=, instead of relative to the root directory of the host (see
-	// above). When combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	// of the unit, as configured with RootDirectory=, instead of relative to the root directory of the host (see above). When
+	// combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	//
+	// Note that this distinction only exists for RootDirectory=. If the root is configured differently (for example with RootImage=),
+	// plain paths are taken relative to the root directory of the unit as well, and the "+" prefix makes no difference.
 	//
 	// Note that these settings will disconnect propagation of mounts from the unit's processes to the host. This means that this
 	// setting may not be used for services which shall be able to install mount points in the main mount namespace. For ReadWritePaths=
@@ -3122,8 +3316,8 @@ type ExecOptions struct {
 	//
 	// Simple allow-list example using these directives:
 	//
-	//	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
-	//	/usr/lib /usr/lib64
+	// 	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
+	// 	/usr/lib /usr/lib64
 	//
 	// These options are only available for system services, or for services running in per-user instances of the service manager
 	// in which case PrivateUsers= is implicitly enabled (requires unprivileged user namespaces support to be enabled in the
@@ -3159,8 +3353,11 @@ type ExecOptions struct {
 	//
 	// Paths in ReadWritePaths=, ReadOnlyPaths=, InaccessiblePaths=, ExecPaths= and NoExecPaths= may be prefixed with "-",
 	// in which case they will be ignored when they do not exist. If prefixed with "+" the paths are taken relative to the root directory
-	// of the unit, as configured with RootDirectory=/RootImage=, instead of relative to the root directory of the host (see
-	// above). When combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	// of the unit, as configured with RootDirectory=, instead of relative to the root directory of the host (see above). When
+	// combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	//
+	// Note that this distinction only exists for RootDirectory=. If the root is configured differently (for example with RootImage=),
+	// plain paths are taken relative to the root directory of the unit as well, and the "+" prefix makes no difference.
 	//
 	// Note that these settings will disconnect propagation of mounts from the unit's processes to the host. This means that this
 	// setting may not be used for services which shall be able to install mount points in the main mount namespace. For ReadWritePaths=
@@ -3180,8 +3377,8 @@ type ExecOptions struct {
 	//
 	// Simple allow-list example using these directives:
 	//
-	//	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
-	//	/usr/lib /usr/lib64
+	// 	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
+	// 	/usr/lib /usr/lib64
 	//
 	// These options are only available for system services, or for services running in per-user instances of the service manager
 	// in which case PrivateUsers= is implicitly enabled (requires unprivileged user namespaces support to be enabled in the
@@ -3217,8 +3414,11 @@ type ExecOptions struct {
 	//
 	// Paths in ReadWritePaths=, ReadOnlyPaths=, InaccessiblePaths=, ExecPaths= and NoExecPaths= may be prefixed with "-",
 	// in which case they will be ignored when they do not exist. If prefixed with "+" the paths are taken relative to the root directory
-	// of the unit, as configured with RootDirectory=/RootImage=, instead of relative to the root directory of the host (see
-	// above). When combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	// of the unit, as configured with RootDirectory=, instead of relative to the root directory of the host (see above). When
+	// combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	//
+	// Note that this distinction only exists for RootDirectory=. If the root is configured differently (for example with RootImage=),
+	// plain paths are taken relative to the root directory of the unit as well, and the "+" prefix makes no difference.
 	//
 	// Note that these settings will disconnect propagation of mounts from the unit's processes to the host. This means that this
 	// setting may not be used for services which shall be able to install mount points in the main mount namespace. For ReadWritePaths=
@@ -3238,8 +3438,8 @@ type ExecOptions struct {
 	//
 	// Simple allow-list example using these directives:
 	//
-	//	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
-	//	/usr/lib /usr/lib64
+	// 	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
+	// 	/usr/lib /usr/lib64
 	//
 	// These options are only available for system services, or for services running in per-user instances of the service manager
 	// in which case PrivateUsers= is implicitly enabled (requires unprivileged user namespaces support to be enabled in the
@@ -3275,8 +3475,11 @@ type ExecOptions struct {
 	//
 	// Paths in ReadWritePaths=, ReadOnlyPaths=, InaccessiblePaths=, ExecPaths= and NoExecPaths= may be prefixed with "-",
 	// in which case they will be ignored when they do not exist. If prefixed with "+" the paths are taken relative to the root directory
-	// of the unit, as configured with RootDirectory=/RootImage=, instead of relative to the root directory of the host (see
-	// above). When combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	// of the unit, as configured with RootDirectory=, instead of relative to the root directory of the host (see above). When
+	// combining "-" and "+" on the same path make sure to specify "-" first, and "+" second.
+	//
+	// Note that this distinction only exists for RootDirectory=. If the root is configured differently (for example with RootImage=),
+	// plain paths are taken relative to the root directory of the unit as well, and the "+" prefix makes no difference.
 	//
 	// Note that these settings will disconnect propagation of mounts from the unit's processes to the host. This means that this
 	// setting may not be used for services which shall be able to install mount points in the main mount namespace. For ReadWritePaths=
@@ -3296,8 +3499,8 @@ type ExecOptions struct {
 	//
 	// Simple allow-list example using these directives:
 	//
-	//	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
-	//	/usr/lib /usr/lib64
+	// 	[Service] ReadOnlyPaths=/ ReadWritePaths=/var /run InaccessiblePaths=-/lost+found NoExecPaths=/ ExecPaths=/usr/sbin/my_daemon
+	// 	/usr/lib /usr/lib64
 	//
 	// These options are only available for system services, or for services running in per-user instances of the service manager
 	// in which case PrivateUsers= is implicitly enabled (requires unprivileged user namespaces support to be enabled in the
@@ -3310,15 +3513,16 @@ type ExecOptions struct {
 	// set up for executed processes, and a temporary file system is mounted on each mount point. This option may be specified more
 	// than once, in which case temporary file systems are mounted on all listed mount points. If the empty string is assigned to
 	// this option, the list is reset, and all prior assignments have no effect. Each mount point may optionally be suffixed with
-	// a colon (":") and mount options such as "size=10%" or "ro". By default, each temporary file system is mounted with "nodev,strictatime,mode=0755".
-	// These can be disabled by explicitly specifying the corresponding mount options, e.g., "dev" or "nostrictatime".
+	// a colon (":") and mount options such as "size=20%" or "ro". By default, each temporary file system is mounted with "nodev,strictatime,mode=0755,size=10%,nr_inodes=400k".
+	// These can be disabled or overridden by explicitly specifying the corresponding mount options, e.g., "dev", "nostrictatime",
+	// or "size=20%".
 	//
 	// This is useful to hide files or directories not relevant to the processes invoked by the unit, while necessary files or directories
 	// can be still accessed by combining with BindPaths= or BindReadOnlyPaths=:
 	//
 	// Example: if a unit has the following,
 	//
-	//	TemporaryFileSystem=/var:ro BindReadOnlyPaths=/var/lib/systemd
+	// 	TemporaryFileSystem=/var:ro BindReadOnlyPaths=/var/lib/systemd
 	//
 	// then the invoked processes by the unit cannot see any files or directories under /var/ except for /var/lib/systemd or its
 	// contents.
@@ -3332,18 +3536,36 @@ type ExecOptions struct {
 
 	// Takes a boolean argument, or "disconnected". If enabled, a new file system namespace will be set up for the executed processes,
 	// and /tmp/ and /var/tmp/ directories inside it are not shared with processes outside of the namespace, plus all temporary
-	// files created by a service in these directories will be removed after the service is stopped. If "true", the backing storage
-	// of the private temporary directories will remain on the host's /tmp/ and /var/tmp/ directories. If "disconnected", the
-	// directories will be backed by a completely new tmpfs instance, meaning that the storage is fully disconnected from the
-	// host namespace. Defaults to false.
+	// files created by a service in these directories will be removed after the service is stopped. For this setting, the same
+	// restrictions regarding mount propagation and privileges apply as for ReadOnlyPaths= and related calls, see above. This
+	// setting is useful to secure access to temporary files of the process, but makes sharing between processes via /tmp/ or /var/tmp/
+	// impossible. If DynamicUser= is enabled, "disconnected" is implied. Otherwise, defaults to false.
 	//
-	// This setting is useful to secure access to temporary files of the process, but makes sharing between processes via /tmp/
-	// or /var/tmp/ impossible. If not set to "disconnected", it is possible to run two or more units within the same private /tmp/
-	// and /var/tmp/ namespace by using the JoinsNamespaceOf= directive, see systemd.unit for details. This setting is implied
-	// if DynamicUser= is set. For this setting, the same restrictions regarding mount propagation and privileges apply as for
-	// ReadOnlyPaths= and related calls, see above. If set to "true" (as opposed to "disconnected"), this has the side effect
-	// of adding Requires= and After= dependencies on all mount units necessary to access /tmp/ and /var/tmp/ on the host. Moreover
-	// an implicitly After= ordering on systemd-tmpfiles-setup.service is added.
+	// If "true", the backing storage of the private temporary directories will remain on the host's /tmp/ and /var/tmp/ directories.
+	// It is possible to run two or more units within the same private /tmp/ and /var/tmp/ namespace by using the JoinsNamespaceOf=
+	// directive, see systemd.unit for details. This has the side effect of adding Wants= and After= dependencies on all mount
+	// units necessary to access /tmp/ and /var/tmp/ on the host. Moreover, an implicit After= ordering on systemd-tmpfiles-setup.service
+	// is added.
+	//
+	// If "disconnected", the directories will each be backed by a completely new tmpfs instance, meaning that the storage is
+	// fully disconnected from the host namespace. Each tmpfs instance is mounted with "nodev,strictatime,mode=1777,size=10%,nr_inodes=400k".
+	// The tmpfs instances are not shared with other units even if the JoinsNamespaceOf= directive is used. If DefaultDependencies=no
+	// is specified, RequiresMountsFor=/WantsMountsFor= for /var/ is not specified, and RootDirectory=/RootImage= is not
+	// specified, then a new tmpfs is mounted only on /tmp/, hence the host's /var/tmp is still accessible from the unit. In that
+	// case, $TMPDIR environment variable is set to "/tmp" to suggest the processes in the unit to use /tmp/. This automatically
+	// adds WantsMountsFor=/var/ dependency, unless DefaultDependencies=no and/or RootDirectory=/RootImage= are specified.
+	//
+	// 	+---------------------------+--------------------+--------------+----------------------+
+	// 	|      OTHER SETTINGS       | TMPFS ON /VAR/TMP/ |   $TMPVAR    | IMPLIED DEPENDENCIES |
+	// 	+---------------------------+--------------------+--------------+----------------------+
+	// 	| (none)                    | yes                | (unset)      | WantsMountsFor=/var/ |
+	// 	| RootDirectory=/RootImage= | yes                | (unset)      | (none)               |
+	// 	| DefaultDependency=no,     | yes                | (unset)      | (none)               |
+	// 	| RequiresMountsFor=/var/   |                    |              |                      |
+	// 	| DefaultDependency=no,     | yes                | (unset)      | (none)               |
+	// 	| WantsMountsFor=/var/      |                    |              |                      |
+	// 	| DefaultDependency=no      | no                 | $TMPDIR=/tmp | (none)               |
+	// 	+---------------------------+--------------------+--------------+----------------------+
 	//
 	// Note that the implementation of this setting might be impossible (for example if mount namespaces are not available),
 	// and the unit should be written in a way that does not solely rely on this setting for security.
@@ -3401,6 +3623,16 @@ type ExecOptions struct {
 	// in which case PrivateUsers= is implicitly enabled (requires unprivileged user namespaces support to be enabled in the
 	// kernel via the "kernel.unprivileged_userns_clone=" sysctl).
 	PrivateNetwork systemdconf.Value
+
+	// Takes an absolute file system path referring to a Linux user namespace pseudo-file (i.e. a file like /proc/$PID/ns/user
+	// or a bind mount or symlink to one). When set the invoked processes are added to the user namespace referenced by that path.
+	// The path has to point to a valid namespace file at the moment the processes are forked off. If this option is used PrivateUsers=
+	// has no effect.
+	//
+	// This option is only available for system services.
+	//
+	// Added in version 259.
+	UserNamespacePath systemdconf.Value
 
 	// Takes an absolute file system path referring to a Linux network namespace pseudo-file (i.e. a file like /proc/$PID/ns/net
 	// or a bind mount or symlink to one). When set the invoked processes are added to the network namespace referenced by that path.
@@ -3468,6 +3700,25 @@ type ExecOptions struct {
 	// Added in version 254.
 	MemoryKSM systemdconf.Value
 
+	// Transparent Hugepages (THPs) is a Linux kernel feature that manages memory using larger pages (2MB on x86, compared to
+	// the default 4KB). The main goal is to improve memory management efficiency and system performance, especially for memory-intensive
+	// applications. However, it can cause drawbacks in some scenarios, such as memory regression and latency spikes. THP policy
+	// is governed for the entire system via /sys/kernel/mm/transparent_hugepage/enabled. However, it can be overridden
+	// for individual workloads via prctl. MemoryTHP= may be used to disable THPs at process invocation time to stop providing
+	// THPs for workloads where the drawbacks outweigh the advantages. When MemoryTHP= is set to "inherit" or not set at all, systemd
+	// inherits THP settings from the process that starts it and no prctl PR_SET_THP_DISABLE call is made. When set to "disable",
+	// MemoryTHP= disables THPs completely for the process, irrespecitive of global THP controls. When set to "madvise", MemoryTHP=
+	// disables THPs for the process except when specifically requested via madvise by the process with MADV_HUGEPAGE or MADV_COLLAPSE.
+	// When set to "system", MemoryTHP= resets the THP policy to system wide policy. This can be used when the process that starts
+	// systemd has already disabled THPs via PR_SET_THP_DISABLE, and we want to restore the system default THP setting at process
+	// invocation time. For details, see Transparent Hugepage Support in the kernel documentation.
+	//
+	// Note that this functionality might not be available, for example if THP is disabled in the kernel, or the kernel does not
+	// support controlling THP at the process level through prctl.
+	//
+	// Added in version 260.
+	MemoryTHP systemdconf.Value
+
 	// Takes a boolean argument. Defaults to false. If enabled, sets up a new PID namespace for the executed processes. Each executed
 	// process is now PID 1 - the init process - in the new namespace. /proc/ is mounted such that only processes in the PID namespace
 	// are visible. If PrivatePIDs= is set, MountAPIVFS=yes is implied.
@@ -3484,23 +3735,33 @@ type ExecOptions struct {
 	// Added in version 257.
 	PrivatePIDs systemdconf.Value
 
-	// Takes a boolean argument or one of "self" or "identity". Defaults to false. If enabled, sets up a new user namespace for the
-	// executed processes and configures a user and group mapping. If set to a true value or "self", a minimal user and group mapping
-	// is configured that maps the "root" user and group as well as the unit's own user and group to themselves and everything else
-	// to the "nobody" user and group. This is useful to securely detach the user and group databases used by the unit from the rest
-	// of the system, and thus to create an effective sandbox environment. All files, directories, processes, IPC objects and
-	// other resources owned by users/groups not equaling "root" or the unit's own will stay visible from within the unit but appear
-	// owned by the "nobody" user and group.
+	// Takes a boolean argument or one of "self", "identity", "full" or "managed". Defaults to false. If enabled, sets up a new
+	// user namespace for the executed processes and configures a user and group mapping. If set to a true value or "self", a minimal
+	// user and group mapping is configured that maps the "root" user and group as well as the unit's own user and group to themselves
+	// and everything else to the "nobody" user and group. This is useful to securely detach the user and group databases used by
+	// the unit from the rest of the system, and thus to create an effective sandbox environment. All files, directories, processes,
+	// IPC objects and other resources owned by users/groups not equaling "root" or the unit's own will stay visible from within
+	// the unit but appear owned by the "nobody" user and group.
 	//
 	// If the parameter is "identity", user namespacing is set up with an identity mapping for the first 65536 UIDs/GIDs. Any UIDs/GIDs
 	// above 65536 will be mapped to the "nobody" user and group, respectively. While this does not provide UID/GID isolation,
 	// since all UIDs/GIDs are chosen identically it does provide process capability isolation, and hence is often a good choice
 	// if proper user namespacing with distinct UID maps is not appropriate.
 	//
-	// If this mode is enabled, all unit processes are run without privileges in the host user namespace (regardless if the unit's
+	// If the parameter is "full", user namespacing is set up with an identity mapping for all UIDs/GIDs. In addition, for system
+	// services, "full" allows the unit to call setgroups() system calls (by setting /proc/pid/setgroups to "allow"). Similar
+	// to "identity", this does not provide UID/GID isolation, but it does provide process capability isolation. If this mode
+	// is enabled, all unit processes are run without privileges in the host user namespace (regardless of whether the unit's
 	// own user/group is "root" or not). Specifically this means that the process will have zero process capabilities on the host's
 	// user namespace, but full capabilities within the service's user namespace. Settings such as CapabilityBoundingSet=
 	// will affect only the latter, and there's no way to acquire additional capabilities in the host's user namespace.
+	//
+	// If the parameter is "managed" a transient, dynamically allocated range of 65536 UIDs/GIDs is allocated for the unit, and
+	// a UID/GID mapping is assigned to the unit's process so the UID/GID 0 from inside the unit maps to the first UID/GID of the allocated
+	// mapping. Note that in this mode the UID/GID the service process will run as is different depending if looking from the host
+	// side (where it will be a high, dynamically assigned UID) or from inside the unit (where it will be 0). Also note that this mode
+	// will enable file system UID mapping for the file systems this service accesses, mapping the "foreign" UID range on disk
+	// to the selected dynamic UID range at runtime.
 	//
 	// When this setting is set up by a per-user instance of the service manager, the mapping of the "root" user and group to itself
 	// is omitted (unless the user manager is root). Additionally, in the per-user instance manager case, the user namespace
@@ -3511,20 +3772,24 @@ type ExecOptions struct {
 	// and group databases in the root directory and on the host is reduced, as the only users and groups who need to be matched are
 	// "root", "nobody" and the unit's own user and group.
 	//
-	// Note that the implementation of this setting might be impossible (for example if user namespaces are not available), and
-	// the unit should be written in a way that does not solely rely on this setting for security.
-	//
 	// Added in version 232.
 	PrivateUsers systemdconf.Value
 
-	// Takes a boolean argument. When set, sets up a new UTS namespace for the executed processes. In addition, changing hostname
-	// or domainname is prevented. Defaults to off.
+	// Takes a boolean argument or "private". If enabled, sets up a new UTS namespace for the executed processes. If enabled, a
+	// hostname can be optionally specified following a colon (e.g. "yes:foo" or "private:host.example.com"), and the hostname
+	// is set in the new UTS namespace for the unit. If set to a true value, changing hostname or domainname via sethostname() and
+	// setdomainname() system calls is prevented. If set to "private", changing hostname or domainname is allowed but only affects
+	// the unit's UTS namespace. Defaults to off.
 	//
 	// Note that the implementation of this setting might be impossible (for example if UTS namespaces are not available), and
 	// the unit should be written in a way that does not solely rely on this setting for security.
 	//
 	// Note that when this option is enabled for a service hostname changes no longer propagate from the system into the service,
 	// it is hence not suitable for services that need to take notice of system hostname changes dynamically.
+	//
+	// Note that this option does not prevent changing system hostname via hostnamectl. However, User= and Group= may be used
+	// to run as an unprivileged user to disallow changing system hostname. See SetHostname() in org.freedesktop.hostname1
+	// for more details.
 	//
 	// This option is only available for system services, or for services running in per-user instances of the service manager
 	// in which case PrivateUsers= is implicitly enabled (requires unprivileged user namespaces support to be enabled in the
@@ -3611,10 +3876,10 @@ type ExecOptions struct {
 	// Added in version 232.
 	ProtectControlGroups systemdconf.Value
 
-	// Restricts the set of socket address families accessible to the processes of this unit. Takes "none", or a space-separated
-	// list of address family names to allow-list, such as AF_UNIX, AF_INET or AF_INET6. When "none" is specified, then all address
-	// families will be denied. When prefixed with "~" the listed address families will be applied as deny list, otherwise as allow
-	// list.
+	// Restricts the set of socket address families accessible to the processes of this unit. Takes "none", or a comma- or space-separated
+	// list of address family names to allow-list, such as AF_UNIX, AF_INET or AF_INET6, see address_families for all possible
+	// options. The names can be specified with or without the "AF_" prefix. When "none" is specified, then all address families
+	// will be denied. When prefixed with "~" the listed address families will be applied as deny list, otherwise as allow list.
 	//
 	// By default, no restrictions apply, all address families are accessible to processes. If assigned the empty string, any
 	// previous address family restriction changes are undone. This setting does not affect commands prefixed with "+".
@@ -3625,19 +3890,57 @@ type ExecOptions struct {
 	//
 	// Note that this restricts access to the socket system call only. Sockets passed into the process by other means (for example,
 	// by using socket activation with socket units, see systemd.socket) are unaffected. Also, sockets created with socketpair()
-	// (which creates connected AF_UNIX sockets) or the io_uring functions, are not affected. Thus, it is recommended to combined
-	// this setting with SystemCallFilter=@service, to only allow a limited subset of system calls.
+	// (which creates connected AF_UNIX sockets) are not affected. Thus, it is recommended to combine this setting with SystemCallFilter=@service,
+	// to only allow a limited subset of system calls.
 	//
-	// Note that this option is limited to some ABIs, in particular x86-64, but currently has no effect on 32-bit x86, s390, s390x,
-	// mips, mips-le, ppc, ppc-le, ppc64, or ppc64-le, and is ignored. On systems supporting multiple ABIs (such as x86/x86-64)
-	// it is recommended to turn off alternative ABIs for services, so that they cannot be used to circumvent the restrictions
-	// of this option. Specifically, it is recommended to combine this option with SystemCallArchitectures=native or similar.
+	// On kernels that support io_uring BPF filters (Linux 7.0 and newer), this setting also applies to sockets created with the
+	// IORING_OP_SOCKET operation of io_uring. Such requests fail with EACCES for denied address families. The restriction
+	// applies to all io_uring instances that the processes of the unit create, but not to io_uring instances that they receive
+	// from other processes. On such kernels, IORING_REGISTER_RESTRICTIONS without an io_uring instance fails with EPERM
+	// for the processes of the unit. On older kernels, sockets created with io_uring are not affected.
+	//
+	// Note that the system call restriction of this option is limited to some ABIs, in particular x86-64, but currently has no
+	// effect on 32-bit x86, s390, s390x, mips, mips-le, ppc, ppc-le, ppc64, or ppc64-le, and is ignored. The io_uring restriction
+	// applies on all ABIs. On systems supporting multiple ABIs (such as x86/x86-64) it is recommended to turn off alternative
+	// ABIs for services, so that they cannot be used to circumvent the restrictions of this option. Specifically, it is recommended
+	// to combine this option with SystemCallArchitectures=native or similar.
 	//
 	// Added in version 211.
 	RestrictAddressFamilies systemdconf.Value
 
-	// Restricts the set of filesystems processes of this unit can open files on. Takes a space-separated list of filesystem names.
-	// Any filesystem listed is made accessible to the unit's processes, access to filesystem types not listed is prohibited
+	// Restricts the io_uring operations that the processes of this unit may submit. Takes a comma- or space-separated list of
+	// operation names. The name of an operation is its IORING_OP_ constant in lower case and without the prefix, for example "read"
+	// for IORING_OP_READ, or "uring_cmd" for IORING_OP_URING_CMD. If the list is prefixed with "~", the listed operations
+	// are denied (deny-listing). Otherwise, only the listed operations are allowed (allow-listing). An allow list also denies
+	// the operations of newer kernels that systemd doesn't know, even though the kernel reports them as supported. Operation
+	// names that systemd doesn't know are ignored. Use systemd-analyze io-uring-filter to list the operations that systemd
+	// knows.
+	//
+	// This option may be specified more than once, in which case the lists are merged. If the first assignment starts with "~",
+	// the list is a deny list, otherwise it is an allow list. Later assignments of the other type remove the listed operations from
+	// the list. If the empty string is assigned, the list is reset and all prior assignments have no effect. This setting does not
+	// affect commands prefixed with "+".
+	//
+	// Requests for denied operations fail with EACCES. The restriction applies to all io_uring instances that the processes
+	// of the unit create, but not to io_uring instances that they receive from other processes. IORING_REGISTER_RESTRICTIONS
+	// without an io_uring instance fails with EPERM for the processes of the unit.
+	//
+	// This setting requires a kernel with io_uring BPF filters (Linux 7.0 or newer). On older kernels, io_uring_setup() fails
+	// with ENOSYS for the processes of the unit instead, so that programs fall back to regular system calls. If seccomp is not available
+	// either, this setting has no effect.
+	//
+	// Example: to deny passthrough commands to drivers and zero-copy network operations, use:
+	//
+	// 	IOUringFilter=~uring_cmd uring_cmd128 send_zc sendmsg_zc recv_zc
+	//
+	// SystemCallFilter=, RestrictAddressFamilies=, and RestrictSUIDSGID= apply to the equivalent io_uring operations
+	// as well. To deny io_uring entirely, use SystemCallFilter=~io_uring_setup.
+	//
+	// Added in version 263.
+	IOUringFilter systemdconf.Value
+
+	// Restricts the set of filesystems processes of this unit can open files on. Takes a comma- or space-separated list of filesystem
+	// names. Any filesystem listed is made accessible to the unit's processes, access to filesystem types not listed is prohibited
 	// (allow-listing). If the first character of the list is "~", the effect is inverted: access to the filesystems listed is
 	// prohibited (deny-listing). If the empty string is assigned, access to filesystems is not restricted.
 	//
@@ -3648,40 +3951,40 @@ type ExecOptions struct {
 	//
 	// Example: if a unit has the following,
 	//
-	//	RestrictFileSystems=ext4 tmpfs RestrictFileSystems=ext2 ext4
+	// 	RestrictFileSystems=ext4 tmpfs RestrictFileSystems=ext2 ext4
 	//
 	// then access to ext4, tmpfs, and ext2 is allowed and access to other filesystems is denied.
 	//
 	// Example: if a unit has the following,
 	//
-	//	RestrictFileSystems=ext4 tmpfs RestrictFileSystems=~ext4
+	// 	RestrictFileSystems=ext4 tmpfs RestrictFileSystems=~ext4
 	//
 	// then only access tmpfs is allowed.
 	//
 	// Example: if a unit has the following,
 	//
-	//	RestrictFileSystems=~ext4 tmpfs RestrictFileSystems=ext4
+	// 	RestrictFileSystems=~ext4 tmpfs RestrictFileSystems=ext4
 	//
 	// then only access to tmpfs is denied.
 	//
 	// As the number of possible filesystems is large, predefined sets of filesystems are provided. A set starts with "@" character,
 	// followed by name of the set.
 	//
-	//	+-------------------+----------------------------------------------------------------------------------+
-	//	|        SET        |                                   DESCRIPTION                                    |
-	//	+-------------------+----------------------------------------------------------------------------------+
-	//	| @basic-api        | Basic filesystem API.                                                            |
-	//	| @auxiliary-api    | Auxiliary filesystem API.                                                        |
-	//	| @common-block     | Common block device filesystems.                                                 |
-	//	| @historical-block | Historical block device filesystems.                                             |
-	//	| @network          | Well-known network filesystems.                                                  |
-	//	| @privileged-api   | Privileged filesystem API.                                                       |
-	//	| @temporary        | Temporary filesystems: tmpfs, ramfs.                                             |
-	//	| @known            | All known filesystems defined by the kernel. This list is defined statically in  |
-	//	|                   | systemd based on a kernel version that was available when this systemd version   |
-	//	|                   | was released. It will become progressively more out-of-date as the kernel is     |
-	//	|                   | updated.                                                                         |
-	//	+-------------------+----------------------------------------------------------------------------------+
+	// 	+-------------------+---------------------------------------------------------------------------------+
+	// 	|        SET        |                                   DESCRIPTION                                   |
+	// 	+-------------------+---------------------------------------------------------------------------------+
+	// 	| @basic-api        | Basic filesystem API.                                                           |
+	// 	| @auxiliary-api    | Auxiliary filesystem API.                                                       |
+	// 	| @common-block     | Common block device filesystems.                                                |
+	// 	| @historical-block | Historical block device filesystems.                                            |
+	// 	| @network          | Well-known network filesystems.                                                 |
+	// 	| @privileged-api   | Privileged filesystem API.                                                      |
+	// 	| @temporary        | Temporary filesystems: tmpfs, ramfs.                                            |
+	// 	| @known            | All known filesystems defined by the kernel. This list is defined statically in |
+	// 	|                   | systemd based on a kernel version that was available when this systemd version  |
+	// 	|                   | was released. It will become progressively more out-of-date as the kernel is    |
+	// 	|                   | updated.                                                                        |
+	// 	+-------------------+---------------------------------------------------------------------------------+
 	//
 	// Use systemd-analyze's filesystems command to retrieve a list of filesystems defined on the local system.
 	//
@@ -3698,33 +4001,146 @@ type ExecOptions struct {
 	// see namespaces. Either takes a boolean argument, or a space-separated list of namespace type identifiers. If false (the
 	// default), no restrictions on namespace creation and switching are made. If true, access to any kind of namespacing is prohibited.
 	// Otherwise, a space-separated list of namespace type identifiers must be specified, consisting of any combination of:
-	// cgroup, ipc, net, mnt, pid, user and uts. Any namespace type listed is made accessible to the unit's processes, access to
-	// namespace types not listed is prohibited (allow-listing). By prepending the list with a single tilde character ("~")
+	// cgroup, ipc, net, mnt, pid, user, uts, and time. Any namespace type listed is made accessible to the unit's processes, access
+	// to namespace types not listed is prohibited (allow-listing). By prepending the list with a single tilde character ("~")
 	// the effect may be inverted: only the listed namespace types will be made inaccessible, all unlisted ones are permitted
 	// (deny-listing). If the empty string is assigned, the default namespace restrictions are applied, which is equivalent
 	// to false. This option may appear more than once, in which case the namespace types are merged by OR, or by AND if the lines are
 	// prefixed with "~" (see examples below). Internally, this setting limits access to the unshare, clone and setns system
 	// calls, taking the specified flags parameters into account. Note that — if this option is used — in addition to restricting
 	// creation and switching of the specified types of namespaces (or all of them, if true) access to the setns() system call with
-	// a zero flags parameter is prohibited. This setting is only supported on x86, x86-64, mips, mips-le, mips64, mips64-le,
+	// a zero flags parameter is prohibited. If mount namespaces are restricted, the other ways of creating mount namespaces
+	// are prohibited as well: unshare() with the UNSHARE_EMPTY_MNTNS flag, open_tree and open_tree_attr() with the OPEN_TREE_CLONE
+	// or OPEN_TREE_NAMESPACE flags, and fsmount. This setting is only supported on x86, x86-64, mips, mips-le, mips64, mips64-le,
 	// mips64-n32, mips64-le-n32, ppc64, ppc64-le, s390 and s390x, and enforces no restrictions on other architectures.
 	//
 	// Example: if a unit has the following,
 	//
-	//	RestrictNamespaces=cgroup ipc RestrictNamespaces=cgroup net
+	// 	RestrictNamespaces=cgroup ipc RestrictNamespaces=cgroup net
 	//
 	// then cgroup, ipc, and net are set. If the second line is prefixed with "~", e.g.,
 	//
-	//	RestrictNamespaces=cgroup ipc RestrictNamespaces=~cgroup net
+	// 	RestrictNamespaces=cgroup ipc RestrictNamespaces=~cgroup net
 	//
 	// then, only ipc is set.
 	//
 	// Added in version 233.
 	RestrictNamespaces systemdconf.Value
 
+	// Delegates ownership of the given namespace types to the user namespace of the processes of this unit. For details about
+	// Linux namespaces, see namespaces. Either takes a boolean argument, or a space-separated list of namespace type identifiers.
+	// If false (the default), the unit's processes' user namespace will not have ownership over any namespaces created during
+	// setup of the unit's sandboxed environment. If true, ownership of all namespace types (except for user namespaces, where
+	// the concept doesn't apply) created during setup of the unit's sandboxed environment is delegated to the unit's processes'
+	// user namespace. Otherwise, a space-separated list of namespace type identifiers must be specified, consisting of any
+	// combination of: cgroup, ipc, net, mnt, pid, and uts. All namespaces of the listed types will be owned by the unit's processes'
+	// user namespace if they are created during setup of the unit's sandboxed environment (allow-listing). By prepending the
+	// list with a single tilde character ("~") the effect may be inverted: all namespaces of types not listed and created during
+	// setup of the unit's sandboxed environment will be owned by the unit's processes' user namespace (deny-listing). If the
+	// empty string is assigned, the default namespace ownership is applied, which is equivalent to false. This option may appear
+	// more than once, in which case the namespace types are merged by OR, or by AND if the lines are prefixed with "~" (see examples
+	// below). Internally, this setting controls the order in which namespaces are unshared by systemd. Namespace types that
+	// should be owned by the unit's processes' user namespace will be unshared after unsharing the user namespace. Internally,
+	// this setting controls the order in which namespaces are unshared. Delegated namespaces will be unshared after the user
+	// namespace is unshared. Other namespaces will be unshared before the user namespace is unshared.
+	//
+	// Delegating any namespace with DelegateNamespaces= implies PrivateUsers=self unless PrivateUsers= is explicitly
+	// enabled already by the unit. Delegating a namespace does not imply that the namespace is unshared, that is done with the
+	// namespace specific unit setting such as PrivateNetwork= or PrivateMounts=.
+	//
+	// Note that some namespace sandboxing options might entail mount namespace for private API VFS instances, such as PrivatePIDs=,
+	// ProtectControlGroups=private/strict, or PrivateNetwork=. If any of the mentioned options are enabled, mount namespace
+	// is implicitly delegated.
+	//
+	// Added in version 258.
+	DelegateNamespaces systemdconf.Value
+
+	// Takes a boolean argument. If set, mount a private instance of the BPF filesystem on /sys/fs/bpf/, effectively hiding the
+	// host bpffs which contains information about loaded programs and maps. Otherwise, if ProtectKernelTunables= is set,
+	// the instance from the host is inherited but mounted read-only. Defaults to false.
+	//
+	// This can be used together with the bpffs delegate feature to choose what BPF functions are available to the unit's processes.
+	// When mounting the BPF filesystem with the fsopen() API, four mount options can be specified to set a list of BPF commands,
+	// maps, programs and attachment types that are allowed to be used. Processes needs to get a file descriptor for the bpffs mountpoint
+	// and use that to get a token which will enable for that user namespace the BPF functionalities chosen upon bpffs mount. A more
+	// detailed explanation of the feature can be found in this LWN post.
+	//
+	// Added in version 258.
+	PrivateBPF systemdconf.Value
+
+	// Accepts a list of BPF commands to allow or "any" to allow everything. Defaults to none. The accepted values are:
+	//
+	// BPFMapCreate BPFMapLookupElem BPFMapUpdateElem BPFMapDeleteElem BPFMapGetNextKey BPFProgLoad BPFObjPin BPFObjGet
+	// BPFProgAttach BPFProgDetach BPFProgTestRun BPFProgGetNextId BPFMapGetNextId BPFProgGetFdById BPFMapGetFdById
+	// BPFObjGetInfoByFd BPFProgQuery BPFRawTracepointOpen BPFBtfLoad BPFBtfGetFdById BPFTaskFdQuery BPFMapLookupAndDeleteElem
+	// BPFMapFreeze BPFBtfGetNextId BPFMapLookupBatch BPFMapLookupAndDeleteBatch BPFMapUpdateBatch BPFMapDeleteBatch
+	// BPFLinkCreate BPFLinkUpdate BPFLinkGetFdById BPFLinkGetNextId BPFEnableStats BPFIterCreate BPFLinkDetach BPFProgBindMap
+	// BPFTokenCreate BPFProgStreamReadByFd BPFProgAssocStructOps BPFProgStreamOpen
+	//
+	// This will set the delegate_cmds bpffs mount option.
+	//
+	// Requires PrivateBPF=yes to be effective, see PrivateBPF= more details.
+	//
+	// Added in version 258.
+	BPFDelegateCommands systemdconf.Value
+
+	// Accepts a list of BPF maps to allow or "any" to allow everything. Defaults to none. The accepted values are:
+	//
+	// BPFMapTypeUnspec BPFMapTypeHash BPFMapTypeArray BPFMapTypeProgArray BPFMapTypePerfEventArray BPFMapTypePercpuHash
+	// BPFMapTypePercpuArray BPFMapTypeStackTrace BPFMapTypeCgroupArray BPFMapTypeLruHash BPFMapTypeLruPercpuHash
+	// BPFMapTypeLpmTrie BPFMapTypeArrayOfMaps BPFMapTypeHashOfMaps BPFMapTypeDevmap BPFMapTypeSockmap BPFMapTypeCpumap
+	// BPFMapTypeXskmap BPFMapTypeSockhash BPFMapTypeCgroupStorageDeprecated BPFMapTypeReuseportSockarray BPFMapTypePercpuCgroupStorageDeprecated
+	// BPFMapTypeQueue BPFMapTypeStack BPFMapTypeSkStorage BPFMapTypeDevmapHash BPFMapTypeStructOps BPFMapTypeRingbuf
+	// BPFMapTypeInodeStorage BPFMapTypeTaskStorage BPFMapTypeBloomFilter BPFMapTypeUserRingbuf BPFMapTypeCgrpStorage
+	// BPFMapTypeArena BPFMapTypeInsnArray BPFMapTypeRhash
+	//
+	// This will set the delegate_maps bpffs mount option.
+	//
+	// Requires PrivateBPF=yes to be effective, see PrivateBPF= more details.
+	//
+	// Added in version 258.
+	BPFDelegateMaps systemdconf.Value
+
+	// Accepts a list of BPF programs to allow or "any" to allow everything. Defaults to none. The accepted values are:
+	//
+	// BPFProgTypeUnspec BPFProgTypeSocketFilter BPFProgTypeKprobe BPFProgTypeSchedCls BPFProgTypeSchedAct BPFProgTypeTracepoint
+	// BPFProgTypeXdp BPFProgTypePerfEvent BPFProgTypeCgroupSkb BPFProgTypeCgroupSock BPFProgTypeLwtIn BPFProgTypeLwtOut
+	// BPFProgTypeLwtXmit BPFProgTypeSockOps BPFProgTypeSkSkb BPFProgTypeCgroupDevice BPFProgTypeSkMsg BPFProgTypeRawTracepoint
+	// BPFProgTypeCgroupSockAddr BPFProgTypeLwtSeg6local BPFProgTypeLircMode2 BPFProgTypeSkReuseport BPFProgTypeFlowDissector
+	// BPFProgTypeCgroupSysctl BPFProgTypeRawTracepointWritable BPFProgTypeCgroupSockopt BPFProgTypeTracing BPFProgTypeStructOps
+	// BPFProgTypeExt BPFProgTypeLsm BPFProgTypeSkLookup BPFProgTypeNetfilter
+	//
+	// This will set the delegate_progs bpffs mount option.
+	//
+	// Requires PrivateBPF=yes to be effective, see PrivateBPF= more details.
+	//
+	// Added in version 258.
+	BPFDelegatePrograms systemdconf.Value
+
+	// Accepts a list of BPF attach points to allow or "any" to allow everything. Defaults to none. The accepted values are:
+	//
+	// BPFCgroupInetIngress BPFCgroupInetEgress BPFCgroupInetSockCreate BPFCgroupSockOps BPFSkSkbStreamParser BPFSkSkbStreamVerdict
+	// BPFCgroupDevice BPFSkMsgVerdict BPFCgroupInet4Bind BPFCgroupInet6Bind BPFCgroupInet4Connect BPFCgroupInet6Connect
+	// BPFCgroupInet4PostBind BPFCgroupInet6PostBind BPFCgroupUdp4Sendmsg BPFCgroupUdp6Sendmsg BPFLircMode2 BPFFlowDissector
+	// BPFCgroupSysctl BPFCgroupUdp4Recvmsg BPFCgroupUdp6Recvmsg BPFCgroupGetsockopt BPFCgroupSetsockopt BPFTraceRawTp
+	// BPFTraceFentry BPFTraceFexit BPFModifyReturn BPFLsmMac BPFTraceIter BPFCgroupInet4Getpeername BPFCgroupInet6Getpeername
+	// BPFCgroupInet4Getsockname BPFCgroupInet6Getsockname BPFXdpDevmap BPFCgroupInetSockRelease BPFXdpCpumap BPFSkLookup
+	// BPFXdp BPFSkSkbVerdict BPFSkReuseportSelect BPFSkReuseportSelectOrMigrate BPFPerfEvent BPFTraceKprobeMulti
+	// BPFLsmCgroup BPFStructOps BPFNetfilter BPFTcxIngress BPFTcxEgress BPFTraceUprobeMulti BPFCgroupUnixConnect
+	// BPFCgroupUnixSendmsg BPFCgroupUnixRecvmsg BPFCgroupUnixGetpeername BPFCgroupUnixGetsockname BPFNetkitPrimary
+	// BPFNetkitPeer BPFTraceKprobeSession BPFTraceUprobeSession BPFTraceFsession BPFTraceFentryMulti BPFTraceFexitMulti
+	// BPFTraceFsessionMulti
+	//
+	// This will set the delegate_attachs bpffs mount option.
+	//
+	// Requires PrivateBPF=yes to be effective, see PrivateBPF= more details.
+	//
+	// Added in version 258.
+	BPFDelegateAttachments systemdconf.Value
+
 	// Takes a boolean argument. If set, locks down the personality system call so that the kernel execution domain may not be changed
 	// from the default or the personality selected with Personality= directive. This may be useful to improve security, because
-	// odd personality emulations may be poorly tested and source of vulnerabilities.
+	// odd personality emulations may be poorly tested and source of vulnerabilities. The current personality may still be queried.
 	//
 	// Added in version 235.
 	LockPersonality systemdconf.Value
@@ -3751,7 +4167,9 @@ type ExecOptions struct {
 	// access to realtime task scheduling policies such as SCHED_FIFO, SCHED_RR or SCHED_DEADLINE. See sched for details about
 	// these scheduling policies. Realtime scheduling policies may be used to monopolize CPU time for longer periods of time,
 	// and may hence be used to lock up or otherwise trigger Denial-of-Service situations on the system. It is hence recommended
-	// to restrict access to realtime scheduling to the few programs that actually require them. Defaults to off.
+	// to restrict access to realtime scheduling to the few programs that actually require them. Note that the scheduling policy
+	// passed to sched_setattr cannot be inspected by the system call filter, hence that system call is refused altogether, including
+	// for non-realtime uses. Defaults to off.
 	//
 	// Added in version 231.
 	RestrictRealtime systemdconf.Value
@@ -3761,7 +4179,19 @@ type ExecOptions struct {
 	// users to acquire the identity of other users, it is recommended to restrict creation of SUID/SGID files to the few programs
 	// that actually require them. Note that this restricts marking of any type of file system object with these bits, including
 	// both regular files and directories (where the SGID is a different meaning than for files, see documentation). This option
-	// is implied if DynamicUser= is enabled. Defaults to off.
+	// is implied if DynamicUser= is enabled.
+	//
+	// In other cases, this setting defaults to the value set with DefaultRestrictSUIDSGID= in systemd-system.conf, which
+	// defaults to off.
+	//
+	// This setting is implemented using seccomp filtering. For system calls where the mode bits are passed directly as arguments,
+	// the call is denied only when the SUID or SGID bits are set. For system calls where those bits are passed indirectly and cannot
+	// be inspected by the filter, such as openat2(), the call is blocked entirely, regardless of the requested mode.
+	//
+	// On kernels that support io_uring BPF filters (Linux 7.0 and newer), this setting also applies to the IORING_OP_OPENAT
+	// and IORING_OP_OPENAT2 operations of io_uring. Requests that create a file with the SUID or SGID bits set fail with EACCES.
+	// io_uring has no operations that change the mode of existing files. On such kernels, IORING_REGISTER_RESTRICTIONS without
+	// an io_uring instance fails with EPERM for the processes of the unit.
 	//
 	// Added in version 242.
 	RestrictSUIDSGID systemdconf.Value
@@ -3833,11 +4263,11 @@ type ExecOptions struct {
 	// kernel via the "kernel.unprivileged_userns_clone=" sysctl).
 	MountFlags systemdconf.Value
 
-	// Takes a space-separated list of system call names or system call groups. If this setting is used, system calls executed
-	// by the unit processes except for the listed ones will result in the system call being denied (allow-listing). If the first
-	// character of the list is "~", the effect is inverted: only the listed system calls will be denied (deny-listing). This option
-	// may be specified more than once, in which case the filter masks are merged. If the empty string is assigned, the filter is
-	// reset, all prior assignments will have no effect.
+	// Takes a comma- or space-separated list of system call names or system call groups. If this setting is used, system calls
+	// executed by the unit processes except for the listed ones will result in the system call being denied (allow-listing).
+	// If the first character of the list is "~", the effect is inverted: only the listed system calls will be denied (deny-listing).
+	// This option may be specified more than once, in which case the filter masks are merged. If the empty string is assigned, the
+	// filter is reset, all prior assignments will have no effect.
 	//
 	// Commands prefixed with "+" are not subject to filtering. The execve(), exit(), exit_group(), getrlimit(), rt_sigreturn(),
 	// sigreturn() system calls and the system calls for querying time and sleeping are implicitly allow-listed and do not need
@@ -3850,6 +4280,16 @@ type ExecOptions struct {
 	//
 	// This feature makes use of the Secure Computing Mode 2 interfaces of the kernel ('seccomp filtering') and is useful for enforcing
 	// a minimal sandboxing environment.
+	//
+	// On kernels that support io_uring BPF filters (Linux 7.0 and newer), this setting also applies to the operations of io_uring,
+	// if the filter allows io_uring_setup(). An operation that can do the work of one or more system calls, such as IORING_OP_OPENAT
+	// or IORING_OP_SOCKET, is denied if the filter denies any of its equivalent system calls. systemd-analyze io-uring-filter
+	// lists the equivalent system calls of each operation. Operations of newer kernels that systemd doesn't know are not affected.
+	// Denied requests always fail with EACCES, regardless of SystemCallErrorNumber= and of the action of the system call. System
+	// calls that are denied with an error number of 0 do not affect io_uring operations, since a denied request can't pretend to
+	// succeed. The restriction applies to all io_uring instances that the processes of the unit create, but not to io_uring instances
+	// that they receive from other processes. On such kernels, IORING_REGISTER_RESTRICTIONS without an io_uring instance
+	// fails with EPERM for the processes of the unit. To filter individual io_uring operations, use IOUringFilter=.
 	//
 	// Note that on systems supporting multiple ABIs (such as x86/x86-64) it is recommended to turn off alternative ABIs for services,
 	// so that they cannot be used to circumvent the restrictions of this option. Specifically, it is recommended to combine this
@@ -3870,55 +4310,55 @@ type ExecOptions struct {
 	// As the number of possible system calls is large, predefined groups of system calls are provided. A group starts with "@"
 	// character, followed by name of the set.
 	//
-	//	+-----------------+----------------------------------------------------------------------------------+
-	//	|       SET       |                                   DESCRIPTION                                    |
-	//	+-----------------+----------------------------------------------------------------------------------+
-	//	| @aio            | Asynchronous I/O (io_setup, io_submit, and related calls)                        |
-	//	| @basic-io       | System calls for basic I/O: reading, writing, seeking, file descriptor           |
-	//	|                 | duplication and closing (read, write, and related calls)                         |
-	//	| @chown          | Changing file ownership (chown, fchownat, and related calls)                     |
-	//	| @clock          | System calls for changing the system clock (adjtimex, settimeofday, and related  |
-	//	|                 | calls)                                                                           |
-	//	| @cpu-emulation  | System calls for CPU emulation functionality (vm86 and related calls)            |
-	//	| @debug          | Debugging, performance monitoring and tracing functionality (ptrace,             |
-	//	|                 | perf_event_open and related calls)                                               |
-	//	| @file-system    | File system operations: opening, creating files and directories for read and     |
-	//	|                 | write, renaming and removing them, reading file properties, or creating hard and |
-	//	|                 | symbolic links                                                                   |
-	//	| @io-event       | Event loop system calls (poll, select, epoll, eventfd and related calls)         |
-	//	| @ipc            | Pipes, SysV IPC, POSIX Message Queues and other IPC (mq_overview, svipc)         |
-	//	| @keyring        | Kernel keyring access (keyctl and related calls)                                 |
-	//	| @memlock        | Locking of memory in RAM (mlock, mlockall and related calls)                     |
-	//	| @module         | Loading and unloading of kernel modules (init_module, delete_module and related  |
-	//	|                 | calls)                                                                           |
-	//	| @mount          | Mounting and unmounting of file systems (mount, chroot, and related calls)       |
-	//	| @network-io     | Socket I/O (including local AF_UNIX): socket, unix                               |
-	//	| @obsolete       | Unusual, obsolete or unimplemented (create_module, gtty, …)                      |
-	//	| @pkey           | System calls that deal with memory protection keys (pkeys)                       |
-	//	| @privileged     | All system calls which need super-user capabilities (capabilities)               |
-	//	| @process        | Process control, execution, namespacing operations (clone, kill, namespaces, …)  |
-	//	| @raw-io         | Raw I/O port access (ioperm, iopl, pciconfig_read(), …)                          |
-	//	| @reboot         | System calls for rebooting and reboot preparation (reboot, kexec(), …)           |
-	//	| @resources      | System calls for changing resource limits, memory and scheduling parameters      |
-	//	|                 | (setrlimit, setpriority, …)                                                      |
-	//	| @sandbox        | System calls for sandboxing programs (seccomp, Landlock system calls, …)         |
-	//	| @setuid         | System calls for changing user ID and group ID credentials, (setuid, setgid,     |
-	//	|                 | setresuid, …)                                                                    |
-	//	| @signal         | System calls for manipulating and handling process signals (signal, sigprocmask, |
-	//	|                 | …)                                                                               |
-	//	| @swap           | System calls for enabling/disabling swap devices (swapon, swapoff)               |
-	//	| @sync           | Synchronizing files and memory to disk (fsync, msync, and related calls)         |
-	//	| @system-service | A reasonable set of system calls used by common system services, excluding any   |
-	//	|                 | special purpose calls. This is the recommended starting point for allow-listing  |
-	//	|                 | system calls for system services, as it contains what is typically needed by     |
-	//	|                 | system services, but excludes overly specific interfaces. For example, the       |
-	//	|                 | following APIs are excluded: "@clock", "@mount", "@swap", "@reboot".             |
-	//	| @timer          | System calls for scheduling operations by time (alarm, timer_create, …)          |
-	//	| @known          | All system calls defined by the kernel. This list is defined statically in       |
-	//	|                 | systemd based on a kernel version that was available when this systemd version   |
-	//	|                 | was released. It will become progressively more out-of-date as the kernel is     |
-	//	|                 | updated.                                                                         |
-	//	+-----------------+----------------------------------------------------------------------------------+
+	// 	+-----------------+----------------------------------------------------------------------------------+
+	// 	|       SET       |                                   DESCRIPTION                                    |
+	// 	+-----------------+----------------------------------------------------------------------------------+
+	// 	| @aio            | Asynchronous I/O (io_setup, io_submit, and related calls)                        |
+	// 	| @basic-io       | System calls for basic I/O: reading, writing, seeking, file descriptor           |
+	// 	|                 | duplication and closing (read, write, and related calls)                         |
+	// 	| @chown          | Changing file ownership (chown, fchownat, and related calls)                     |
+	// 	| @clock          | System calls for changing the system clock (adjtimex, settimeofday, and related  |
+	// 	|                 | calls)                                                                           |
+	// 	| @cpu-emulation  | System calls for CPU emulation functionality (vm86 and related calls)            |
+	// 	| @debug          | Debugging, performance monitoring and tracing functionality (ptrace,             |
+	// 	|                 | perf_event_open and related calls)                                               |
+	// 	| @file-system    | File system operations: opening, creating files and directories for read and     |
+	// 	|                 | write, renaming and removing them, reading file properties, or creating hard and |
+	// 	|                 | symbolic links                                                                   |
+	// 	| @io-event       | Event loop system calls (poll, select, epoll, eventfd and related calls)         |
+	// 	| @ipc            | Pipes, SysV IPC, POSIX Message Queues and other IPC (mq_overview, svipc)         |
+	// 	| @keyring        | Kernel keyring access (keyctl and related calls)                                 |
+	// 	| @memlock        | Locking of memory in RAM (mlock, mlockall and related calls)                     |
+	// 	| @module         | Loading and unloading of kernel modules (init_module, delete_module and related  |
+	// 	|                 | calls)                                                                           |
+	// 	| @mount          | Mounting and unmounting of file systems (mount, chroot, and related calls)       |
+	// 	| @network-io     | Socket I/O (including local AF_UNIX): socket, unix                               |
+	// 	| @obsolete       | Unusual, obsolete or unimplemented (create_module, gtty, …)                      |
+	// 	| @pkey           | System calls that deal with memory protection keys (pkeys)                       |
+	// 	| @privileged     | All system calls which need super-user capabilities (capabilities)               |
+	// 	| @process        | Process control, execution, namespacing operations (clone, kill, namespaces, …)  |
+	// 	| @raw-io         | Raw I/O port access (ioperm, iopl, pciconfig_read(), …)                          |
+	// 	| @reboot         | System calls for rebooting and reboot preparation (reboot, kexec(), …)           |
+	// 	| @resources      | System calls for changing resource limits, memory and scheduling parameters      |
+	// 	|                 | (setrlimit, setpriority, …)                                                      |
+	// 	| @sandbox        | System calls for sandboxing programs (seccomp, Landlock system calls, …)         |
+	// 	| @setuid         | System calls for changing user ID and group ID credentials, (setuid, setgid,     |
+	// 	|                 | setresuid, …)                                                                    |
+	// 	| @signal         | System calls for manipulating and handling process signals (signal, sigprocmask, |
+	// 	|                 | …)                                                                               |
+	// 	| @swap           | System calls for enabling/disabling swap devices (swapon, swapoff)               |
+	// 	| @sync           | Synchronizing files and memory to disk (fsync, msync, and related calls)         |
+	// 	| @system-service | A reasonable set of system calls used by common system services, excluding any   |
+	// 	|                 | special purpose calls. This is the recommended starting point for allow-listing  |
+	// 	|                 | system calls for system services, as it contains what is typically needed by     |
+	// 	|                 | system services, but excludes overly specific interfaces. For example, the       |
+	// 	|                 | following APIs are excluded: "@clock", "@mount", "@swap", "@reboot".             |
+	// 	| @timer          | System calls for scheduling operations by time (alarm, timer_create, …)          |
+	// 	| @known          | All system calls defined by the kernel. This list is defined statically in       |
+	// 	|                 | systemd based on a kernel version that was available when this systemd version   |
+	// 	|                 | was released. It will become progressively more out-of-date as the kernel is     |
+	// 	|                 | updated.                                                                         |
+	// 	+-----------------+----------------------------------------------------------------------------------+
 	//
 	// Note, that as new system calls are added to the kernel, additional system calls might be added to the groups above. Contents
 	// of the sets may also change between systemd versions. In addition, the list of system calls depends on the kernel version
@@ -3929,7 +4369,7 @@ type ExecOptions struct {
 	// enforce system call allow lists for all long-running system services. Specifically, the following lines are a relatively
 	// safe basic choice for the majority of system services:
 	//
-	//	[Service] SystemCallFilter=@system-service SystemCallErrorNumber=EPERM
+	// 	[Service] SystemCallFilter=@system-service SystemCallErrorNumber=EPERM
 	//
 	// Note that various kernel system calls are defined redundantly: there are multiple system calls for executing the same
 	// operation. For example, the pidfd_send_signal() system call may be used to execute operations similar to what can be done
@@ -3981,12 +4421,12 @@ type ExecOptions struct {
 	// Added in version 209.
 	SystemCallArchitectures systemdconf.Value
 
-	// Takes a space-separated list of system call names. If this setting is used, all system calls executed by the unit processes
-	// for the listed ones will be logged. If the first character of the list is "~", the effect is inverted: all system calls except
-	// the listed system calls will be logged. This feature makes use of the Secure Computing Mode 2 interfaces of the kernel ('seccomp
-	// filtering') and is useful for auditing or setting up a minimal sandboxing environment. This option may be specified more
-	// than once, in which case the filter masks are merged. If the empty string is assigned, the filter is reset, all prior assignments
-	// will have no effect. This does not affect commands prefixed with "+".
+	// Takes a comma- or space-separated list of system call names. If this setting is used, all system calls executed by the unit
+	// processes for the listed ones will be logged. If the first character of the list is "~", the effect is inverted: all system
+	// calls except the listed system calls will be logged. This feature makes use of the Secure Computing Mode 2 interfaces of
+	// the kernel ('seccomp filtering') and is useful for auditing or setting up a minimal sandboxing environment. This option
+	// may be specified more than once, in which case the filter masks are merged. If the empty string is assigned, the filter is
+	// reset, all prior assignments will have no effect. This does not affect commands prefixed with "+".
 	//
 	// Added in version 247.
 	SystemCallLog systemdconf.Value
@@ -4005,7 +4445,7 @@ type ExecOptions struct {
 	//
 	// Example:
 	//
-	//	Environment="VAR1=word1 word2" VAR2=word3 "VAR3=$word 5 6"
+	// 	Environment="VAR1=word1 word2" VAR2=word3 "VAR3=$word 5 6"
 	//
 	// gives three variables "VAR1", "VAR2", "VAR3" with the values "word1 word2", "word3", "$word 5 6".
 	//
@@ -4041,10 +4481,14 @@ type ExecOptions struct {
 	// both the backslash and the following character are preserved verbatim. Leading and trailing whitespace outside of the
 	// double quotes is discarded.
 	//
-	// The argument passed should be an absolute filename or wildcard expression, optionally prefixed with "-", which indicates
-	// that if the file does not exist, it will not be read and no error or warning message is logged. This option may be specified
-	// more than once in which case all specified files are read. If the empty string is assigned to this option, the list of file
-	// to read is reset, all prior assignments have no effect.
+	// The argument passed should be an absolute filename or wildcard expression. If the file does not exist, cannot be read, or
+	// contains invalid content, the service will fail to start. To make the file optional, prefix the path with "-", which causes
+	// all errors related to the file to be silently ignored. This option may be specified more than once in which case all specified
+	// files are read. If the empty string is assigned to this option, the list of files to read is reset, all prior assignments have
+	// no effect.
+	//
+	// Note that shell variables such as "$HOME" are not expanded in this path. Use "%"-specifiers instead; for example, "%h"
+	// expands to the user's home directory.
 	//
 	// The files listed with this directive will be read shortly before the process is executed (more specifically, after all
 	// processes from a previous unit state terminated. This means you can generate these files in one unit state, and read it with
@@ -4068,7 +4512,7 @@ type ExecOptions struct {
 	//
 	// Example:
 	//
-	//	PassEnvironment=VAR1 VAR2 VAR3
+	// 	PassEnvironment=VAR1 VAR2 VAR3
 	//
 	// passes three variables "VAR1", "VAR2", "VAR3" with the values set for those variables in PID1.
 	//
@@ -4087,7 +4531,8 @@ type ExecOptions struct {
 	// when the environment list passed to executed processes is compiled. That means it may undo assignments from any configuration
 	// source, including assignments made through Environment= or EnvironmentFile=, inherited from the system manager's
 	// global set of environment variables, inherited via PassEnvironment=, set by the service manager itself (such as $NOTIFY_SOCKET
-	// and such), or set by a PAM module (in case PAMName= is used).
+	// and such), or set by a PAM module (in case PAMName= is used). Note that variable expansion in the command lines of ExecStart=
+	// and friends is not affected by this option, as it happens before the unsetting is applied.
 	//
 	// See "Environment Variables in Spawned Processes" below for a description of how those settings combine to form the inherited
 	// environment. See environ for general information about environment variables.
@@ -4096,7 +4541,7 @@ type ExecOptions struct {
 	UnsetEnvironment systemdconf.Value
 
 	// Controls where file descriptor 0 (STDIN) of the executed processes is connected to. Takes one of null, tty, tty-force,
-	// tty-fail, data, file:path, socket or fd:name.
+	// tty-fail, tty-graceful, data, file:path, socket, fd:name, broker or broker-log.
 	//
 	// If null is selected, standard input will be connected to /dev/null, i.e. all read attempts by the process will result in
 	// immediate EOF.
@@ -4110,6 +4555,13 @@ type ExecOptions struct {
 	//
 	// tty-fail is similar to tty, but if the terminal already has a controlling process start-up of the executed process fails.
 	//
+	// tty-graceful is similar to tty, except if TTYPath= is not set and the system has no usable console (i.e. /dev/console does
+	// not exist, the kernel has no console registered, or the console is "ttynull"): then standard input is connected to /dev/null
+	// instead, and standard output and error are connected to the journal if they are set to inherit (the default) or tty. This
+	// is useful for programs that interact with the user if possible, but have a non-interactive fallback.
+	//
+	// Added in version 263.
+	//
 	// The data option may be used to configure arbitrary textual or binary data to pass via standard input to the executed process.
 	// The data to pass is configured via StandardInputText=/StandardInputData= (see below). Note that the actual file descriptor
 	// type passed (memory file, regular file, UNIX pipe, …) might depend on the kernel and available privileges. In any case,
@@ -4118,7 +4570,8 @@ type ExecOptions struct {
 	// The file:path option may be used to connect a specific file system object to standard input. An absolute path following
 	// the ":" character is expected, which may refer to a regular file, a FIFO or special file. If an AF_UNIX socket in the file system
 	// is specified, a stream socket is connected to it. The latter is useful for connecting standard input of processes to arbitrary
-	// system services.
+	// system services. Note that the file system object is opened by the service manager before the executable is invoked; see
+	// the note on the security context this happens in for StandardOutput= below.
 	//
 	// The socket option is valid in socket-activated services only, and requires the relevant socket unit file (see systemd.socket
 	// for details) to have Accept=yes set, or to specify a single socket only. If this option is set, standard input will be connected
@@ -4133,11 +4586,21 @@ type ExecOptions struct {
 	// matches are found, the first one will be used. See FileDescriptorName= in systemd.socket for more details about named
 	// file descriptors and their ordering.
 	//
+	// The broker and broker-log options connect standard input to a pseudo TTY allocated on the fly by systemd-ptybrokerd.service.
+	// The broker allocates the pseudo TTY pair and retains its frontend (i.e. the "master" side), while the backend (i.e. the
+	// "slave" side) is installed as the executed process' standard input, and the process becomes the controlling process of
+	// the terminal. Unlike tty this does not require a physical terminal device to be configured via TTYPath=, and hence works
+	// even in contexts where no console is available, for example fully headless systems. With broker anything the process writes
+	// to the terminal is discarded, while with broker-log the output is additionally forwarded to the logs. The terminal type
+	// and dimensions of the allocated pseudo TTY (as exposed via $TERM, $COLORTERM, $NO_COLOR and the terminal window size)
+	// are derived from the unit's Environment= and TTYColumns=/TTYRows= settings. When one of these options is used the unit
+	// gains implicit After= and Wants= dependencies on systemd-ptybrokerd.socket.
+	//
 	// This setting defaults to null, unless StandardInputText=/StandardInputData= are set, in which case it defaults to data.
 	StandardInput systemdconf.Value
 
 	// Controls where file descriptor 1 (stdout) of the executed processes is connected to. Takes one of inherit, null, tty, journal,
-	// kmsg, journal+console, kmsg+console, file:path, append:path, truncate:path, socket or fd:name.
+	// kmsg, journal+console, kmsg+console, file:path, append:path, truncate:path, socket, fd:name, broker or broker-log.
 	//
 	// inherit duplicates the file descriptor of standard input for standard output.
 	//
@@ -4178,6 +4641,11 @@ type ExecOptions struct {
 	// one process runs at a time, such as services with a single ExecStart= and no ExecStartPost=, ExecReload=, ExecStop= or
 	// similar.
 	//
+	// Note that for file:path, append:path and truncate:path of StandardOutput=, StandardError= or StandardInput=, the
+	// target path is opened by the service manager before the executable is invoked — and hence before SELinuxContext= or any
+	// policy-defined transition takes effect. The resulting descriptor is then inherited across that transition into the
+	// unit's own domain.
+	//
 	// socket connects standard output to a socket acquired via socket activation. The semantics are similar to the same option
 	// of StandardInput=, see above.
 	//
@@ -4188,13 +4656,22 @@ type ExecOptions struct {
 	// matches are found, the first one will be used. See FileDescriptorName= in systemd.socket for more details about named
 	// descriptors and their ordering.
 	//
+	// The broker and broker-log options connect standard output to a pseudo TTY allocated on the fly by systemd-ptybrokerd.service,
+	// with the same semantics as described for StandardInput= above. (Note however that the process becomes the controlling
+	// process of the allocated terminal only if standard input is connected to it, too.) With broker the terminal output is discarded,
+	// with broker-log it is forwarded to the logs. This is useful to provide a process with a fully featured terminal on its standard
+	// output even on systems that have no physical console, without having to allocate and manage the pseudo TTY manually. When
+	// one of these options is used the unit gains implicit After= and Wants= dependencies on systemd-ptybrokerd.socket.
+	//
 	// If the standard output (or error output, see below) of a unit is connected to the journal or the kernel log buffer, the unit
 	// will implicitly gain a dependency of type After= on systemd-journald.socket (also see the "Implicit Dependencies" section
-	// above). Also note that in this case stdout (or stderr, see below) will be an AF_UNIX stream socket, and not a pipe or FIFO that
-	// can be reopened. This means when executing shell scripts the construct echo "hello" > /dev/stderr for writing text to stderr
-	// will not work. To mitigate this use the construct echo "hello" >&2 instead, which is mostly equivalent and avoids this pitfall.
+	// above). Also note that, in this case, stdout (or stderr, see below) will be an AF_UNIX stream socket, and not a pipe or FIFO
+	// that can be reopened. This means when executing shell scripts the construct echo "hello" > /dev/stderr for writing text
+	// to stderr will not work. To mitigate this use the construct echo "hello" >&2 instead, which is mostly equivalent and avoids
+	// this pitfall.
 	//
-	// If StandardInput= is set to one of tty, tty-force, tty-fail, socket, or fd:name, this setting defaults to inherit.
+	// If StandardInput= is set to one of tty, tty-force, tty-fail, tty-graceful, socket, fd:name, broker, or broker-log, this
+	// setting defaults to inherit.
 	//
 	// In other cases, this setting defaults to the value set with DefaultStandardOutput= in systemd-system.conf, which defaults
 	// to journal. Note that setting this parameter might result in additional dependencies to be added to the unit (see above).
@@ -4229,11 +4706,11 @@ type ExecOptions struct {
 	// each line (except for the last) with a "\" character (see systemd.unit for details). This is particularly useful for large
 	// data configured with these two options. Example:
 	//
-	//	… StandardInput=data StandardInputData=V2XigLJyZSBubyBzdHJhbmdlcnMgdG8gbG92ZQpZb3Uga25vdyB0aGUgcnVsZXMgYW5kIHNvIGRv
-	//	\ IEkKQSBmdWxsIGNvbW1pdG1lbnQncyB3aGF0IEnigLJtIHRoaW5raW5nIG9mCllvdSB3b3VsZG4n \ dCBnZXQgdGhpcyBmcm9tIGFueSBvdGhlciBndXkKSSBqdXN0IHdhbm5hIHRlbGwgeW91IGhvdyBJ
-	//	\ J20gZmVlbGluZwpHb3R0YSBtYWtlIHlvdSB1bmRlcnN0YW5kCgpOZXZlciBnb25uYSBnaXZlIHlv \ dSB1cApOZXZlciBnb25uYSBsZXQgeW91IGRvd24KTmV2ZXIgZ29ubmEgcnVuIGFyb3VuZCBhbmQg
-	//	\ ZGVzZXJ0IHlvdQpOZXZlciBnb25uYSBtYWtlIHlvdSBjcnkKTmV2ZXIgZ29ubmEgc2F5IGdvb2Ri \ eWUKTmV2ZXIgZ29ubmEgdGVsbCBhIGxpZSBhbmQgaHVydCB5b3UK
-	//	…
+	// 	… StandardInput=data StandardInputData=V2XigLJyZSBubyBzdHJhbmdlcnMgdG8gbG92ZQpZb3Uga25vdyB0aGUgcnVsZXMgYW5kIHNvIGRv
+	// 	\ IEkKQSBmdWxsIGNvbW1pdG1lbnQncyB3aGF0IEnigLJtIHRoaW5raW5nIG9mCllvdSB3b3VsZG4n \ dCBnZXQgdGhpcyBmcm9tIGFueSBvdGhlciBndXkKSSBqdXN0IHdhbm5hIHRlbGwgeW91IGhvdyBJ
+	// 	\ J20gZmVlbGluZwpHb3R0YSBtYWtlIHlvdSB1bmRlcnN0YW5kCgpOZXZlciBnb25uYSBnaXZlIHlv \ dSB1cApOZXZlciBnb25uYSBsZXQgeW91IGRvd24KTmV2ZXIgZ29ubmEgcnVuIGFyb3VuZCBhbmQg
+	// 	\ ZGVzZXJ0IHlvdQpOZXZlciBnb25uYSBtYWtlIHlvdSBjcnkKTmV2ZXIgZ29ubmEgc2F5IGdvb2Ri \ eWUKTmV2ZXIgZ29ubmEgdGVsbCBhIGxpZSBhbmQgaHVydCB5b3UK
+	// 	…
 	//
 	// Added in version 236.
 	StandardInputText systemdconf.Value
@@ -4259,26 +4736,30 @@ type ExecOptions struct {
 	// each line (except for the last) with a "\" character (see systemd.unit for details). This is particularly useful for large
 	// data configured with these two options. Example:
 	//
-	//	… StandardInput=data StandardInputData=V2XigLJyZSBubyBzdHJhbmdlcnMgdG8gbG92ZQpZb3Uga25vdyB0aGUgcnVsZXMgYW5kIHNvIGRv
-	//	\ IEkKQSBmdWxsIGNvbW1pdG1lbnQncyB3aGF0IEnigLJtIHRoaW5raW5nIG9mCllvdSB3b3VsZG4n \ dCBnZXQgdGhpcyBmcm9tIGFueSBvdGhlciBndXkKSSBqdXN0IHdhbm5hIHRlbGwgeW91IGhvdyBJ
-	//	\ J20gZmVlbGluZwpHb3R0YSBtYWtlIHlvdSB1bmRlcnN0YW5kCgpOZXZlciBnb25uYSBnaXZlIHlv \ dSB1cApOZXZlciBnb25uYSBsZXQgeW91IGRvd24KTmV2ZXIgZ29ubmEgcnVuIGFyb3VuZCBhbmQg
-	//	\ ZGVzZXJ0IHlvdQpOZXZlciBnb25uYSBtYWtlIHlvdSBjcnkKTmV2ZXIgZ29ubmEgc2F5IGdvb2Ri \ eWUKTmV2ZXIgZ29ubmEgdGVsbCBhIGxpZSBhbmQgaHVydCB5b3UK
-	//	…
+	// 	… StandardInput=data StandardInputData=V2XigLJyZSBubyBzdHJhbmdlcnMgdG8gbG92ZQpZb3Uga25vdyB0aGUgcnVsZXMgYW5kIHNvIGRv
+	// 	\ IEkKQSBmdWxsIGNvbW1pdG1lbnQncyB3aGF0IEnigLJtIHRoaW5raW5nIG9mCllvdSB3b3VsZG4n \ dCBnZXQgdGhpcyBmcm9tIGFueSBvdGhlciBndXkKSSBqdXN0IHdhbm5hIHRlbGwgeW91IGhvdyBJ
+	// 	\ J20gZmVlbGluZwpHb3R0YSBtYWtlIHlvdSB1bmRlcnN0YW5kCgpOZXZlciBnb25uYSBnaXZlIHlv \ dSB1cApOZXZlciBnb25uYSBsZXQgeW91IGRvd24KTmV2ZXIgZ29ubmEgcnVuIGFyb3VuZCBhbmQg
+	// 	\ ZGVzZXJ0IHlvdQpOZXZlciBnb25uYSBtYWtlIHlvdSBjcnkKTmV2ZXIgZ29ubmEgc2F5IGdvb2Ri \ eWUKTmV2ZXIgZ29ubmEgdGVsbCBhIGxpZSBhbmQgaHVydCB5b3UK
+	// 	…
 	//
 	// Added in version 236.
 	StandardInputData systemdconf.Value
 
-	// Configures filtering by log level of log messages generated by this unit. Takes a syslog log level, one of emerg (lowest
-	// log level, only highest priority messages), alert, crit, err, warning, notice, info, debug (highest log level, also lowest
-	// priority messages). See syslog for details. By default no filtering is applied (i.e. the default maximum log level is debug).
-	// Use this option to configure the logging system to drop log messages of a specific service above the specified level. For
-	// example, set LogLevelMax=info in order to turn off debug logging of a particularly chatty unit. Note that the configured
-	// level is applied to any log messages written by any of the processes belonging to this unit, as well as any log messages written
-	// by the system manager process (PID 1) in reference to this unit, sent via any supported logging protocol. The filtering
-	// is applied early in the logging pipeline, before any kind of further processing is done. Moreover, messages which pass
-	// through this filter successfully might still be dropped by filters applied at a later stage in the logging subsystem. For
-	// example, MaxLevelStore= configured in journald.conf might prohibit messages of higher log levels to be stored on disk,
-	// even though the per-unit LogLevelMax= permitted it to be processed.
+	// Sets the maximum log level for log messages generated by this unit. Takes a syslog log level, one of emerg (lowest log level,
+	// only highest priority messages), alert, crit, err, warning, notice, info, debug (highest log level, also lowest priority
+	// messages). See syslog for details. By default, the maximum log level is not overridden.
+	//
+	// This option can be used to configure the logging system to drop log messages of a specific service above the specified level.
+	// For example, set LogLevelMax=info in order to turn off debug logging of a particularly chatty unit. Alternatively, this
+	// option can be used to enable extra logging about a specific unit by the system or user manager processes without changing
+	// the global log level for the system or user manager processes by setting LogLevelMax=debug.
+	//
+	// Note that the configured level is applied to any log messages written by any of the processes belonging to this unit, as well
+	// as any log messages written by the system or user manager processes in reference to this unit, sent via any supported logging
+	// protocol. The override is applied early in the logging pipeline, before any kind of further processing is done. Moreover,
+	// messages which pass through this filter successfully might still be dropped by filters applied at a later stage in the logging
+	// subsystem. For example, MaxLevelStore= configured in journald.conf might prohibit messages of higher log levels to
+	// be stored on disk, even though the per-unit LogLevelMax= permitted it to be processed.
 	//
 	// Added in version 236.
 	LogLevelMax systemdconf.Value
@@ -4349,9 +4830,10 @@ type ExecOptions struct {
 	// Run the unit's processes in the specified journal namespace. Expects a short user-defined string identifying the namespace.
 	// If not used the processes of the service are run in the default journal namespace, i.e. their log stream is collected and
 	// processed by systemd-journald.service. If this option is used any log data generated by processes of this unit (regardless
-	// if via the syslog(), journal native logging or stdout/stderr logging) is collected and processed by an instance of the
-	// systemd-journald@.service template unit, which manages the specified namespace. The log data is stored in a data store
-	// independent from the default log namespace's data store. See systemd-journald.service for details about journal namespaces.
+	// of whether via the syslog(), journal native logging or stdout/stderr logging) is collected and processed by an instance
+	// of the systemd-journald@.service template unit, which manages the specified namespace. The log data is stored in a data
+	// store independent from the default log namespace's data store. See systemd-journald.service for details about journal
+	// namespaces.
 	//
 	// Internally, journal namespaces are implemented through Linux mount namespacing and over-mounting the directory that
 	// contains the relevant AF_UNIX sockets used for logging in the unit's mount namespace. Since mount namespaces are used
@@ -4424,6 +4906,259 @@ type ExecOptions struct {
 	// execution. This ensures that the screen and scrollback buffer is cleared. If the terminal device is of any other type of
 	// TTY an attempt is made to clear the screen via ANSI sequences. Defaults to "no".
 	TTYVTDisallocate systemdconf.Value
+
+	// Pass a credential to the unit. Credentials are limited-size binary or textual objects that may be passed to unit processes.
+	// They are primarily intended for passing cryptographic keys (both public and private) or certificates, user account information
+	// or identity information from host to services, but can be freely used to pass any kind of limited-size information to a service.
+	// The data is accessible from the unit's processes via the file system, at a read-only location that (if possible and permitted)
+	// is backed by non-swappable memory. The data is only accessible to the user associated with the unit, via the User=/DynamicUser=
+	// settings (as well as the superuser). When available, the location of credentials is exported as the $CREDENTIALS_DIRECTORY
+	// environment variable to the unit's processes.
+	//
+	// The LoadCredential= setting takes a textual ID to use as name for a credential plus a file system path, separated by a colon.
+	// The ID must be a short ASCII string suitable as filename in the filesystem, and may be chosen freely by the user. If the specified
+	// path is absolute it is opened as regular file and the credential data is read from it. If the absolute path refers to an AF_UNIX
+	// stream socket in the file system a connection is made to it (once at process invocation) and the credential data read from
+	// the connection, providing an easy IPC integration point for dynamically transferring credentials from other services.
+	//
+	// If the specified path is not absolute and itself qualifies as valid credential identifier it is attempted to find a credential
+	// that the service manager itself received under the specified name — which may be used to propagate credentials from an invoking
+	// environment (e.g. a container manager that invoked the service manager) into a service. If no matching passed credential
+	// is found, the system service manager will search the directories /etc/credstore/, /run/credstore/ and /usr/lib/credstore/
+	// for files under the credential's name — which hence are recommended locations for credential data on disk. If LoadCredentialEncrypted=
+	// is used /run/credstore.encrypted/, /etc/credstore.encrypted/, and /usr/lib/credstore.encrypted/ are searched
+	// as well. The per-user service manager will search $XDG_CONFIG_HOME/credstore/, $XDG_RUNTIME_DIR/credstore/, $HOME/.local/lib/credstore/
+	// (and the counterparts ending with …/credstore.encrypted/) instead. The systemd-path tool may be used to query the precise
+	// credential store search path.
+	//
+	// If the file system path is omitted it is chosen identical to the credential name, i.e. this is a terse way to declare credentials
+	// to inherit from the service manager or credstore directories into a service. This option may be used multiple times, each
+	// time defining an additional credential to pass to the unit.
+	//
+	// Note that if the path is not specified or a valid credential identifier is given, i.e. in the above two cases, a missing credential
+	// is not considered fatal.
+	//
+	// If an absolute path referring to a directory is specified, every file in that directory (recursively) will be loaded as
+	// a separate credential. The ID for each credential will be the provided ID suffixed with "_$FILENAME" (e.g., "Key_file1").
+	// When loading from a directory, symlinks will be ignored.
+	//
+	// The contents of the file/socket may be arbitrary binary or textual data, including newline characters and NUL bytes.
+	//
+	// The LoadCredentialEncrypted= setting is identical to LoadCredential=, except that the credential data is decrypted
+	// and authenticated before being passed on to the executed processes. Specifically, the referenced path should refer to
+	// a file or socket with an encrypted credential, as implemented by systemd-creds. This credential is loaded, decrypted,
+	// authenticated and then passed to the application in plaintext form, in the same way a regular credential specified via
+	// LoadCredential= would be. A credential configured this way may be symmetrically encrypted/authenticated with a secret
+	// key derived from the system's TPM2 security chip, or with a secret key stored in /var/lib/systemd/credential.secret,
+	// or with both. Using encrypted and authenticated credentials improves security as credentials are not stored in plaintext
+	// and only authenticated and decrypted into plaintext the moment a service requiring them is started. Moreover, credentials
+	// may be bound to the local hardware and installations, so that they cannot easily be analyzed offline, or be generated externally.
+	// See systemd.resource-control for the details about DevicePolicy= or DeviceAllow=.
+	//
+	// Note that encrypted credentials targeted for services of the per-user service manager must be encrypted with systemd-creds
+	// encrypt --user, and those for the system service manager without the --user switch. Encrypted credentials are always
+	// targeted to a specific user or the system as a whole, and it is ensured that per-user service managers cannot decrypt secrets
+	// intended for the system or for other users.
+	//
+	// The credential files/IPC sockets must be accessible to the service manager, but do not have to be directly accessible to
+	// the unit's processes: the credential data is read and copied into separate, read-only copies for the unit that are accessible
+	// to appropriately privileged processes. This is particularly useful in combination with DynamicUser= as this way privileged
+	// data can be made available to processes running under a dynamic UID (i.e. not a previously known one) without having to open
+	// up access to all users.
+	//
+	// In order to reference the path a credential may be read from within a ExecStart= command line use "${CREDENTIALS_DIRECTORY}/mycred",
+	// e.g. "ExecStart=cat ${CREDENTIALS_DIRECTORY}/mycred". In order to reference the path a credential may be read from
+	// within a Environment= line use "%d/mycred", e.g. "Environment=MYCREDPATH=%d/mycred". For system services the path
+	// may also be referenced as "/run/credentials/UNITNAME" in cases where no interpolation is possible, e.g. configuration
+	// files of software that does not yet support credentials natively. $CREDENTIALS_DIRECTORY is considered the primary
+	// interface to look for credentials, though, since it also works for user services.
+	//
+	// Currently, an accumulated credential size limit of 1 MB per unit is enforced.
+	//
+	// The service manager itself may receive system credentials that can be propagated to services from a hosting container
+	// manager or VM hypervisor. See the Container Interface documentation for details about the former. For the latter, pass
+	// DMI/SMBIOS OEM string table entries (field type 11) with a prefix of "io.systemd.credential:" or "io.systemd.credential.binary:".
+	// In both cases a key/value pair separated by "=" is expected. In the latter case, the right-hand side is Base64 decoded when
+	// parsed (thus permitting binary data to be passed in). Example qemu switch: "-smbios type=11,value=io.systemd.credential:xx=yy",
+	// or "-smbios type=11,value=io.systemd.credential.binary:rick=TmV2ZXIgR29ubmEgR2l2ZSBZb3UgVXA=". Alternatively,
+	// use the qemu "fw_cfg" node "opt/io.systemd.credentials/". Example qemu switch: "-fw_cfg name=opt/io.systemd.credentials/mycred,string=supersecret".
+	// They may also be passed from the UEFI firmware environment via systemd-stub, from the initrd (see systemd), or be specified
+	// on the kernel command line using the "systemd.set_credential=" and "systemd.set_credential_binary=" switches (see
+	// systemd – this is not recommended since unprivileged userspace can read the kernel command line).
+	//
+	// If referencing an AF_UNIX stream socket to connect to, the connection will originate from an abstract namespace socket,
+	// that includes information about the unit and the credential ID in its socket name. Use getpeername to query this information.
+	// The returned socket name is formatted as NUL RANDOM "/unit/" UNIT "/" ID, i.e. a NUL byte (as required for abstract namespace
+	// socket names), followed by a random string (consisting of alphadecimal characters), followed by the literal string "/unit/",
+	// followed by the requesting unit name, followed by the literal character "/", followed by the textual credential ID requested.
+	// Example: "\0adf9d86b6eda275e/unit/foobar.service/credx" in case the credential "credx" is requested for a unit "foobar.service".
+	// This functionality is useful for using a single listening socket to serve credentials to multiple consumers.
+	//
+	// For further information see System and Service Credentials documentation.
+	//
+	// Added in version 247.
+	LoadCredential systemdconf.Value
+
+	// Pass a credential to the unit. Credentials are limited-size binary or textual objects that may be passed to unit processes.
+	// They are primarily intended for passing cryptographic keys (both public and private) or certificates, user account information
+	// or identity information from host to services, but can be freely used to pass any kind of limited-size information to a service.
+	// The data is accessible from the unit's processes via the file system, at a read-only location that (if possible and permitted)
+	// is backed by non-swappable memory. The data is only accessible to the user associated with the unit, via the User=/DynamicUser=
+	// settings (as well as the superuser). When available, the location of credentials is exported as the $CREDENTIALS_DIRECTORY
+	// environment variable to the unit's processes.
+	//
+	// The LoadCredential= setting takes a textual ID to use as name for a credential plus a file system path, separated by a colon.
+	// The ID must be a short ASCII string suitable as filename in the filesystem, and may be chosen freely by the user. If the specified
+	// path is absolute it is opened as regular file and the credential data is read from it. If the absolute path refers to an AF_UNIX
+	// stream socket in the file system a connection is made to it (once at process invocation) and the credential data read from
+	// the connection, providing an easy IPC integration point for dynamically transferring credentials from other services.
+	//
+	// If the specified path is not absolute and itself qualifies as valid credential identifier it is attempted to find a credential
+	// that the service manager itself received under the specified name — which may be used to propagate credentials from an invoking
+	// environment (e.g. a container manager that invoked the service manager) into a service. If no matching passed credential
+	// is found, the system service manager will search the directories /etc/credstore/, /run/credstore/ and /usr/lib/credstore/
+	// for files under the credential's name — which hence are recommended locations for credential data on disk. If LoadCredentialEncrypted=
+	// is used /run/credstore.encrypted/, /etc/credstore.encrypted/, and /usr/lib/credstore.encrypted/ are searched
+	// as well. The per-user service manager will search $XDG_CONFIG_HOME/credstore/, $XDG_RUNTIME_DIR/credstore/, $HOME/.local/lib/credstore/
+	// (and the counterparts ending with …/credstore.encrypted/) instead. The systemd-path tool may be used to query the precise
+	// credential store search path.
+	//
+	// If the file system path is omitted it is chosen identical to the credential name, i.e. this is a terse way to declare credentials
+	// to inherit from the service manager or credstore directories into a service. This option may be used multiple times, each
+	// time defining an additional credential to pass to the unit.
+	//
+	// Note that if the path is not specified or a valid credential identifier is given, i.e. in the above two cases, a missing credential
+	// is not considered fatal.
+	//
+	// If an absolute path referring to a directory is specified, every file in that directory (recursively) will be loaded as
+	// a separate credential. The ID for each credential will be the provided ID suffixed with "_$FILENAME" (e.g., "Key_file1").
+	// When loading from a directory, symlinks will be ignored.
+	//
+	// The contents of the file/socket may be arbitrary binary or textual data, including newline characters and NUL bytes.
+	//
+	// The LoadCredentialEncrypted= setting is identical to LoadCredential=, except that the credential data is decrypted
+	// and authenticated before being passed on to the executed processes. Specifically, the referenced path should refer to
+	// a file or socket with an encrypted credential, as implemented by systemd-creds. This credential is loaded, decrypted,
+	// authenticated and then passed to the application in plaintext form, in the same way a regular credential specified via
+	// LoadCredential= would be. A credential configured this way may be symmetrically encrypted/authenticated with a secret
+	// key derived from the system's TPM2 security chip, or with a secret key stored in /var/lib/systemd/credential.secret,
+	// or with both. Using encrypted and authenticated credentials improves security as credentials are not stored in plaintext
+	// and only authenticated and decrypted into plaintext the moment a service requiring them is started. Moreover, credentials
+	// may be bound to the local hardware and installations, so that they cannot easily be analyzed offline, or be generated externally.
+	// See systemd.resource-control for the details about DevicePolicy= or DeviceAllow=.
+	//
+	// Note that encrypted credentials targeted for services of the per-user service manager must be encrypted with systemd-creds
+	// encrypt --user, and those for the system service manager without the --user switch. Encrypted credentials are always
+	// targeted to a specific user or the system as a whole, and it is ensured that per-user service managers cannot decrypt secrets
+	// intended for the system or for other users.
+	//
+	// The credential files/IPC sockets must be accessible to the service manager, but do not have to be directly accessible to
+	// the unit's processes: the credential data is read and copied into separate, read-only copies for the unit that are accessible
+	// to appropriately privileged processes. This is particularly useful in combination with DynamicUser= as this way privileged
+	// data can be made available to processes running under a dynamic UID (i.e. not a previously known one) without having to open
+	// up access to all users.
+	//
+	// In order to reference the path a credential may be read from within a ExecStart= command line use "${CREDENTIALS_DIRECTORY}/mycred",
+	// e.g. "ExecStart=cat ${CREDENTIALS_DIRECTORY}/mycred". In order to reference the path a credential may be read from
+	// within a Environment= line use "%d/mycred", e.g. "Environment=MYCREDPATH=%d/mycred". For system services the path
+	// may also be referenced as "/run/credentials/UNITNAME" in cases where no interpolation is possible, e.g. configuration
+	// files of software that does not yet support credentials natively. $CREDENTIALS_DIRECTORY is considered the primary
+	// interface to look for credentials, though, since it also works for user services.
+	//
+	// Currently, an accumulated credential size limit of 1 MB per unit is enforced.
+	//
+	// The service manager itself may receive system credentials that can be propagated to services from a hosting container
+	// manager or VM hypervisor. See the Container Interface documentation for details about the former. For the latter, pass
+	// DMI/SMBIOS OEM string table entries (field type 11) with a prefix of "io.systemd.credential:" or "io.systemd.credential.binary:".
+	// In both cases a key/value pair separated by "=" is expected. In the latter case, the right-hand side is Base64 decoded when
+	// parsed (thus permitting binary data to be passed in). Example qemu switch: "-smbios type=11,value=io.systemd.credential:xx=yy",
+	// or "-smbios type=11,value=io.systemd.credential.binary:rick=TmV2ZXIgR29ubmEgR2l2ZSBZb3UgVXA=". Alternatively,
+	// use the qemu "fw_cfg" node "opt/io.systemd.credentials/". Example qemu switch: "-fw_cfg name=opt/io.systemd.credentials/mycred,string=supersecret".
+	// They may also be passed from the UEFI firmware environment via systemd-stub, from the initrd (see systemd), or be specified
+	// on the kernel command line using the "systemd.set_credential=" and "systemd.set_credential_binary=" switches (see
+	// systemd – this is not recommended since unprivileged userspace can read the kernel command line).
+	//
+	// If referencing an AF_UNIX stream socket to connect to, the connection will originate from an abstract namespace socket,
+	// that includes information about the unit and the credential ID in its socket name. Use getpeername to query this information.
+	// The returned socket name is formatted as NUL RANDOM "/unit/" UNIT "/" ID, i.e. a NUL byte (as required for abstract namespace
+	// socket names), followed by a random string (consisting of alphadecimal characters), followed by the literal string "/unit/",
+	// followed by the requesting unit name, followed by the literal character "/", followed by the textual credential ID requested.
+	// Example: "\0adf9d86b6eda275e/unit/foobar.service/credx" in case the credential "credx" is requested for a unit "foobar.service".
+	// This functionality is useful for using a single listening socket to serve credentials to multiple consumers.
+	//
+	// For further information see System and Service Credentials documentation.
+	//
+	// Added in version 247.
+	LoadCredentialEncrypted systemdconf.Value
+
+	// Pass one or more credentials to the unit. Takes a credential name for which we will attempt to find a credential that the service
+	// manager itself received under the specified name — which may be used to propagate credentials from an invoking environment
+	// (e.g. a container manager that invoked the service manager) into a service. If the credential name is a glob, all credentials
+	// matching the glob are passed to the unit. Matching credentials are searched for in the system credentials, the encrypted
+	// system credentials, and under /etc/credstore/, /run/credstore/, /usr/lib/credstore/, /run/credstore.encrypted/,
+	// /etc/credstore.encrypted/, and /usr/lib/credstore.encrypted/ in that order. When multiple credentials of the same
+	// name are found, the first one found is used.
+	//
+	// The globbing expression implements a restrictive subset of glob: only a single trailing "*" wildcard may be specified.
+	// Both "?" and "[]" wildcards are not permitted, nor are "*" wildcards anywhere except at the end of the glob expression.
+	//
+	// Optionally, the credential name or glob may be followed by a colon followed by a rename pattern. If specified, all credentials
+	// matching the credential name or glob are renamed according to the given pattern. For example, if "ImportCredential=my.original.cred:my.renamed.cred"
+	// is specified, the service manager will read the "my.original.cred" credential and make it available as the "my.renamed.cred"
+	// credential to the service. Similarly, if "ImportCredential=my.original.*:my.renamed." is specified, the service
+	// manager will read all credentials starting with "my.original." and make them available as "my.renamed.xxx" to the service.
+	//
+	// If ImportCredential= is specified multiple times and multiple credentials end up with the same name after renaming, the
+	// first one is kept and later ones are dropped.
+	//
+	// When multiple credentials of the same name are found, credentials found by LoadCredential= and LoadCredentialEncrypted=
+	// take priority over credentials found by ImportCredential=.
+	//
+	// Note that if decryption or authentication of a credential picked up as result of ImportCredential= fails it will be skipped
+	// gracefully (a warning is generated, but the credential will not be made available to the invoked service). This is different
+	// for those configured via SetCredentialEncrypted=/LoadCredentialEncrypted=, where failed decryption/authentication
+	// will result in service failure.
+	//
+	// Added in version 254.
+	ImportCredential systemdconf.Value
+
+	// The SetCredential= setting is similar to LoadCredential= but accepts a literal value to use as data for the credential,
+	// instead of a file system path to read the data from. Do not use this option for data that is supposed to be secret, as it is accessible
+	// to unprivileged processes via IPC. It's only safe to use this for user IDs, public key material and similar non-sensitive
+	// data. For everything else use LoadCredential=. In order to embed binary data into the credential data use C-style escaping
+	// (i.e. "\n" to embed a newline, or "\x00" to embed a NUL byte).
+	//
+	// The SetCredentialEncrypted= setting is identical to SetCredential= but expects an encrypted credential in literal
+	// form as value. This allows embedding confidential credentials securely directly in unit files. Use systemd-creds' -p
+	// switch to generate suitable SetCredentialEncrypted= lines directly from plaintext credentials. For further details
+	// see LoadCredentialEncrypted= above.
+	//
+	// When multiple credentials of the same name are found, credentials found by LoadCredential=, LoadCredentialEncrypted=
+	// and ImportCredential= take priority over credentials found by SetCredential=. As such, SetCredential= will act as default
+	// if no credentials are found by any of the former. In this case, not being able to retrieve the credential from the path specified
+	// in LoadCredential= or LoadCredentialEncrypted= is not considered fatal.
+	//
+	// Added in version 247.
+	SetCredential systemdconf.Value
+
+	// The SetCredential= setting is similar to LoadCredential= but accepts a literal value to use as data for the credential,
+	// instead of a file system path to read the data from. Do not use this option for data that is supposed to be secret, as it is accessible
+	// to unprivileged processes via IPC. It's only safe to use this for user IDs, public key material and similar non-sensitive
+	// data. For everything else use LoadCredential=. In order to embed binary data into the credential data use C-style escaping
+	// (i.e. "\n" to embed a newline, or "\x00" to embed a NUL byte).
+	//
+	// The SetCredentialEncrypted= setting is identical to SetCredential= but expects an encrypted credential in literal
+	// form as value. This allows embedding confidential credentials securely directly in unit files. Use systemd-creds' -p
+	// switch to generate suitable SetCredentialEncrypted= lines directly from plaintext credentials. For further details
+	// see LoadCredentialEncrypted= above.
+	//
+	// When multiple credentials of the same name are found, credentials found by LoadCredential=, LoadCredentialEncrypted=
+	// and ImportCredential= take priority over credentials found by SetCredential=. As such, SetCredential= will act as default
+	// if no credentials are found by any of the former. In this case, not being able to retrieve the credential from the path specified
+	// in LoadCredential= or LoadCredentialEncrypted= is not considered fatal.
+	//
+	// Added in version 247.
+	SetCredentialEncrypted systemdconf.Value
 
 	// Takes a four character identifier string for an utmp and wtmp entry for this service. This should only be set for services
 	// such as getty implementations (such as agetty) where utmp/wtmp entries must be created and cleared before and after execution,
@@ -4524,17 +5259,8 @@ type KillOptions struct {
 }
 
 // ResourceControlOptions represents systemd.resource-control — Resource control unit settings
-// (see https://www.freedesktop.org/software/systemd/man/systemd.resource-control.html for details).
+// (see https://www.freedesktop.org/software/systemd/man/systemd.resource-control.html#Options for details).
 type ResourceControlOptions struct {
-	// Turn on CPU usage accounting for this unit. Takes a boolean argument. Note that turning on CPU accounting for one unit will
-	// also implicitly turn it on for all units contained in the same slice and for all its parent slices and the units contained
-	// therein. The system default for this setting may be controlled with DefaultCPUAccounting= in systemd-system.conf.
-	//
-	// Under the unified cgroup hierarchy, CPU accounting is available for all units and this setting has no effect.
-	//
-	// Added in version 208.
-	CPUAccounting systemdconf.Value
-
 	// These settings control the cpu controller in the unified hierarchy.
 	//
 	// These options accept an integer value or the special string "idle":
@@ -4651,6 +5377,19 @@ type ResourceControlOptions struct {
 	// Added in version 244.
 	StartupAllowedCPUs systemdconf.Value
 
+	// Sets the cpuset partition type for the executed processes. Takes one of "member", "root", or "isolated". This setting
+	// controls the "cpuset.cpus.partition" cgroup attribute.
+	//
+	// When set to "member", the cpuset operates in normal mode. "root" creates a partition root, which can further divide CPUs
+	// among child cgroups. "isolated" provides full CPU isolation, useful for real-time workloads that require dedicated
+	// CPU resources without interference from other processes. Defaults to the kernel default, which is "member". For more
+	// details about this control group attribute, see  Control Groups v2.
+	//
+	// This setting requires AllowedCPUs= to also be set.
+	//
+	// Added in version 261.
+	CPUSetPartition systemdconf.Value
+
 	// This setting controls the memory controller in the unified hierarchy.
 	//
 	// Turn on process and kernel memory accounting for this unit. Takes a boolean argument. Note that turning on memory accounting
@@ -4679,12 +5418,6 @@ type ResourceControlOptions struct {
 	// the "memory.min" or "memory.low" control group attribute. For details about this control group attribute, see Memory
 	// Interface Files.
 	//
-	// Units may have their children use a default "memory.min" or "memory.low" value by specifying DefaultMemoryMin= or DefaultMemoryLow=,
-	// which has the same semantics as MemoryMin= and MemoryLow=, or DefaultStartupMemoryLow= which has the same semantics
-	// as StartupMemoryLow=. This setting does not affect "memory.min" or "memory.low" in the unit itself. Using it to set a default
-	// child allocation is only useful on kernels older than 5.7, which do not support the "memory_recursiveprot" cgroup2 mount
-	// option.
-	//
 	// While StartupMemoryLow= applies to the startup and shutdown phases of the system, MemoryMin= applies to normal runtime
 	// of the system, and if the former is not set also to the startup and shutdown phases. Using StartupMemoryLow= allows prioritizing
 	// specific services at boot-up and shutdown differently than during normal runtime.
@@ -4710,12 +5443,6 @@ type ResourceControlOptions struct {
 	// memory is protected, which may be useful in order to always inherit all of the protection afforded by ancestors. This controls
 	// the "memory.min" or "memory.low" control group attribute. For details about this control group attribute, see Memory
 	// Interface Files.
-	//
-	// Units may have their children use a default "memory.min" or "memory.low" value by specifying DefaultMemoryMin= or DefaultMemoryLow=,
-	// which has the same semantics as MemoryMin= and MemoryLow=, or DefaultStartupMemoryLow= which has the same semantics
-	// as StartupMemoryLow=. This setting does not affect "memory.min" or "memory.low" in the unit itself. Using it to set a default
-	// child allocation is only useful on kernels older than 5.7, which do not support the "memory_recursiveprot" cgroup2 mount
-	// option.
 	//
 	// While StartupMemoryLow= applies to the startup and shutdown phases of the system, MemoryMin= applies to normal runtime
 	// of the system, and if the former is not set also to the startup and shutdown phases. Using StartupMemoryLow= allows prioritizing
@@ -4743,50 +5470,12 @@ type ResourceControlOptions struct {
 	// the "memory.min" or "memory.low" control group attribute. For details about this control group attribute, see Memory
 	// Interface Files.
 	//
-	// Units may have their children use a default "memory.min" or "memory.low" value by specifying DefaultMemoryMin= or DefaultMemoryLow=,
-	// which has the same semantics as MemoryMin= and MemoryLow=, or DefaultStartupMemoryLow= which has the same semantics
-	// as StartupMemoryLow=. This setting does not affect "memory.min" or "memory.low" in the unit itself. Using it to set a default
-	// child allocation is only useful on kernels older than 5.7, which do not support the "memory_recursiveprot" cgroup2 mount
-	// option.
-	//
 	// While StartupMemoryLow= applies to the startup and shutdown phases of the system, MemoryMin= applies to normal runtime
 	// of the system, and if the former is not set also to the startup and shutdown phases. Using StartupMemoryLow= allows prioritizing
 	// specific services at boot-up and shutdown differently than during normal runtime.
 	//
 	// Added in version 240.
 	StartupMemoryLow systemdconf.Value
-
-	// These settings control the memory controller in the unified hierarchy.
-	//
-	// Specify the memory usage protection of the executed processes in this unit. When reclaiming memory, the unit is treated
-	// as if it was using less memory resulting in memory to be preferentially reclaimed from unprotected units. Using MemoryLow=
-	// results in a weaker protection where memory may still be reclaimed to avoid invoking the OOM killer in case there is no other
-	// reclaimable memory.
-	//
-	// For a protection to be effective, it is generally required to set a corresponding allocation on all ancestors, which is
-	// then distributed between children (with the exception of the root slice). Any MemoryMin= or MemoryLow= allocation that
-	// is not explicitly distributed to specific children is used to create a shared protection for all children. As this is a shared
-	// protection, the children will freely compete for the memory.
-	//
-	// Takes a memory size in bytes. If the value is suffixed with K, M, G or T, the specified memory size is parsed as Kilobytes, Megabytes,
-	// Gigabytes, or Terabytes (with the base 1024), respectively. Alternatively, a percentage value may be specified, which
-	// is taken relative to the installed physical memory on the system. If assigned the special value "infinity", all available
-	// memory is protected, which may be useful in order to always inherit all of the protection afforded by ancestors. This controls
-	// the "memory.min" or "memory.low" control group attribute. For details about this control group attribute, see Memory
-	// Interface Files.
-	//
-	// Units may have their children use a default "memory.min" or "memory.low" value by specifying DefaultMemoryMin= or DefaultMemoryLow=,
-	// which has the same semantics as MemoryMin= and MemoryLow=, or DefaultStartupMemoryLow= which has the same semantics
-	// as StartupMemoryLow=. This setting does not affect "memory.min" or "memory.low" in the unit itself. Using it to set a default
-	// child allocation is only useful on kernels older than 5.7, which do not support the "memory_recursiveprot" cgroup2 mount
-	// option.
-	//
-	// While StartupMemoryLow= applies to the startup and shutdown phases of the system, MemoryMin= applies to normal runtime
-	// of the system, and if the former is not set also to the startup and shutdown phases. Using StartupMemoryLow= allows prioritizing
-	// specific services at boot-up and shutdown differently than during normal runtime.
-	//
-	// Added in version 240.
-	DefaultStartupMemoryLow systemdconf.Value
 
 	// These settings control the memory controller in the unified hierarchy.
 	//
@@ -4940,9 +5629,12 @@ type ResourceControlOptions struct {
 
 	// This setting controls the memory controller in the unified hierarchy.
 	//
-	// Takes a boolean argument. When true, pages stored in the Zswap cache are permitted to be written to the backing storage,
-	// false otherwise. Defaults to true. This allows disabling writeback of swap pages for IO-intensive applications, while
-	// retaining the ability to store compressed pages in Zswap. See the kernel's Zswap documentation for more details.
+	// Takes a boolean argument. Defaults to true if DefaultMemoryZSwapWriteback= is not set. When true, pages stored in the
+	// Zswap cache are permitted to be written to the backing storage, false otherwise. This allows disabling writeback of swap
+	// pages for IO-intensive applications, while retaining the ability to store compressed pages in Zswap. See the kernel's
+	// Zswap documentation for more details.
+	//
+	// The system default for this setting may be controlled with DefaultMemoryZSwapWriteback= in systemd-system.conf.
 	//
 	// Added in version 256.
 	MemoryZSwapWriteback systemdconf.Value
@@ -5000,7 +5692,7 @@ type ResourceControlOptions struct {
 	// unit (see above) stays below a specific limit. This either takes an absolute number of tasks or a percentage value that is
 	// taken relative to the configured maximum number of tasks on the system. If assigned the special value "infinity", no tasks
 	// limit is applied. This controls the "pids.max" control group attribute. For details about this control group attribute,
-	// the pids controller . The effective configuration is reported as EffectiveTasksMax=.
+	// see the pids controller . The effective configuration is reported as EffectiveTasksMax=.
 	//
 	// The system default for this setting may be controlled with DefaultTasksMax= in systemd-system.conf.
 	//
@@ -5199,15 +5891,15 @@ type ResourceControlOptions struct {
 	// In place of explicit IPv4 or IPv6 address and prefix length specifications a small set of symbolic names may be used. The
 	// following names are defined:
 	//
-	//	+---------------+--------------------------+--------------------------------+
-	//	| SYMBOLIC NAME |        DEFINITION        |            MEANING             |
-	//	+---------------+--------------------------+--------------------------------+
-	//	| any           | 0.0.0.0/0 ::/0           | Any host                       |
-	//	| localhost     | 127.0.0.0/8 ::1/128      | All addresses on the local     |
-	//	|               |                          | loopback                       |
-	//	| link-local    | 169.254.0.0/16 fe80::/64 | All link-local IP addresses    |
-	//	| multicast     | 224.0.0.0/4 ff00::/8     | All IP multicasting addresses  |
-	//	+---------------+--------------------------+--------------------------------+
+	// 	+---------------+--------------------------+-------------------------------+
+	// 	| SYMBOLIC NAME |        DEFINITION        |            MEANING            |
+	// 	+---------------+--------------------------+-------------------------------+
+	// 	| any           | 0.0.0.0/0 ::/0           | Any host                      |
+	// 	| localhost     | 127.0.0.0/8 ::1/128      | All addresses on the local    |
+	// 	|               |                          | loopback                      |
+	// 	| link-local    | 169.254.0.0/16 fe80::/64 | All link-local IP addresses   |
+	// 	| multicast     | 224.0.0.0/4 ff00::/8     | All IP multicasting addresses |
+	// 	+---------------+--------------------------+-------------------------------+
 	//
 	// Note that these settings might not be supported on some systems (for example if eBPF control group support is not enabled
 	// in the underlying kernel or container manager). These settings will have no effect in that case. If compatibility with
@@ -5253,15 +5945,15 @@ type ResourceControlOptions struct {
 	// In place of explicit IPv4 or IPv6 address and prefix length specifications a small set of symbolic names may be used. The
 	// following names are defined:
 	//
-	//	+---------------+--------------------------+--------------------------------+
-	//	| SYMBOLIC NAME |        DEFINITION        |            MEANING             |
-	//	+---------------+--------------------------+--------------------------------+
-	//	| any           | 0.0.0.0/0 ::/0           | Any host                       |
-	//	| localhost     | 127.0.0.0/8 ::1/128      | All addresses on the local     |
-	//	|               |                          | loopback                       |
-	//	| link-local    | 169.254.0.0/16 fe80::/64 | All link-local IP addresses    |
-	//	| multicast     | 224.0.0.0/4 ff00::/8     | All IP multicasting addresses  |
-	//	+---------------+--------------------------+--------------------------------+
+	// 	+---------------+--------------------------+-------------------------------+
+	// 	| SYMBOLIC NAME |        DEFINITION        |            MEANING            |
+	// 	+---------------+--------------------------+-------------------------------+
+	// 	| any           | 0.0.0.0/0 ::/0           | Any host                      |
+	// 	| localhost     | 127.0.0.0/8 ::1/128      | All addresses on the local    |
+	// 	|               |                          | loopback                      |
+	// 	| link-local    | 169.254.0.0/16 fe80::/64 | All link-local IP addresses   |
+	// 	| multicast     | 224.0.0.0/4 ff00::/8     | All IP multicasting addresses |
+	// 	+---------------+--------------------------+-------------------------------+
 	//
 	// Note that these settings might not be supported on some systems (for example if eBPF control group support is not enabled
 	// in the underlying kernel or container manager). These settings will have no effect in that case. If compatibility with
@@ -5273,57 +5965,42 @@ type ResourceControlOptions struct {
 	// Added in version 235.
 	IPAddressDeny systemdconf.Value
 
-	// Configures restrictions on the ability of unit processes to invoke bind on a socket. Both allow and deny rules to be defined
-	// that restrict which addresses a socket may be bound to.
+	// Configure restrictions on the ability of unit processes to invoke bind on a socket:
 	//
-	// bind-rule describes socket properties such as address-family, transport-protocol and ip-ports.
+	// binding to a socket is allowed when a socket address matches an entry in the SocketBindAllow= list,
 	//
-	// bind-rule := { [address-family:][transport-protocol:][ip-ports] | any }
+	// otherwise, binding is denied when the socket address matches an entry in the SocketBindDeny= list,
 	//
-	// address-family := { ipv4 | ipv6 }
+	// otherwise, binding is allowed.
 	//
-	// transport-protocol := { tcp | udp }
+	// A bind-rule consists of colon-separated parts: address-family, transport-protocol, ip-ports, in this order. Each
+	// item is optional and may be skipped.
 	//
-	// ip-ports := { ip-port | ip-port-range }
+	// An optional address-family is either ipv4 or ipv6. If not specified, the rule matches both IPv4 and IPv6 addresses.
 	//
-	// An optional address-family expects ipv4 or ipv6 values. If not specified, a rule will be matched for both IPv4 and IPv6 addresses
-	// and applied depending on other socket fields, e.g. transport-protocol, ip-port.
+	// An optional transport-protocol is either tcp or udp. If not specified, the rule matches any protocol.
 	//
-	// An optional transport-protocol expects tcp or udp transport protocol names. If not specified, a rule will be matched for
-	// any transport protocol.
+	// An optional ip-ports specification is either a single port in the inclusive range 1…65535, or a range of ports low-high,
+	// where low is smaller than or equal to high and both are within the inclusive range 1…65535, or the special value any which
+	// matches all ports.
 	//
-	// An optional ip-port value must lie within 1…65535 interval inclusively, i.e. dynamic port 0 is not allowed. A range of sequential
-	// ports is described by ip-port-range := ip-port-low-ip-port-high, where ip-port-low is smaller than or equal to ip-port-high
-	// and both are within 1…65535 inclusively.
-	//
-	// A special value any can be used to apply a rule to any address family, transport protocol and any port with a positive value.
-	//
-	// To allow multiple rules assign SocketBindAllow= or SocketBindDeny= multiple times. To clear the existing assignments
-	// pass an empty SocketBindAllow= or SocketBindDeny= assignment.
-	//
-	// For each of SocketBindAllow= and SocketBindDeny=, maximum allowed number of assignments is 128.
-	//
-	// Binding to a socket is allowed when a socket address matches an entry in the SocketBindAllow= list.
-	//
-	// Otherwise, binding is denied when the socket address matches an entry in the SocketBindDeny= list.
-	//
-	// Otherwise, binding is allowed.
+	// Both SocketBindAllow= and SocketBindDeny= can be specified multiple times (up to 128 each). An empty assignment clears
+	// all previous rules of that setting.
 	//
 	// The feature is implemented with cgroup/bind4 and cgroup/bind6 cgroup-bpf hooks.
 	//
 	// Note that these settings apply to any bind system call invocation by the unit processes, regardless in which network namespace
-	// they are placed. Or in other words: changing the network namespace is not a suitable mechanism for escaping these restrictions
-	// on bind().
+	// they are placed. Or in other words: changing the network namespace does not lift these restrictions.
 	//
 	// Examples:
 	//
-	//	… # Allow binding IPv6 socket addresses with a port greater than or equal to 10000. [Service] SocketBindAllow=ipv6:10000-65535
-	//	SocketBindDeny=any … # Allow binding IPv4 and IPv6 socket addresses with 1234 and 4321 ports. [Service] SocketBindAllow=1234
-	//	SocketBindAllow=4321 SocketBindDeny=any … # Deny binding IPv6 socket addresses. [Service] SocketBindDeny=ipv6 …
-	//	# Deny binding IPv4 and IPv6 socket addresses. [Service] SocketBindDeny=any … # Allow binding only over TCP [Service]
-	//	SocketBindAllow=tcp SocketBindDeny=any … # Allow binding only over IPv6/TCP [Service] SocketBindAllow=ipv6:tcp
-	//	SocketBindDeny=any … # Allow binding ports within 10000-65535 range over IPv4/UDP. [Service] SocketBindAllow=ipv4:udp:10000-65535
-	//	SocketBindDeny=any …
+	// 	… # Allow binding IPv6 socket addresses with a port greater than or equal to 10000. [Service] SocketBindAllow=ipv6:10000-65535
+	// 	SocketBindDeny=any … # Allow binding IPv4 and IPv6 socket addresses with 1234 and 4321 ports. [Service] SocketBindAllow=1234
+	// 	SocketBindAllow=4321 SocketBindDeny=any … # Deny binding IPv6 socket addresses. [Service] SocketBindDeny=ipv6 …
+	// 	# Deny binding IPv4 and IPv6 socket addresses. [Service] SocketBindDeny=any … # Allow binding only over TCP [Service]
+	// 	SocketBindAllow=tcp SocketBindDeny=any … # Allow binding only over IPv6/TCP [Service] SocketBindAllow=ipv6:tcp
+	// 	SocketBindDeny=any … # Allow binding ports within 10000-65535 range over IPv4/UDP. [Service] SocketBindAllow=ipv4:udp:10000-65535
+	// 	SocketBindDeny=any …
 	//
 	// This option cannot be bypassed by prefixing "+" to the executable path in the service unit, as it applies to the whole control
 	// group.
@@ -5331,57 +6008,42 @@ type ResourceControlOptions struct {
 	// Added in version 249.
 	SocketBindAllow systemdconf.Value
 
-	// Configures restrictions on the ability of unit processes to invoke bind on a socket. Both allow and deny rules to be defined
-	// that restrict which addresses a socket may be bound to.
+	// Configure restrictions on the ability of unit processes to invoke bind on a socket:
 	//
-	// bind-rule describes socket properties such as address-family, transport-protocol and ip-ports.
+	// binding to a socket is allowed when a socket address matches an entry in the SocketBindAllow= list,
 	//
-	// bind-rule := { [address-family:][transport-protocol:][ip-ports] | any }
+	// otherwise, binding is denied when the socket address matches an entry in the SocketBindDeny= list,
 	//
-	// address-family := { ipv4 | ipv6 }
+	// otherwise, binding is allowed.
 	//
-	// transport-protocol := { tcp | udp }
+	// A bind-rule consists of colon-separated parts: address-family, transport-protocol, ip-ports, in this order. Each
+	// item is optional and may be skipped.
 	//
-	// ip-ports := { ip-port | ip-port-range }
+	// An optional address-family is either ipv4 or ipv6. If not specified, the rule matches both IPv4 and IPv6 addresses.
 	//
-	// An optional address-family expects ipv4 or ipv6 values. If not specified, a rule will be matched for both IPv4 and IPv6 addresses
-	// and applied depending on other socket fields, e.g. transport-protocol, ip-port.
+	// An optional transport-protocol is either tcp or udp. If not specified, the rule matches any protocol.
 	//
-	// An optional transport-protocol expects tcp or udp transport protocol names. If not specified, a rule will be matched for
-	// any transport protocol.
+	// An optional ip-ports specification is either a single port in the inclusive range 1…65535, or a range of ports low-high,
+	// where low is smaller than or equal to high and both are within the inclusive range 1…65535, or the special value any which
+	// matches all ports.
 	//
-	// An optional ip-port value must lie within 1…65535 interval inclusively, i.e. dynamic port 0 is not allowed. A range of sequential
-	// ports is described by ip-port-range := ip-port-low-ip-port-high, where ip-port-low is smaller than or equal to ip-port-high
-	// and both are within 1…65535 inclusively.
-	//
-	// A special value any can be used to apply a rule to any address family, transport protocol and any port with a positive value.
-	//
-	// To allow multiple rules assign SocketBindAllow= or SocketBindDeny= multiple times. To clear the existing assignments
-	// pass an empty SocketBindAllow= or SocketBindDeny= assignment.
-	//
-	// For each of SocketBindAllow= and SocketBindDeny=, maximum allowed number of assignments is 128.
-	//
-	// Binding to a socket is allowed when a socket address matches an entry in the SocketBindAllow= list.
-	//
-	// Otherwise, binding is denied when the socket address matches an entry in the SocketBindDeny= list.
-	//
-	// Otherwise, binding is allowed.
+	// Both SocketBindAllow= and SocketBindDeny= can be specified multiple times (up to 128 each). An empty assignment clears
+	// all previous rules of that setting.
 	//
 	// The feature is implemented with cgroup/bind4 and cgroup/bind6 cgroup-bpf hooks.
 	//
 	// Note that these settings apply to any bind system call invocation by the unit processes, regardless in which network namespace
-	// they are placed. Or in other words: changing the network namespace is not a suitable mechanism for escaping these restrictions
-	// on bind().
+	// they are placed. Or in other words: changing the network namespace does not lift these restrictions.
 	//
 	// Examples:
 	//
-	//	… # Allow binding IPv6 socket addresses with a port greater than or equal to 10000. [Service] SocketBindAllow=ipv6:10000-65535
-	//	SocketBindDeny=any … # Allow binding IPv4 and IPv6 socket addresses with 1234 and 4321 ports. [Service] SocketBindAllow=1234
-	//	SocketBindAllow=4321 SocketBindDeny=any … # Deny binding IPv6 socket addresses. [Service] SocketBindDeny=ipv6 …
-	//	# Deny binding IPv4 and IPv6 socket addresses. [Service] SocketBindDeny=any … # Allow binding only over TCP [Service]
-	//	SocketBindAllow=tcp SocketBindDeny=any … # Allow binding only over IPv6/TCP [Service] SocketBindAllow=ipv6:tcp
-	//	SocketBindDeny=any … # Allow binding ports within 10000-65535 range over IPv4/UDP. [Service] SocketBindAllow=ipv4:udp:10000-65535
-	//	SocketBindDeny=any …
+	// 	… # Allow binding IPv6 socket addresses with a port greater than or equal to 10000. [Service] SocketBindAllow=ipv6:10000-65535
+	// 	SocketBindDeny=any … # Allow binding IPv4 and IPv6 socket addresses with 1234 and 4321 ports. [Service] SocketBindAllow=1234
+	// 	SocketBindAllow=4321 SocketBindDeny=any … # Deny binding IPv6 socket addresses. [Service] SocketBindDeny=ipv6 …
+	// 	# Deny binding IPv4 and IPv6 socket addresses. [Service] SocketBindDeny=any … # Allow binding only over TCP [Service]
+	// 	SocketBindAllow=tcp SocketBindDeny=any … # Allow binding only over IPv6/TCP [Service] SocketBindAllow=ipv6:tcp
+	// 	SocketBindDeny=any … # Allow binding ports within 10000-65535 range over IPv4/UDP. [Service] SocketBindAllow=ipv4:udp:10000-65535
+	// 	SocketBindDeny=any …
 	//
 	// This option cannot be bypassed by prefixing "+" to the executable path in the service unit, as it applies to the whole control
 	// group.
@@ -5389,9 +6051,10 @@ type ResourceControlOptions struct {
 	// Added in version 249.
 	SocketBindDeny systemdconf.Value
 
-	// Takes a list of space-separated network interface names. This option restricts the network interfaces that processes
-	// of this unit can use. By default, processes can only use the network interfaces listed (allow-list). If the first character
-	// of the rule is "~", the effect is inverted: the processes can only use network interfaces not listed (deny-list).
+	// Takes a comma- or space-separated list of network interface names. This option restricts the network interfaces that
+	// processes of this unit can use. By default, processes can only use the network interfaces listed (allow-list). If the first
+	// character of the rule is "~", the effect is inverted: the processes can only use network interfaces not listed (deny-list).
+	// Note: to specify an interface with a comma in the name, use quotes.
 	//
 	// This option can appear multiple times, in which case the network interface names are merged. If the empty string is assigned
 	// the set is reset, all prior assignments will have not effect.
@@ -5404,19 +6067,19 @@ type ResourceControlOptions struct {
 	//
 	// Example 1: allow-list
 	//
-	//	RestrictNetworkInterfaces=eth1 RestrictNetworkInterfaces=eth2
+	// 	RestrictNetworkInterfaces=eth1 RestrictNetworkInterfaces=eth2
 	//
 	// Programs in the unit will be only able to use the eth1 and eth2 network interfaces.
 	//
 	// Example 2: deny-list
 	//
-	//	RestrictNetworkInterfaces=~eth1 eth2
+	// 	RestrictNetworkInterfaces=~eth1 eth2
 	//
 	// Programs in the unit will be able to use any network interface but eth1 and eth2.
 	//
 	// Example 3: mixed
 	//
-	//	RestrictNetworkInterfaces=eth1 eth2 RestrictNetworkInterfaces=~eth1
+	// 	RestrictNetworkInterfaces=eth1 eth2 RestrictNetworkInterfaces=~eth1
 	//
 	// Programs in the unit will be only able to use the eth2 network interface.
 	//
@@ -5426,6 +6089,27 @@ type ResourceControlOptions struct {
 	// Added in version 250.
 	RestrictNetworkInterfaces systemdconf.Value
 
+	// Takes the name of a network interface. This option causes every socket created by processes of this unit to be bound to the
+	// specified network interface.
+	//
+	// It is specially useful to confine a process to a VRF, when the program does not offer native support for it. It is equivalent
+	// to running the program using ip vrf exec.
+	//
+	// In systems using nss-resolve, the interface used for DNS resolution can be chosen by using the SYSTEMD_NSS_RESOLVE_IFINDEX
+	// environment variable.
+	//
+	// The feature is implemented with cgroup/sock_create cgroup-bpf hooks.
+	//
+	// Example:
+	//
+	// 	[Service] BindNetworkInterface=vrf-mgmt
+	//
+	// This option cannot be bypassed by prefixing "+" to the executable path in the service unit, as it applies to the whole control
+	// group.
+	//
+	// Added in version 260.
+	BindNetworkInterface systemdconf.Value
+
 	// This setting provides a method for integrating dynamic cgroup, user and group IDs into firewall rules with NFT sets. The
 	// benefit of using this setting is to be able to use the IDs as selectors in firewall rules easily and this in turn allows more
 	// fine grained filtering. NFT rules for cgroup matching use numeric cgroup IDs, which change every time a service is restarted,
@@ -5434,32 +6118,32 @@ type ResourceControlOptions struct {
 	//
 	// This option expects a whitespace separated list of NFT set definitions. Each definition consists of a colon-separated
 	// tuple of source type (one of "cgroup", "user" or "group"), NFT address family (one of "arp", "bridge", "inet", "ip", "ip6",
-	// or "netdev"), table name and set name. The names of tables and sets must conform to lexical restrictions of NFT table names.
-	// The type of the element used in the NFT filter must match the type implied by the directive ("cgroup", "user" or "group")
+	// or "netdev"), table name and set name. The names of tables and sets must conform to lexicographic restrictions of NFT table
+	// names. The type of the element used in the NFT filter must match the type implied by the directive ("cgroup", "user" or "group")
 	// as shown in the table below. When a control group or a unit is realized, the corresponding ID will be appended to the NFT sets
 	// and it will be be removed when the control group or unit is removed. systemd only inserts elements to (or removes from) the
 	// sets, so the related NFT rules, tables and sets must be prepared elsewhere in advance. Failures to manage the sets will be
 	// ignored.
 	//
-	//	+-------------+------------------+-----------------------------+
-	//	| SOURCE TYPE |   DESCRIPTION    | CORRESPONDING NFT TYPE NAME |
-	//	+-------------+------------------+-----------------------------+
-	//	| "cgroup"    | control group ID | "cgroupsv2"                 |
-	//	| "user"      | user ID          | "meta skuid"                |
-	//	| "group"     | group ID         | "meta skgid"                |
-	//	+-------------+------------------+-----------------------------+
+	// 	+-------------+------------------+-----------------------------+
+	// 	| SOURCE TYPE |   DESCRIPTION    | CORRESPONDING NFT TYPE NAME |
+	// 	+-------------+------------------+-----------------------------+
+	// 	| "cgroup"    | control group ID | "cgroupsv2"                 |
+	// 	| "user"      | user ID          | "meta skuid"                |
+	// 	| "group"     | group ID         | "meta skgid"                |
+	// 	+-------------+------------------+-----------------------------+
 	//
 	// If the firewall rules are reinstalled so that the contents of NFT sets are destroyed, command systemctl daemon-reload
 	// can be used to refill the sets.
 	//
 	// Example:
 	//
-	//	[Unit] NFTSet=cgroup:inet:filter:my_service user:inet:filter:serviceuser
+	// 	[Service] NFTSet=cgroup:inet:filter:my_service user:inet:filter:serviceuser
 	//
 	// Corresponding NFT rules:
 	//
-	//	table inet filter { set my_service { type cgroupsv2 } set serviceuser { typeof meta skuid } chain x { socket cgroupv2 level
-	//	2 @my_service accept drop } chain y { meta skuid @serviceuser accept drop } }
+	// 	table inet filter { set my_service { type cgroupsv2 } set serviceuser { typeof meta skuid } chain x { socket cgroupv2 level
+	// 	2 @my_service accept drop } chain y { meta skuid @serviceuser accept drop } }
 	//
 	// This option is only available for system services and is not supported for services running in per-user instances of the
 	// service manager.
@@ -5489,7 +6173,7 @@ type ResourceControlOptions struct {
 	// sense to maintain one configuration more open and the other one more restricted, depending on the use case.
 	//
 	// Note that these settings might not be supported on some systems (for example if eBPF control group support is not enabled
-	// in the underlying kernel or container manager). These settings will fail the service in that case. If compatibility with
+	// in the underlying kernel or container manager). These settings will have no effect in that case. If compatibility with
 	// such systems is desired it is hence recommended to attach your filter manually (requires Delegate=yes) instead of using
 	// this setting.
 	//
@@ -5518,7 +6202,7 @@ type ResourceControlOptions struct {
 	// sense to maintain one configuration more open and the other one more restricted, depending on the use case.
 	//
 	// Note that these settings might not be supported on some systems (for example if eBPF control group support is not enabled
-	// in the underlying kernel or container manager). These settings will fail the service in that case. If compatibility with
+	// in the underlying kernel or container manager). These settings will have no effect in that case. If compatibility with
 	// such systems is desired it is hence recommended to attach your filter manually (requires Delegate=yes) instead of using
 	// this setting.
 	//
@@ -5555,7 +6239,7 @@ type ResourceControlOptions struct {
 	//
 	// Examples:
 	//
-	//	BPFProgram=egress:/sys/fs/bpf/egress-hook BPFProgram=bind6:/sys/fs/bpf/sock-addr-hook
+	// 	BPFProgram=egress:/sys/fs/bpf/egress-hook BPFProgram=bind6:/sys/fs/bpf/sock-addr-hook
 	//
 	// Added in version 249.
 	BPFProgram systemdconf.Value
@@ -5583,8 +6267,8 @@ type ResourceControlOptions struct {
 	// extending service units with a pair of After=modprobe@xyz.service and Wants=modprobe@xyz.service lines that load
 	// the necessary kernel module implementing the device group if missing. Example:
 	//
-	//	… [Unit] Wants=modprobe@loop.service After=modprobe@loop.service [Service] DeviceAllow=block-loop DeviceAllow=/dev/loop-control
-	//	…
+	// 	… [Unit] Wants=modprobe@loop.service After=modprobe@loop.service [Service] DeviceAllow=block-loop DeviceAllow=/dev/loop-control
+	// 	…
 	//
 	// This option cannot be bypassed by prefixing "+" to the executable path in the service unit, as it applies to the whole control
 	// group.
@@ -5594,16 +6278,16 @@ type ResourceControlOptions struct {
 
 	// Control the policy for allowing device access:
 	//
-	//	strict: means to only allow types of access that are explicitly specified.
+	// 	strict: means to only allow types of access that are explicitly specified.
 	//
-	//	Added in version 208.
-	//	closed: in addition, allows access to standard pseudo devices including /dev/null, /dev/zero, /dev/full, /dev/random,
-	//	and /dev/urandom.
+	// 	Added in version 208.
+	// 	closed: in addition, allows access to standard pseudo devices including /dev/null, /dev/zero, /dev/full, /dev/random,
+	// 	and /dev/urandom.
 	//
-	//	Added in version 208.
-	//	auto: in addition, allows access to all devices if no explicit DeviceAllow= is present. This is the default.
+	// 	Added in version 208.
+	// 	auto: in addition, allows access to all devices if no explicit DeviceAllow= is present. This is the default.
 	//
-	//	Added in version 208.
+	// 	Added in version 208.
 	//
 	// This option cannot be bypassed by prefixing "+" to the executable path in the service unit, as it applies to the whole control
 	// group.
@@ -5611,11 +6295,14 @@ type ResourceControlOptions struct {
 	// Added in version 208.
 	DevicePolicy systemdconf.Value
 
-	// The name of the slice unit to place the unit in. Defaults to system.slice for all non-instantiated units of all unit types
-	// (except for slice units themselves see below). Instance units are by default placed in a subslice of system.slice that
-	// is named after the template name.
+	// The name of the slice unit to place the unit in. This option may be used to arrange systemd units in a hierarchy of slices each
+	// of which might have resource settings applied. Defaults to system.slice in the system manager, and app.slice in the user
+	// manager, except as outlined below.
 	//
-	// This option may be used to arrange systemd units in a hierarchy of slices each of which might have resource settings applied.
+	// User manager units that follow the XDG Unit Naming Convention for Apps (as defined in Desktop Environments) are by default
+	// placed in a subslice of app.slice that is named after the app ID.
+	//
+	// Instance units are by default placed in a subslice of system.slice or app.slice that is named after the template name.
 	//
 	// For units of type slice, the only accepted value for this setting is the parent slice. Since the name of a slice unit implies
 	// the parent slice, it is hence redundant to ever set this parameter directly for slice units.
@@ -5646,8 +6333,8 @@ type ResourceControlOptions struct {
 	// Note that controller delegation to less privileged code is only safe on the unified control group hierarchy. Accordingly,
 	// access to the specified controllers will not be granted to unprivileged services on the legacy hierarchy, even when requested.
 	//
-	// The following controller names may be specified: cpu, cpuacct, cpuset, io, blkio, memory, devices, pids, bpf-firewall,
-	// and bpf-devices.
+	// The following controller names may be specified: cpu, cpuset, io, memory, pids, bpf-firewall, bpf-devices, bpf-foreign,
+	// bpf-socket-bind, bpf-restrict-network-interfaces, and bpf-bind-network-interface.
 	//
 	// Not all of these controllers are available on all kernels however, and some are specific to the unified hierarchy while
 	// others are specific to the legacy hierarchy. Also note that the kernel might support further controllers, which are not
@@ -5688,8 +6375,8 @@ type ResourceControlOptions struct {
 	// It may not be possible to disable a controller after units have been started, if the unit or any child of the unit in question
 	// delegates controllers to its children, as any delegated subtree of the cgroup hierarchy is unmanaged by systemd.
 	//
-	// The following controller names may be specified: cpu, cpuacct, cpuset, io, blkio, memory, devices, pids, bpf-firewall,
-	// and bpf-devices.
+	// The following controller names may be specified: cpu, cpuset, io, memory, pids, bpf-firewall, bpf-devices, bpf-foreign,
+	// bpf-socket-bind, bpf-restrict-network-interfaces, and bpf-bind-network-interface.
 	//
 	// Added in version 240.
 	DisableControllers systemdconf.Value
@@ -5764,6 +6451,21 @@ type ResourceControlOptions struct {
 	// Added in version 248.
 	ManagedOOMPreference systemdconf.Value
 
+	// Takes a space-separated list of OOM ruleset names. The rulesets are defined in .oomrule files placed in /etc/systemd/oomd/rules.d/,
+	// /run/systemd/oomd/rules.d/, /usr/local/lib/systemd/oomd/rules.d/, or /usr/lib/systemd/oomd/rules.d/. When
+	// set, systemd-oomd.service will monitor this unit's cgroup and evaluate the specified rulesets against it. Each ruleset
+	// defines conditions (such as memory pressure or swap usage thresholds) and an action to take when those conditions are met.
+	// See oomd.conf for details on the available ruleset options.
+	//
+	// Setting this property will also result in After= and Wants= dependencies on systemd-oomd.service unless DefaultDependencies=no.
+	//
+	// Defaults to an empty list, which means no rulesets are applied. Note that each monitored cgroup incurs a per-interval walk
+	// of its descendant cgroup tree, so monitoring very large numbers of cgroups via OOMRules= may have a measurable performance
+	// impact.
+	//
+	// Added in version 261.
+	OOMRules systemdconf.Value
+
 	// Controls memory pressure monitoring for invoked processes. Takes a boolean or one of "auto" and "skip". If "no", tells
 	// the service not to watch for memory pressure events, by setting the $MEMORY_PRESSURE_WATCH environment variable to the
 	// literal string /dev/null. If "yes", tells the service to watch for memory pressure events. This enables memory accounting
@@ -5776,7 +6478,7 @@ type ResourceControlOptions struct {
 	//
 	// Note that services are free to use the two environment variables, but it is unproblematic if they ignore them. Memory pressure
 	// handling must be implemented individually in each service, and usually means different things for different software.
-	// For further details on memory pressure handling see Memory Pressure Handling in systemd.
+	// For further details on memory pressure handling see Resource Pressure Handling in systemd.
 	//
 	// Services implemented using sd-event may use sd_event_add_memory_pressure to watch for and handle memory pressure events.
 	//
@@ -5792,6 +6494,61 @@ type ResourceControlOptions struct {
 	//
 	// Added in version 254.
 	MemoryPressureThresholdSec systemdconf.Value
+
+	// Controls CPU pressure monitoring for invoked processes. Takes a boolean or one of "auto" and "skip". If "no", tells the
+	// service not to watch for CPU pressure events, by setting the $CPU_PRESSURE_WATCH environment variable to the literal
+	// string /dev/null. If "yes", tells the service to watch for CPU pressure events. This ensures the cpu.pressure cgroup attribute
+	// file is accessible for reading and writing by the service's user. It then sets the $CPU_PRESSURE_WATCH environment variable
+	// for processes invoked by the unit to the file system path to this file. The threshold information configured with CPUPressureThresholdSec=
+	// is encoded in the $CPU_PRESSURE_WRITE environment variable. If the "auto" value is set the protocol is enabled if CPU resource
+	// controls are configured for the unit (e.g. because CPUWeight= or CPUQuota= is set), and disabled otherwise. If set to "skip"
+	// the logic is neither enabled, nor disabled and the two environment variables are not set.
+	//
+	// Note that services are free to use the two environment variables, but it is unproblematic if they ignore them. CPU pressure
+	// handling must be implemented individually in each service, and usually means different things for different software.
+	//
+	// Services implemented using sd-event may use sd_event_add_cpu_pressure to watch for and handle CPU pressure events.
+	//
+	// If not explicitly set, defaults to the DefaultCPUPressureWatch= setting in systemd-system.conf.
+	//
+	// Added in version 261.
+	CPUPressureWatch systemdconf.Value
+
+	// Sets the CPU pressure threshold time for CPU pressure monitor as configured via CPUPressureWatch=. Specifies the maximum
+	// CPU stall time before a CPU pressure event is signalled to the service, per 2s window. If not specified, defaults to the DefaultCPUPressureThresholdSec=
+	// setting in systemd-system.conf (which in turn defaults to 200ms). The specified value expects a time unit such as "ms"
+	// or "μs", see systemd.time for details on the permitted syntax.
+	//
+	// Added in version 261.
+	CPUPressureThresholdSec systemdconf.Value
+
+	// Controls IO pressure monitoring for invoked processes. Takes a boolean or one of "auto" and "skip". If "no", tells the service
+	// not to watch for IO pressure events, by setting the $IO_PRESSURE_WATCH environment variable to the literal string /dev/null.
+	// If "yes", tells the service to watch for IO pressure events. This enables IO accounting for the service, and ensures the
+	// io.pressure cgroup attribute file is accessible for reading and writing by the service's user. It then sets the $IO_PRESSURE_WATCH
+	// environment variable for processes invoked by the unit to the file system path to this file. The threshold information
+	// configured with IOPressureThresholdSec= is encoded in the $IO_PRESSURE_WRITE environment variable. If the "auto"
+	// value is set the protocol is enabled if IO accounting is anyway enabled for the unit (e.g. because IOWeight= or IODeviceWeight=
+	// is set), and disabled otherwise. If set to "skip" the logic is neither enabled, nor disabled and the two environment variables
+	// are not set.
+	//
+	// Note that services are free to use the two environment variables, but it is unproblematic if they ignore them. IO pressure
+	// handling must be implemented individually in each service, and usually means different things for different software.
+	//
+	// Services implemented using sd-event may use sd_event_add_io_pressure to watch for and handle IO pressure events.
+	//
+	// If not explicitly set, defaults to the DefaultIOPressureWatch= setting in systemd-system.conf.
+	//
+	// Added in version 261.
+	IOPressureWatch systemdconf.Value
+
+	// Sets the IO pressure threshold time for IO pressure monitor as configured via IOPressureWatch=. Specifies the maximum
+	// IO stall time before an IO pressure event is signalled to the service, per 2s window. If not specified, defaults to the DefaultIOPressureThresholdSec=
+	// setting in systemd-system.conf (which in turn defaults to 200ms). The specified value expects a time unit such as "ms"
+	// or "μs", see systemd.time for details on the permitted syntax.
+	//
+	// Added in version 261.
+	IOPressureThresholdSec systemdconf.Value
 
 	// Takes a boolean argument. This setting is used to enable coredump forwarding for containers that belong to this unit's
 	// cgroup. Units with CoredumpReceive=yes must also be configured with Delegate=yes. Defaults to false.

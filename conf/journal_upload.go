@@ -1,4 +1,4 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
@@ -45,4 +45,41 @@ type JournalUploadUploadSection struct {
 	//
 	// Added in version 249.
 	NetworkTimeoutSec systemdconf.Value
+
+	// Configures compression algorithm to be applied to logs data before sending. Takes a space separated list of compression
+	// algorithms, or "no". Supported algorithms are "zstd", "xz", or "lz4". Optionally, each algorithm followed by a colon
+	// (":") and its compression level, for example "zstd:4". The compression level is expected to be a positive integer. When
+	// "no" is specified, no compression algorithm will be applied to data to be sent. This option can be specified multiple times.
+	// If an empty string is assigned, then all previous assignments are cleared. Defaults to unset, and all supported compression
+	// algorithms with their default compression levels are listed.
+	//
+	// Example:
+	//
+	// 	Compression=zstd:4 lz4:2
+	//
+	// Even when compression is enabled, the initial requests are sent without compression. It becomes effective either if "ForceCompression="
+	// is enabled, or the server response contains "Accept-Encoding" headers with a list of compression algorithms that contains
+	// one of the algorithms specified in this option.
+	//
+	// Added in version 258.
+	Compression systemdconf.Value
+
+	// Takes a boolean value, enforces using compression without content encoding negotiation. Defaults to "false".
+	//
+	// Added in version 258.
+	ForceCompression systemdconf.Value
+
+	// Specifies an additional HTTP header to be added to each request to a URL. Takes a pair of header name and value separated with
+	// a colon(":"), e.g. "Name:Value". Header name can contain alphanumeric values, "_" and "-" symbols additionally. This
+	// option may be specified more than once, in which case all listed headers will be set. If the same header name is listed more
+	// than once, all its unique values will be concatenated with comma. Setting Header= to empty string clears all previous assignments.
+	//
+	// Example:
+	//
+	// 	Header=HeaderName: HeaderValue Header=HeaderName: NewValue Header=HeaderName: HeaderValue
+	//
+	// adds "HeaderName" header with "HeaderValue, NewValue" to each HTTP request.
+	//
+	// Added in version 258.
+	Header systemdconf.Value
 }

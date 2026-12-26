@@ -1,4 +1,4 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
@@ -144,47 +144,38 @@ type SystemManagerSection struct {
 	// Added in version 243.
 	NUMAMask systemdconf.Value
 
-	// Configure the default resource accounting settings, as configured per-unit by CPUAccounting=, MemoryAccounting=,
-	// TasksAccounting=, IOAccounting= and IPAccounting=. See systemd.resource-control for details on the per-unit settings.
+	// Configure the default resource accounting settings, as configured per-unit by MemoryAccounting=, TasksAccounting=,
+	// IOAccounting=, and IPAccounting=. See systemd.resource-control for details on the per-unit settings.
 	//
-	// DefaultCPUAccounting= defaults to yes when running on kernel ≥4.15, and no on older versions. DefaultMemoryAccounting=
-	// defaults to yes. DefaultTasksAccounting= defaults to yes. The other settings default to no.
-	//
-	// Added in version 211.
-	DefaultCPUAccounting systemdconf.Value
-
-	// Configure the default resource accounting settings, as configured per-unit by CPUAccounting=, MemoryAccounting=,
-	// TasksAccounting=, IOAccounting= and IPAccounting=. See systemd.resource-control for details on the per-unit settings.
-	//
-	// DefaultCPUAccounting= defaults to yes when running on kernel ≥4.15, and no on older versions. DefaultMemoryAccounting=
-	// defaults to yes. DefaultTasksAccounting= defaults to yes. The other settings default to no.
+	// DefaultMemoryAccounting= defaults to yes. DefaultTasksAccounting= defaults to yes. The other settings default to
+	// no.
 	//
 	// Added in version 211.
 	DefaultMemoryAccounting systemdconf.Value
 
-	// Configure the default resource accounting settings, as configured per-unit by CPUAccounting=, MemoryAccounting=,
-	// TasksAccounting=, IOAccounting= and IPAccounting=. See systemd.resource-control for details on the per-unit settings.
+	// Configure the default resource accounting settings, as configured per-unit by MemoryAccounting=, TasksAccounting=,
+	// IOAccounting=, and IPAccounting=. See systemd.resource-control for details on the per-unit settings.
 	//
-	// DefaultCPUAccounting= defaults to yes when running on kernel ≥4.15, and no on older versions. DefaultMemoryAccounting=
-	// defaults to yes. DefaultTasksAccounting= defaults to yes. The other settings default to no.
+	// DefaultMemoryAccounting= defaults to yes. DefaultTasksAccounting= defaults to yes. The other settings default to
+	// no.
 	//
 	// Added in version 211.
 	DefaultTasksAccounting systemdconf.Value
 
-	// Configure the default resource accounting settings, as configured per-unit by CPUAccounting=, MemoryAccounting=,
-	// TasksAccounting=, IOAccounting= and IPAccounting=. See systemd.resource-control for details on the per-unit settings.
+	// Configure the default resource accounting settings, as configured per-unit by MemoryAccounting=, TasksAccounting=,
+	// IOAccounting=, and IPAccounting=. See systemd.resource-control for details on the per-unit settings.
 	//
-	// DefaultCPUAccounting= defaults to yes when running on kernel ≥4.15, and no on older versions. DefaultMemoryAccounting=
-	// defaults to yes. DefaultTasksAccounting= defaults to yes. The other settings default to no.
+	// DefaultMemoryAccounting= defaults to yes. DefaultTasksAccounting= defaults to yes. The other settings default to
+	// no.
 	//
 	// Added in version 211.
 	DefaultIOAccounting systemdconf.Value
 
-	// Configure the default resource accounting settings, as configured per-unit by CPUAccounting=, MemoryAccounting=,
-	// TasksAccounting=, IOAccounting= and IPAccounting=. See systemd.resource-control for details on the per-unit settings.
+	// Configure the default resource accounting settings, as configured per-unit by MemoryAccounting=, TasksAccounting=,
+	// IOAccounting=, and IPAccounting=. See systemd.resource-control for details on the per-unit settings.
 	//
-	// DefaultCPUAccounting= defaults to yes when running on kernel ≥4.15, and no on older versions. DefaultMemoryAccounting=
-	// defaults to yes. DefaultTasksAccounting= defaults to yes. The other settings default to no.
+	// DefaultMemoryAccounting= defaults to yes. DefaultTasksAccounting= defaults to yes. The other settings default to
+	// no.
 	//
 	// Added in version 211.
 	DefaultIPAccounting systemdconf.Value
@@ -566,6 +557,34 @@ type SystemManagerSection struct {
 	// Added in version 254.
 	DefaultMemoryPressureThresholdSec systemdconf.Value
 
+	// Configures the default settings for the per-unit CPUPressureWatch= and CPUPressureThresholdSec= settings. See systemd.resource-control
+	// for details. Defaults to "auto" and "200ms", respectively. This also sets the CPU pressure monitoring threshold for the
+	// service manager itself.
+	//
+	// Added in version 261.
+	DefaultCPUPressureWatch systemdconf.Value
+
+	// Configures the default settings for the per-unit CPUPressureWatch= and CPUPressureThresholdSec= settings. See systemd.resource-control
+	// for details. Defaults to "auto" and "200ms", respectively. This also sets the CPU pressure monitoring threshold for the
+	// service manager itself.
+	//
+	// Added in version 261.
+	DefaultCPUPressureThresholdSec systemdconf.Value
+
+	// Configures the default settings for the per-unit IOPressureWatch= and IOPressureThresholdSec= settings. See systemd.resource-control
+	// for details. Defaults to "auto" and "200ms", respectively. This also sets the IO pressure monitoring threshold for the
+	// service manager itself.
+	//
+	// Added in version 261.
+	DefaultIOPressureWatch systemdconf.Value
+
+	// Configures the default settings for the per-unit IOPressureWatch= and IOPressureThresholdSec= settings. See systemd.resource-control
+	// for details. Defaults to "auto" and "200ms", respectively. This also sets the IO pressure monitoring threshold for the
+	// service manager itself.
+	//
+	// Added in version 261.
+	DefaultIOPressureThresholdSec systemdconf.Value
+
 	// Configure the hardware watchdog at runtime and at reboot. Takes a timeout value in seconds (or in other time units if suffixed
 	// with "ms", "min", "h", "d", "w"), or the special strings "off" or "default". If set to "off" (alternatively: "0") the watchdog
 	// logic is disabled: no watchdog device is opened, configured, or pinged. If set to the special string "default" the watchdog
@@ -724,6 +743,69 @@ type SystemManagerSection struct {
 	// Added in version 256.
 	ProtectSystem systemdconf.Value
 
+	// Takes a boolean argument or the special value "exec". Defaults to "no". When enabled, PID 1 loads a BPF LSM program that enforces
+	// a deny-default execution policy: only binaries residing on signed dm-verity block devices (and the initramfs during
+	// early boot) are permitted to execute. Execution from tmpfs, procfs, sysfs, unsigned dm-verity devices, and anonymous
+	// executable memory mappings is denied.
+	//
+	// This setting is intended as one component of an image-based, fully verified system, where the whole boot chain (firmware,
+	// kernel image, kernel command line, initramfs) is measured and attested. On a general-purpose system without such guarantees
+	// it does not provide a meaningful security boundary on its own: an attacker with sufficient privilege to edit system.conf,
+	// modify the kernel command line, or kexec into an unsigned initrd can disable or bypass the policy.
+	//
+	// The enforcement hooks block execve() of untrusted binaries ("bprm_check_security"), PROT_EXEC memory mappings including
+	// shared libraries ("mmap_file"), and write-to-execute transitions such as JIT compilation ("file_mprotect").
+	//
+	// The policy also enforces W^X system-wide: no mapping may be writable and executable at the same time, and a private file
+	// mapping that has been modified through copy-on-write may not be made executable afterwards. Note that ELF binaries whose
+	// PT_GNU_STACK program header requests an executable stack still get one. The image should not contain such binaries.
+	//
+	// Since v262, files on overlayfs mounts are resolved to the layer that hosts their data, so execution from an overlay whose
+	// data resides on a signed dm-verity device is permitted, while files in a writable upper layer are denied. This requires
+	// kernel v7.2 or newer; on older kernels execution from overlayfs mounts is denied entirely. Note that only the file data
+	// is checked, so an untrusted upper layer may still control a binary's ownership and setuid bits. Multi-device filesystems
+	// such as btrfs are unsupported.
+	//
+	// Since v263, the policy also answers execveat() queries carrying the AT_EXECVE_CHECK flag with the verdict a real execution
+	// of the file would get, so that script interpreters honouring SECBIT_EXEC_RESTRICT_FILE can enforce the policy for the
+	// scripts they run. This requires kernel v6.14 or newer. Only the file itself is checked, not the interpreter or the libraries
+	// it needs. Set SecureBits=exec-restrict-file exec-restrict-file-locked to ask such interpreters to enforce the policy.
+	//
+	// Since v263, no process may set READ_IMPLIES_EXEC via personality, as the flag makes brk() extend the heap writable and
+	// executable without passing through any of the enforcement hooks. Processes that have the flag nonetheless, for example
+	// because the kernel set it for a legacy binary, cannot map memory or grow their heap.
+	//
+	// Note that, without further measures to secure the system, kexec can be used to circumvent this.
+	//
+	// This requires the kernel to be booted with "dm_verity.require_signatures=1" and "proc_mem.force_override=never"
+	// on the kernel command line, and with BPF LSM enabled ("lsm=...,bpf").
+	//
+	// The value "yes" is equivalent to "exec". Additional modes may be added in the future.
+	//
+	// This option may also be set via the systemd.restrict_filesystem_access= kernel command line option, see kernel-command-line.
+	//
+	// Added in version 261.
+	RestrictFileSystemAccess systemdconf.Value
+
+	// Takes a whitespace-separated list of secure bits to set on the service manager itself, with the same values as the unit setting
+	// of the same name, see systemd.exec. Secure bits except "keep-caps" are inherited, so they apply to all processes the service
+	// manager starts, and units can only add to them. Bits set together with their "-locked" variant cannot be cleared by a later
+	// configuration change either. If unset, the secure bits are left untouched. The setting is meant for the "exec-" bits and
+	// their locks, which are also all the user service manager may set. They require kernel v6.14 or newer, older kernels refuse
+	// them and the service manager fails to start. The other bits apply to the service manager's own re-execution as well and are
+	// better set per unit.
+	//
+	// Together with RestrictFileSystemAccess=, "exec-restrict-file exec-restrict-file-locked" asks interpreters that
+	// support the executability check to refuse scripts the policy would not execute, including shell start-up files outside
+	// the trusted image, and "exec-deny-interactive exec-deny-interactive-locked" asks them to refuse interactive input,
+	// including commands passed via sh -c or standard input, which only suits systems without interactive logins.
+	//
+	// Note that creating or joining a user namespace resets all secure bits, which the unit setting RestrictNamespaces= can
+	// prevent.
+	//
+	// Added in version 263.
+	SecureBits systemdconf.Value
+
 	// Takes a space-separated list of architecture identifiers. Selects from which architectures system calls may be invoked
 	// on this system. This may be used as an effective way to disable invocation of non-native binaries system-wide, for example
 	// to prohibit execution of 32-bit x86 binaries on 64-bit x86-64 systems. This option operates system-wide, and acts similar
@@ -744,6 +826,12 @@ type SystemManagerSection struct {
 	//
 	// Added in version 252.
 	DefaultSmackProcessLabel systemdconf.Value
+
+	// Takes a boolean argument. This is used as a default for units which lack an explicit definition for RestrictSUIDSGID=.
+	// See systemd.exec for the details.
+	//
+	// Added in version 258.
+	DefaultRestrictSUIDSGID systemdconf.Value
 
 	// Configures the default timeouts for starting, stopping and aborting of units, as well as the default time to sleep between
 	// automatic restarts of units, as configured per-unit in TimeoutStartSec=, TimeoutStopSec=, TimeoutAbortSec= and RestartSec=
@@ -830,31 +918,67 @@ type SystemManagerSection struct {
 	// Added in version 253.
 	ReloadLimitBurst systemdconf.Value
 
-	// Takes the same arguments as DefaultEnvironment=, see above. Sets environment variables for the manager process itself.
-	// These variables are inherited by processes spawned by user managers, but not the system manager - use DefaultEnvironment=
-	// for that. Note that these variables are merged into the existing environment block. In particular, in case of the system
-	// manager, this includes variables set by the kernel based on the kernel command line. As with DefaultEnvironment=, this
-	// environment block is internal, and changes are not reflected in the manager's /proc/PID/environ.
+	// Configures the rate limiting applied to the manager's main event loop. If the event loop iterates more than EventLoopRateLimitBurst=
+	// times within EventLoopRateLimitIntervalSec=, event processing is briefly paused to prevent excessive CPU usage. EventLoopRateLimitIntervalSec=
+	// defaults to 1s. EventLoopRateLimitBurst= defaults to 50000. These settings can also be set on the kernel command line
+	// via systemd.event_loop_ratelimit_interval_sec= and systemd.event_loop_ratelimit_burst=.
+	//
+	// Added in version 261.
+	EventLoopRateLimitIntervalSec systemdconf.Value
+
+	// Configures the rate limiting applied to the manager's main event loop. If the event loop iterates more than EventLoopRateLimitBurst=
+	// times within EventLoopRateLimitIntervalSec=, event processing is briefly paused to prevent excessive CPU usage. EventLoopRateLimitIntervalSec=
+	// defaults to 1s. EventLoopRateLimitBurst= defaults to 50000. These settings can also be set on the kernel command line
+	// via systemd.event_loop_ratelimit_interval_sec= and systemd.event_loop_ratelimit_burst=.
+	//
+	// Added in version 261.
+	EventLoopRateLimitBurst systemdconf.Value
+
+	// Specifies the minimum uptime for the system which has to be reached before a shutdown is executed. Defaults to 15s. This
+	// mechanism is introduced to avoid high frequency reboot loops, when technical failures trigger an automatic shutdown
+	// during the boot process. Each reboot cycle is delayed to the specified minimum time, giving the user a chance to review screen
+	// contents or otherwise interact with the device before the shutdown proceeds. The delay takes place during the very last
+	// phase of system shutdown, immediately before the reboot() system call is executed. If the system is already running for
+	// longer than the specified time, this setting has no effect. This logic is also skipped in container environments. Set to
+	// zero in order to disable this logic.
+	//
+	// Added in version 261.
+	MinimumUptimeSec systemdconf.Value
+
+	// Configures environment variables passed to all executed processes. Takes a space-separated list of variable assignments.
+	// See environ for details about environment variables. This environment block is internal, and changes are not reflected
+	// in the manager's /proc/PID/environ.
+	//
+	// Simple "%"-specifier expansion is supported, see below for a list of supported specifiers.
+	//
+	// Example:
+	//
+	// 	DefaultEnvironment="VAR1=word1 word2" VAR2=word3 "VAR3=word 5 6"
+	//
+	// Sets three variables "VAR1", "VAR2", "VAR3".
+	//
+	// Added in version 205.
+	DefaultEnvironment systemdconf.Value
+
+	// Sets environment variables for the manager process itself. Takes a space-separated list of variable assignment in the
+	// same format as DefaultEnvironment=, see above. These variables are merged into the existing environment block of the
+	// manager process. In particular, in case of the system manager, this block includes variables set by the kernel based on
+	// the kernel command line, and in case of the user manager, the variables passed by the system manager. After those variables
+	// have been merged, they will persist until overridden, even if the manager is reloaded or reexecuted. In case of the user
+	// manager, these variables are also inherited by processes spawned by the manager. As with DefaultEnvironment=, this environment
+	// block is internal, and changes are not reflected in the manager's /proc/PID/environ.
 	//
 	// Setting environment variables for the manager process may be useful to modify its behaviour. See Known Environment Variables
-	// for a descriptions of some variables understood by systemd.
+	// for a description of some variables understood by systemd.
 	//
 	// Simple "%"-specifier expansion is supported, see below for a list of supported specifiers.
 	//
 	// Added in version 248.
 	ManagerEnvironment systemdconf.Value
 
-	// Configures environment variables passed to all executed processes. Takes a space-separated list of variable assignments.
-	// See environ for details about environment variables.
+	// Takes a boolean argument. Defaults to true if unspecified. This is used as a default for units which lack an explicit definition
+	// for MemoryZSwapWriteback=. See systemd.resource-control for the details.
 	//
-	// Simple "%"-specifier expansion is supported, see below for a list of supported specifiers.
-	//
-	// Example:
-	//
-	//	DefaultEnvironment="VAR1=word1 word2" VAR2=word3 "VAR3=word 5 6"
-	//
-	// Sets three variables "VAR1", "VAR2", "VAR3".
-	//
-	// Added in version 205.
-	DefaultEnvironment systemdconf.Value
+	// Added in version 261.
+	DefaultMemoryZSwapWriteback systemdconf.Value
 }

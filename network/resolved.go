@@ -1,4 +1,4 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package network
 
@@ -132,12 +132,12 @@ type ResolvedResolveSection struct {
 	// when opening a TLS connection. Otherwise the certificate is checked against the server's IP. If the DNS server does not
 	// support DNS-over-TLS all DNS requests will fail.
 	//
-	// When set to "opportunistic" DNS request are attempted to send encrypted with DNS-over-TLS. If the DNS server does not support
-	// TLS, DNS-over-TLS is disabled. Note that this mode makes DNS-over-TLS vulnerable to "downgrade" attacks, where an attacker
-	// might be able to trigger a downgrade to non-encrypted mode by synthesizing a response that suggests DNS-over-TLS was not
-	// supported. If set to false, DNS lookups are send over UDP.
+	// When set to "opportunistic", DNS requests are sent encrypted with DNS-over-TLS when possible. If the DNS server does not
+	// support TLS, DNS-over-TLS is disabled. Note that this mode makes DNS-over-TLS vulnerable to "downgrade" attacks, where
+	// an attacker might be able to trigger a downgrade to non-encrypted mode by synthesizing a response that suggests DNS-over-TLS
+	// was not supported. If set to false, DNS lookups are sent unencrypted.
 	//
-	// Note that DNS-over-TLS requires additional data to be send for setting up an encrypted connection, and thus results in
+	// Note that DNS-over-TLS requires additional data to be sent for setting up an encrypted connection, and thus results in
 	// a small DNS look-up time penalty.
 	//
 	// Note that in "opportunistic" mode the resolver is not capable of authenticating the server, so it is vulnerable to "man-in-the-middle"
@@ -162,11 +162,62 @@ type ResolvedResolveSection struct {
 	// Added in version 231.
 	Cache systemdconf.Value
 
-	// Takes a boolean as argument. If "no" (the default), and response cames from host-local IP address (such as 127.0.0.1 or
-	// ::1), the result would not be cached in order to avoid potential duplicate local caching.
+	// Takes a boolean argument. If set to "no" (the default) and a response comes from a host-local IP address (such as 127.0.0.1
+	// or ::1), the result will not be cached in order to avoid potential duplicate local caching.
 	//
 	// Added in version 248.
 	CacheFromLocalhost systemdconf.Value
+
+	// Takes a non-negative integer. Configures the maximum number of DNS resource record entries that may be stored in the per-scope
+	// cache for unicast DNS, Multicast DNS (mDNS), and Link-Local Multicast Name Resolution (LLMNR) respectively. Each defaults
+	// to 4096. The maximum allowed value is 16777216 (2^24). Setting any of these to 0 effectively disables caching for the respective
+	// protocol. These settings are only effective when Cache= is set to "yes" or "no-negative". If Cache=no, caching is fully
+	// disabled regardless of these values.
+	//
+	// Note that Multicast DNS relies heavily on caching for request suppression and efficient operation. It is recommended
+	// to keep MulticastDNSCacheSize= at a reasonably high value even when reducing DNSCacheSize=.
+	//
+	// Note that systemd-resolved automatically flushes all caches on system memory pressure, thus in most cases manual cache
+	// size configuration should not be necessary.
+	//
+	// Note that caching is turned off by default for host-local DNS servers. See CacheFromLocalhost= for details.
+	//
+	// Added in version 261.
+	DNSCacheSize systemdconf.Value
+
+	// Takes a non-negative integer. Configures the maximum number of DNS resource record entries that may be stored in the per-scope
+	// cache for unicast DNS, Multicast DNS (mDNS), and Link-Local Multicast Name Resolution (LLMNR) respectively. Each defaults
+	// to 4096. The maximum allowed value is 16777216 (2^24). Setting any of these to 0 effectively disables caching for the respective
+	// protocol. These settings are only effective when Cache= is set to "yes" or "no-negative". If Cache=no, caching is fully
+	// disabled regardless of these values.
+	//
+	// Note that Multicast DNS relies heavily on caching for request suppression and efficient operation. It is recommended
+	// to keep MulticastDNSCacheSize= at a reasonably high value even when reducing DNSCacheSize=.
+	//
+	// Note that systemd-resolved automatically flushes all caches on system memory pressure, thus in most cases manual cache
+	// size configuration should not be necessary.
+	//
+	// Note that caching is turned off by default for host-local DNS servers. See CacheFromLocalhost= for details.
+	//
+	// Added in version 261.
+	MulticastDNSCacheSize systemdconf.Value
+
+	// Takes a non-negative integer. Configures the maximum number of DNS resource record entries that may be stored in the per-scope
+	// cache for unicast DNS, Multicast DNS (mDNS), and Link-Local Multicast Name Resolution (LLMNR) respectively. Each defaults
+	// to 4096. The maximum allowed value is 16777216 (2^24). Setting any of these to 0 effectively disables caching for the respective
+	// protocol. These settings are only effective when Cache= is set to "yes" or "no-negative". If Cache=no, caching is fully
+	// disabled regardless of these values.
+	//
+	// Note that Multicast DNS relies heavily on caching for request suppression and efficient operation. It is recommended
+	// to keep MulticastDNSCacheSize= at a reasonably high value even when reducing DNSCacheSize=.
+	//
+	// Note that systemd-resolved automatically flushes all caches on system memory pressure, thus in most cases manual cache
+	// size configuration should not be necessary.
+	//
+	// Note that caching is turned off by default for host-local DNS servers. See CacheFromLocalhost= for details.
+	//
+	// Added in version 261.
+	LLMNRCacheSize systemdconf.Value
 
 	// Takes a boolean argument or one of "udp" and "tcp". If "udp", a DNS stub resolver will listen for UDP requests on addresses
 	// 127.0.0.53 and 127.0.0.54, port 53. If "tcp", the stub will listen for TCP requests on the same addresses and port. If "yes"
@@ -183,27 +234,52 @@ type ResolvedResolveSection struct {
 	// Added in version 232.
 	DNSStubListener systemdconf.Value
 
+	// Takes a list of DNS record types separated by space. Specified record types in each query will be refused. This option can
+	// be specified multiple times. If an empty string is specified, then all previous assignments are cleared.
+	//
+	// Examples:
+	//
+	// 	RefuseRecordTypes=AAAA SRV TXT
+	//
+	// Note that to refuse AAAA record (unlike SRV, TXT, etc.) completely, please also disable IPv6 stack in kernel with "sysctl
+	// -w net.ipv6.conf.all.disable_ipv6=1".
+	//
+	// Added in version 258.
+	RefuseRecordTypes systemdconf.Value
+
 	// Takes an IPv4 or IPv6 address to listen on. The address may be optionally prefixed with a protocol name ("udp" or "tcp") separated
 	// with ":". If the protocol is not specified, the service will listen on both UDP and TCP. It may be also optionally suffixed
 	// by a numeric port number with separator ":". When an IPv6 address is specified with a port number, then the address must be
 	// in the square brackets. If the port is not specified, then the service uses port 53. Note that this is independent of the primary
 	// DNS stub configured with DNSStubListener=, and only configures additional sockets to listen on. This option can be specified
-	// multiple times. If an empty string is assigned, then the all previous assignments are cleared. Defaults to unset.
+	// multiple times. If an empty string is assigned, then all previous assignments are cleared. Defaults to unset.
 	//
 	// Examples:
 	//
-	//	DNSStubListenerExtra=192.168.10.10 DNSStubListenerExtra=2001:db8:0:f102::10 DNSStubListenerExtra=192.168.10.11:9953
-	//	DNSStubListenerExtra=[2001:db8:0:f102::11]:9953 DNSStubListenerExtra=tcp:192.168.10.12 DNSStubListenerExtra=udp:2001:db8:0:f102::12
-	//	DNSStubListenerExtra=tcp:192.168.10.13:9953 DNSStubListenerExtra=udp:[2001:db8:0:f102::13]:9953
+	// 	DNSStubListenerExtra=192.168.10.10 DNSStubListenerExtra=2001:db8:0:f102::10 DNSStubListenerExtra=192.168.10.11:9953
+	// 	DNSStubListenerExtra=[2001:db8:0:f102::11]:9953 DNSStubListenerExtra=tcp:192.168.10.12 DNSStubListenerExtra=udp:2001:db8:0:f102::12
+	// 	DNSStubListenerExtra=tcp:192.168.10.13:9953 DNSStubListenerExtra=udp:[2001:db8:0:f102::13]:9953
 	//
 	// Added in version 247.
 	DNSStubListenerExtra systemdconf.Value
 
-	// Takes a boolean argument. If "yes" (the default), systemd-resolved will read /etc/hosts, and try to resolve hosts or address
+	// Takes a boolean argument. If "yes" (the default), systemd-resolved will read /etc/hosts, and try to resolve hosts or addresses
 	// by using the entries in the file before sending query to DNS servers.
 	//
 	// Added in version 240.
 	ReadEtcHosts systemdconf.Value
+
+	// Takes a boolean argument. If "yes" (the default), systemd-resolved will read /etc/systemd/resolve/static.d/*.rr,
+	// /run/systemd/resolve/static.d/*.rr, /usr/local/lib/systemd/resolve/static.d/*.rr, /usr/lib/systemd/resolve/static.d/*.rr,
+	// and try to resolve lookups by using the entries in these files before sending query to DNS servers. This functionality is
+	// very similar to the one controlled by ReadEtcHosts=, but allows more flexible control of DNS resource records fields beyond
+	// just A/AAAA/PTR. See systemd.rr for details.
+	//
+	// If both this option and ReadEtcHosts= are enabled then this mechanism takes precedence: any records discovered via static
+	// resource records will take precedence over records under the same name from /etc/hosts.
+	//
+	// Added in version 261.
+	ReadStaticRecords systemdconf.Value
 
 	// Takes a boolean argument. When false (the default), systemd-resolved will not resolve A and AAAA queries for single-label
 	// names over classic DNS. Note that such names may still be resolved if search domains are specified (see Domains= above),

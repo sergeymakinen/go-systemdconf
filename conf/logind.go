@@ -1,4 +1,4 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
@@ -104,7 +104,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -114,9 +114,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -130,7 +136,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -140,9 +146,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -156,7 +168,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -166,9 +178,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -182,7 +200,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -192,9 +210,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -208,7 +232,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -218,9 +242,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -234,7 +264,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -244,9 +274,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -260,7 +296,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -270,9 +306,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -286,7 +328,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -296,9 +338,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -312,7 +360,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -322,9 +370,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -338,7 +392,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -348,9 +402,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -364,7 +424,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -374,9 +434,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -390,7 +456,7 @@ type LogindLoginSection struct {
 
 	// Controls how logind shall handle the system power, reboot and sleep keys and the lid switch to trigger actions such as system
 	// power-off, reboot or suspend. Can be one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate",
-	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", and "factory-reset", "secure-attention-key". If "ignore",
+	// "hybrid-sleep", "suspend-then-hibernate", "sleep", "lock", "factory-reset", and "secure-attention-key". If "ignore",
 	// systemd-logind will never handle these keys. If "lock", all running sessions will be screen-locked; otherwise, the specified
 	// action will be taken in the respective event. Only input devices with the "power-switch" udev tag will be watched for key/lid
 	// switch events.
@@ -400,9 +466,15 @@ type LogindLoginSection struct {
 	// defaults to "poweroff", HandleSuspendKeyLongPress= defaults to "hibernate", HandleHibernateKeyLongPress= defaults
 	// to "ignore". HandleLidSwitch= defaults to "suspend". HandleLidSwitchExternalPower= is completely ignored by default
 	// (for backwards compatibility) — an explicit value must be set before it will be used to determine behaviour. HandleLidSwitchDocked=
-	// defaults to "ignore". If the system is inserted in a docking station, or if more than one display is connected, the action
-	// specified by HandleLidSwitchDocked= occurs; if the system is on external power the action (if any) specified by HandleLidSwitchExternalPower=
-	// occurs; otherwise the HandleLidSwitch= action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	// defaults to "ignore". If the system is docked, the action specified by HandleLidSwitchDocked= occurs; if the system is
+	// on external power the action (if any) specified by HandleLidSwitchExternalPower= occurs; otherwise the HandleLidSwitch=
+	// action occurs. HandleSecureAttentionKey= defaults to "secure-attention-key"
+	//
+	// The system counts as docked in any of three cases: the hardware reports a docking station (few machines can); an external
+	// display is connected and being driven by a display server; or an external display is connected (but not necessarily being
+	// driven) and an external keyboard is connected as well. The last case keeps a docked system running when its display blanks
+	// on an idle timer, which would otherwise look the same as the display being unplugged. A keyboard counts as external if udev
+	// labels it ID_INTEGRATION=external.
 	//
 	// A different application may disable logind's handling of system power and sleep keys and the lid switch by taking a low-level
 	// inhibitor lock ("handle-power-key", "handle-suspend-key", "handle-hibernate-key", "handle-lid-switch", "handle-reboot-key").
@@ -495,16 +567,19 @@ type LogindLoginSection struct {
 
 	// Sets the size limit on the $XDG_RUNTIME_DIR runtime directory for each user who logs in. Takes a size in bytes, optionally
 	// suffixed with the usual K, G, M, and T suffixes, to the base 1024 (IEC). Alternatively, a numerical percentage suffixed
-	// by "%" may be specified, which sets the size limit relative to the amount of physical RAM. Defaults to 10%. Note that this
-	// size is a safety limit only. As each runtime directory is a tmpfs file system, it will only consume as much memory as is needed.
+	// by "%" may be specified, which sets the size limit relative to the amount of physical RAM. Defaults to 10%. If an empty string
+	// is specified, the default value is restored. Note that this size is a safety limit only. As each runtime directory is a tmpfs
+	// file system, it will only consume as much memory as is needed.
 	//
 	// Added in version 211.
 	RuntimeDirectorySize systemdconf.Value
 
 	// Sets the limit on number of inodes for the $XDG_RUNTIME_DIR runtime directory for each user who logs in. Takes a number,
 	// optionally suffixed with the usual K, G, M, and T suffixes, to the base 1024 (IEC). Defaults to RuntimeDirectorySize= divided
-	// by 4096. Note that this size is a safety limit only. As each runtime directory is a tmpfs file system, it will only consume
-	// as much memory as is needed.
+	// by 4096, rounded up. If the effective runtime directory size is zero, the default inode limit is calculated from the default
+	// runtime directory size. If an empty string is specified, the default value is restored. A value of 0 means no inode limit.
+	// Note that this limit is a safety limit only. As each runtime directory is a tmpfs file system, it will only consume as much
+	// memory as is needed.
 	//
 	// Added in version 246.
 	RuntimeDirectoryInodesMax systemdconf.Value
@@ -543,4 +618,10 @@ type LogindLoginSection struct {
 	//
 	// Added in version 257.
 	DesignatedMaintenanceTime systemdconf.Value
+
+	// Controls whether wall messages should be sent to the terminals of all currently logged in users upon shutdown or reboot.
+	// Defaults to "yes", and can be changed at runtime via the DBus "EnableWallMessages" and "WallMessagePrefix" properties.
+	//
+	// Added in version 258.
+	WallMessages systemdconf.Value
 }

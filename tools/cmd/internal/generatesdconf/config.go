@@ -33,8 +33,8 @@ func (f *configFiles) UnmarshalYAML(value *yaml.Node) error {
 		}
 		cf.Path = key
 		if cf.Name == "" {
-			cf.Name = filepath.Base(cf.Path)
-			cf.Name = strings.Title(strings.TrimSuffix(cf.Name, filepath.Ext(cf.Name)))
+			name := strings.TrimSuffix(filepath.Base(cf.Path), filepath.Ext(cf.Path))
+			cf.Name = strings.ToUpper(name[:1]) + name[1:]
 		}
 		var (
 			structs []configStruct
