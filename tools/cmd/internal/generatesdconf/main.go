@@ -12,6 +12,7 @@ import (
 
 	"github.com/PuerkitoBio/goquery"
 	"github.com/olekukonko/tablewriter"
+	"github.com/olekukonko/tablewriter/tw"
 	"github.com/sergeymakinen/go-systemdconf/v4/tools/cmd/internal/common"
 	"golang.org/x/net/html"
 	"gopkg.in/yaml.v3"
@@ -78,17 +79,7 @@ func nodeToString(node *html.Node) string {
 		if node.Data == "table" {
 			var data [][]string
 			nodeToTable(&data, node)
-			buf := strings.Builder{}
-			table := tablewriter.NewWriter(&buf)
-			if len(data[0]) <= 2 {
-				table.SetColWidth(80)
-			}
-			table.SetHeader(data[0])
-			for _, row := range data[1:] {
-				table.Append(row)
-			}
-			table.Render()
-			return indent(buf.String())
+			return indent(renderTable(data))
 		}
 		var buf strings.Builder
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
@@ -123,6 +114,36 @@ func nodeToString(node *html.Node) string {
 		log.Panicf("unknown node type %q", node.Type)
 	}
 	return ""
+}
+
+func renderTable(data [][]string) string {
+	const padding = 2
+	width := 30
+	if len(data[0]) <= 2 {
+		width = 80
+	}
+	var buf strings.Builder
+	table := tablewriter.NewTable(
+		&buf,
+		tablewriter.WithSymbols(tw.NewSymbols(tw.StyleASCII)),
+		tablewriter.WithHeaderAutoFormat(tw.Off),
+		tablewriter.WithHeaderAutoWrap(tw.WrapNormal),
+		tablewriter.WithHeaderMaxWidth(width+padding),
+		tablewriter.WithRowMaxWidth(width+padding),
+	)
+	var header []string
+	for _, cell := range data[0] {
+		header = append(header, strings.ToUpper(cell))
+	}
+	table.Header(header)
+	if err := table.Bulk(data[1:]); err != nil {
+		log.Panicf("failed to add table rows: %v", err)
+	}
+	if err := table.Render(); err != nil {
+		log.Panicf("failed to render table: %v", err)
+	}
+
+	return buf.String()
 }
 
 func nodeToTable(data *[][]string, node *html.Node) {
