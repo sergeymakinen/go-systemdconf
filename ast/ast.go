@@ -36,7 +36,8 @@ func (c Children) End() Position { return c[len(c)-1].End() }
 
 // File represents a systemd configuration file.
 type File struct {
-	Children Children // Comment, Include, and Section nodes
+	Children   Children      // Comment and Section nodes
+	LineErrors []*ParseError // errors of malformed lines, which are skipped like in systemd
 
 	pos, end Position
 }
@@ -54,20 +55,10 @@ type Comment struct {
 func (c *Comment) Pos() Position { return c.pos }
 func (c *Comment) End() Position { return c.end }
 
-// Include represents a .include directive (obsolete).
-type Include struct {
-	Path string // include path as specified in the directive
-
-	pos, end Position
-}
-
-func (i *Include) Pos() Position { return i.pos }
-func (i *Include) End() Position { return i.end }
-
 // Section represents a configuration section.
 type Section struct {
 	Name     string   // section name
-	Children Children // Comment, Include, and Entry nodes
+	Children Children // Comment and Entry nodes
 
 	pos, end Position
 }
@@ -95,3 +86,5 @@ type ParseError struct {
 func (p *ParseError) Error() string {
 	return fmt.Sprintf("%v at %s", p.Err, p.Pos)
 }
+
+func (p *ParseError) Unwrap() error { return p.Err }

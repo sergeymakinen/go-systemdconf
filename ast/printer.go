@@ -12,7 +12,7 @@ import (
 const (
 	newline           = "\n"
 	keyValueDelimiter = "="
-	valueWrapLength   = 200
+	lineBreakChars    = "\n\r\x00"
 )
 
 // Fprint "pretty-prints" an AST node to output.
@@ -25,7 +25,6 @@ func Fprint(output io.Writer, node Node) error {
 type Printer struct {
 	Newline           string // default: "\n"
 	KeyValueDelimiter string // default: "="
-	ValueWrapLength   int    // default: 200
 }
 
 // Fprint "pretty-prints" an AST node to output for a given configuration.
@@ -52,15 +51,21 @@ func (p *Printer) Fprint(output io.Writer, node Node) error {
 			}
 		}
 	case *Comment:
-		if _, err := output.Write([]byte(strings.Trim(v.Text, whitespaceChars) + cmp.Or(p.Newline, newline))); err != nil {
-			return err
+		text := strings.Trim(v.Text, whitespaceChars)
+		if strings.ContainsAny(text, lineBreakChars) {
+			return errors.New("line break in comment " + strconv.Quote(text))
 		}
-	case *Include:
-		if _, err := output.Write([]byte(".include " + strings.Trim(v.Path, whitespaceChars) + cmp.Or(p.Newline, newline))); err != nil {
+		if text != "" && !strings.ContainsAny(text[:1], commentChars) {
+			return errors.New("missing # or ; in comment " + strconv.Quote(text))
+		}
+		if _, err := output.Write([]byte(text + cmp.Or(p.Newline, newline))); err != nil {
 			return err
 		}
 	case *Section:
-		if _, err := output.Write([]byte("[" + strings.Trim(v.Name, whitespaceChars) + "]" + cmp.Or(p.Newline, newline))); err != nil {
+		if !isValidSectionName(v.Name) {
+			return errors.New("invalid section name " + strconv.Quote(v.Name))
+		}
+		if _, err := output.Write([]byte("[" + v.Name + "]" + cmp.Or(p.Newline, newline))); err != nil {
 			return err
 		}
 		for _, n := range v.Children {
@@ -69,25 +74,17 @@ func (p *Printer) Fprint(output io.Writer, node Node) error {
 			}
 		}
 	case *Entry:
-		var buf strings.Builder
-		buf.WriteString(strings.Trim(v.Key, whitespaceChars) + cmp.Or(p.KeyValueDelimiter, keyValueDelimiter))
-		if cmp.Or(p.ValueWrapLength, valueWrapLength) > 0 {
-			indentLen := buf.Len()
-			current := 0
-			for _, r := range strings.Trim(v.Value, whitespaceChars) {
-				buf.WriteRune(r)
-				current++
-				if strings.ContainsRune(" \t", r) && current >= cmp.Or(p.ValueWrapLength, valueWrapLength) {
-					buf.WriteString("\\" + cmp.Or(p.Newline, newline))
-					buf.WriteString(strings.Repeat(" ", indentLen))
-					current = 0
-				}
-			}
-		} else {
-			buf.WriteString(strings.Trim(v.Value, whitespaceChars))
+		key, value := strings.Trim(v.Key, whitespaceChars), strings.Trim(v.Value, whitespaceChars)
+		if key == "" || strings.ContainsAny(key, lineBreakChars+"=") || strings.ContainsAny(key[:1], commentChars+"[") {
+			return errors.New("invalid key name " + strconv.Quote(key))
 		}
-		buf.WriteString(cmp.Or(p.Newline, newline))
-		if _, err := output.Write([]byte(buf.String())); err != nil {
+		if strings.ContainsAny(value, lineBreakChars) {
+			return errors.New("line break in value of " + strconv.Quote(key))
+		}
+		if hasTrailingUnescapedBackslash(value) {
+			value += " "
+		}
+		if _, err := output.Write([]byte(key + cmp.Or(p.KeyValueDelimiter, keyValueDelimiter) + value + cmp.Or(p.Newline, newline))); err != nil {
 			return err
 		}
 	default:

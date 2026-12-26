@@ -39,6 +39,10 @@ func Unmarshal(data []byte, v any) error {
 	if err != nil {
 		return err
 	}
+	if len(f.LineErrors) > 0 {
+		return f.LineErrors[0]
+	}
+
 	groups := map[string]*[]*Section{}
 	var sections []*[]*Section
 	for _, n := range f.Children {

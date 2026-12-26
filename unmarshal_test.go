@@ -350,10 +350,17 @@ Key=value 2
 		f        func() error
 	}{
 		{
-			name:     "invalid",
-			expected: "",
+			name:     "invalid file",
+			expected: "missing ] in section header at 1:8",
 			f: func() error {
-				return Unmarshal([]byte("foo"), &struct{}{})
+				return Unmarshal([]byte("[Section"), &struct{}{})
+			},
+		},
+		{
+			name:     "malformed line in section",
+			expected: "missing = at 5:3",
+			f: func() error {
+				return Unmarshal([]byte("[Section]\nKey=value 1 \\\n\n\n  b\n"), &struct{}{})
 			},
 		},
 		{

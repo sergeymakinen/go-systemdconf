@@ -57,6 +57,21 @@ func TestMarshalShouldFail(t *testing.T) {
 			}{},
 		},
 		{
+			name:     "line break in entry",
+			expected: `line break in value of "Key"`,
+			v: struct {
+				Section struct {
+					Key string
+				}
+			}{
+				Section: struct {
+					Key string
+				}{
+					Key: "a\nB=c",
+				},
+			},
+		},
+		{
 			name:     "non-struct array section",
 			expected: "expected struct, got int",
 			v: struct {
