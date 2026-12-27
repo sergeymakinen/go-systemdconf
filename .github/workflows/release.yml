@@ -1,7 +1,4 @@
 on:
-  push:
-    tags:
-      - '*'
   workflow_call:
     inputs:
       tag:
