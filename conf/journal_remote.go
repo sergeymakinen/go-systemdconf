@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // JournalRemoteFile represents journal-remote.conf, journal-remote.conf.d — Configuration files for the service accepting remote journal uploads
 // (see https://www.freedesktop.org/software/systemd/man/journal-remote.conf.html for details).
@@ -41,6 +41,14 @@ type JournalRemoteRemoteSection struct {
 	//
 	// Added in version 220.
 	TrustedCertificateFile systemdconf.Value
+
+	// Takes a boolean. If enabled, records the verified HTTPS client's full certificate subject in _REMOTE_CERTIFICATE_SUBJECT=.
+	// All incoming copies of this field are removed, including from non-HTTPS inputs and imported files. Without a verified
+	// client certificate, the field is omitted. Certificate verification and connection acceptance are unchanged. Defaults
+	// to no, leaving incoming fields unchanged.
+	//
+	// Added in version 263.
+	AddClientCertificateSubject systemdconf.Value
 
 	// These are analogous to SystemMaxUse=, SystemKeepFree=, SystemMaxFileSize= and SystemMaxFiles= in journald.conf.
 	//
@@ -93,4 +101,18 @@ type JournalRemoteRemoteSection struct {
 	//
 	// Added in version 253.
 	MaxFiles systemdconf.Value
+
+	// Configurs acceptable compression algorithms to be announced through "Accept-Encoding" HTTP header. The header suggests
+	// systemd-journal-upload to compress data to be sent. Takes a space separated list of compression algorithms, or "no".
+	// Supported algorithms are "zstd", "xz", or "lz4". When a list of algorithms is specified, "Accept-Encoding" header will
+	// be constructed with priorities based on the order of the algorithms in the list. When "no", "Accept-Encoding" header will
+	// not be sent. This option can be specified multiple times. If an empty string is assigned, then all the previous assignments
+	// are cleared. Defaults to unset and all supported compression algorithms will be listed in the header.
+	//
+	// Example:
+	//
+	// 	Compression=zstd lz4
+	//
+	// Added in version 258.
+	Compression systemdconf.Value
 }

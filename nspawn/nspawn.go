@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package nspawn
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // NspawnFile represents systemd.nspawn — Container settings
 // (see https://www.freedesktop.org/software/systemd/man/systemd.nspawn.html for details).
@@ -148,6 +148,15 @@ type NspawnExecSection struct {
 	// Added in version 230.
 	PrivateUsers systemdconf.Value
 
+	// Takes a non-negative integer. Configures delegation of additional 64K UID/GID ranges into the container's user namespace
+	// for use by nested containers. When set to a value greater than zero, the systemd-nsresourced.service varlink socket will
+	// be bind-mounted into the container so that processes inside the container can allocate further user namespaces from the
+	// delegated ranges. This is equivalent to the --private-users-delegate= command line switch. Requires PrivateUsers=managed.
+	// Defaults to 0. See systemd-nspawn for details.
+	//
+	// Added in version 260.
+	PrivateUsersDelegate systemdconf.Value
+
 	// Configures support for notifications from the container's init process. This is equivalent to the --notify-ready= command
 	// line switch, and takes the same parameters. See systemd-nspawn for details about the specific options supported.
 	//
@@ -159,6 +168,54 @@ type NspawnExecSection struct {
 	//
 	// Added in version 235.
 	SystemCallFilter systemdconf.Value
+
+	// Restricts the socket address families accessible to the container. This is equivalent to the --restrict-address-families=
+	// command line switch, and takes the same list parameter. See systemd-nspawn for details.
+	//
+	// Added in version 261.
+	RestrictAddressFamilies systemdconf.Value
+
+	// Pass a credential to the container. These settings are equivalent to the --set-credential= and --load-credential= command
+	// line switches, and take ID:VALUE and ID:PATH respectively, where PATH is either an absolute path or the name of a credential
+	// passed to systemd-nspawn itself. Each may be specified more than once to pass multiple credentials. If the same credential
+	// ID is assigned more than once by the same setting, the last assignment takes effect. If the empty string is assigned, the
+	// list of credentials set by the respective setting so far is reset. Credentials from the settings file and from the command
+	// line are not combined: if any credential is passed on the command line, these settings are ignored, unless --settings=override
+	// is used, in which case the credentials from the settings file replace those from the command line. See systemd-nspawn for
+	// details.
+	//
+	// As with the settings of the same names in unit files (see systemd.exec), if the same credential ID is specified with both
+	// settings, LoadCredential= takes priority, and SetCredential= acts as a fallback if the file does not exist. A credential
+	// that is to be inherited from systemd-nspawn itself, i.e. if PATH is a credential name, is skipped if it was not passed. In
+	// both of these cases, a missing credential is not considered fatal.
+	//
+	// LoadCredential= is privileged (see above), as it reads files on the host. For example, the credentials of systemd-nspawn@.service
+	// may be propagated to the container with "LoadCredential=ID:ID" in a settings file in /etc/systemd/nspawn/. Do not use
+	// SetCredential= for secret data, as settings files are usually readable by unprivileged users. Use LoadCredential= instead.
+	//
+	// Added in version 263.
+	SetCredential systemdconf.Value
+
+	// Pass a credential to the container. These settings are equivalent to the --set-credential= and --load-credential= command
+	// line switches, and take ID:VALUE and ID:PATH respectively, where PATH is either an absolute path or the name of a credential
+	// passed to systemd-nspawn itself. Each may be specified more than once to pass multiple credentials. If the same credential
+	// ID is assigned more than once by the same setting, the last assignment takes effect. If the empty string is assigned, the
+	// list of credentials set by the respective setting so far is reset. Credentials from the settings file and from the command
+	// line are not combined: if any credential is passed on the command line, these settings are ignored, unless --settings=override
+	// is used, in which case the credentials from the settings file replace those from the command line. See systemd-nspawn for
+	// details.
+	//
+	// As with the settings of the same names in unit files (see systemd.exec), if the same credential ID is specified with both
+	// settings, LoadCredential= takes priority, and SetCredential= acts as a fallback if the file does not exist. A credential
+	// that is to be inherited from systemd-nspawn itself, i.e. if PATH is a credential name, is skipped if it was not passed. In
+	// both of these cases, a missing credential is not considered fatal.
+	//
+	// LoadCredential= is privileged (see above), as it reads files on the host. For example, the credentials of systemd-nspawn@.service
+	// may be propagated to the container with "LoadCredential=ID:ID" in a settings file in /etc/systemd/nspawn/. Do not use
+	// SetCredential= for secret data, as settings files are usually readable by unprivileged users. Use LoadCredential= instead.
+	//
+	// Added in version 263.
+	LoadCredential systemdconf.Value
 
 	// Configures various types of resource limits applied to containers. This is equivalent to the --rlimit= command line switch,
 	// and takes the same arguments. See systemd-nspawn for details.
@@ -339,6 +396,13 @@ type NspawnFilesSection struct {
 	// Added in version 249.
 	BindUser systemdconf.Value
 
+	// When used with BindUser, specifies the shell that is included in the user record of users bound from the host into the container.
+	// This option is equivalent to the command line switch --bind-user-shell=, see systemd-nspawn for details about the specific
+	// options supported. This setting is privileged (see above).
+	//
+	// Added in version 258.
+	BindUserShell systemdconf.Value
+
 	// Adds a "tmpfs" mount to the container. Takes a path or a pair of path and option string, separated by a colon. This option may
 	// be used multiple times to configure multiple "tmpfs" mounts. This option is equivalent to the command line switch --tmpfs=,
 	// see systemd-nspawn for details about the specific options supported. This setting is privileged (see above).
@@ -369,8 +433,9 @@ type NspawnFilesSection struct {
 	OverlayReadOnly systemdconf.Value
 
 	// Configures whether the ownership of the files and directories in the container tree shall be adjusted to the UID/GID range
-	// used, if necessary and user namespacing is enabled. This is equivalent to the --private-users-ownership= command line
-	// switch. This option is privileged (see above).
+	// used, if necessary. This is equivalent to the --private-users-ownership= command line switch. This option is privileged
+	// (see above). Defaults to "auto" if PrivateUsers=pick or PrivateUsers=managed is used. This option has no effect if user
+	// namespacing is not used.
 	//
 	// Added in version 249.
 	PrivateUsersOwnership systemdconf.Value
@@ -388,9 +453,19 @@ type NspawnNetworkSection struct {
 	// Added in version 226.
 	Private systemdconf.Value
 
+	// Takes the path to a file representing a kernel network namespace that the container shall run in. The specified path should
+	// refer to a (possibly bind-mounted) network namespace file, as exposed by the kernel below /proc/$PID/ns/net. This makes
+	// the container enter the given network namespace. One of the typical use cases is to give a network namespace under /run/netns
+	// created by ip-netns, for example, NamespacePath=/run/netns/foo. Note that this option cannot be used together with
+	// other network-related options, such as Private= or Interface=. This option corresponds to the --network-namespace-path
+	// command line switch.
+	//
+	// Added in version 259.
+	NamespacePath systemdconf.Value
+
 	// Takes a boolean argument. Configures whether to create a virtual Ethernet connection ("veth") between host and the container.
 	// This setting implies Private=yes. This setting corresponds to the --network-veth command line switch. This option is
-	// privileged (see above). This option is the default if the systemd-nspawn@.service template unit file is used.
+	// the default if the systemd-nspawn@.service template unit file is used.
 	//
 	// Added in version 226.
 	VirtualEthernet systemdconf.Value

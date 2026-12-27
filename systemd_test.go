@@ -137,7 +137,7 @@ func TestParseBool(t *testing.T) {
 			}
 		})
 		t.Run("String="+td.String+";Value.Bool", func(t *testing.T) {
-			v := Value{td.String}
+			v := Value{"garbage", td.String}
 			b, err := v.Bool()
 			if td.Success {
 				if err != nil {
@@ -235,6 +235,21 @@ func TestParseDuration(t *testing.T) {
 			Duration: 23 * time.Microsecond,
 		},
 		{
+			String:   "23μs",
+			Success:  true,
+			Duration: 23 * time.Microsecond,
+		},
+		{
+			String:   "0",
+			Success:  true,
+			Duration: 0,
+		},
+		{
+			String:   " 0s 0.0ms ",
+			Success:  true,
+			Duration: 0,
+		},
+		{
 			String:   "infinity",
 			Success:  true,
 			Duration: infinity,
@@ -297,6 +312,10 @@ func TestParseDuration(t *testing.T) {
 		},
 		{
 			String:  "-0.3s ",
+			Success: false,
+		},
+		{
+			String:  "-0",
 			Success: false,
 		},
 		{
@@ -369,7 +388,7 @@ func TestParseDuration(t *testing.T) {
 			}
 		})
 		t.Run("String="+td.String+";Value.Duration", func(t *testing.T) {
-			v := Value{td.String}
+			v := Value{"3s", td.String}
 			d, err := v.Duration()
 			if td.Success {
 				if err != nil {

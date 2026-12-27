@@ -5,8 +5,8 @@ package systemdconf_test
 import (
 	"fmt"
 
-	"github.com/sergeymakinen/go-systemdconf/v3"
-	"github.com/sergeymakinen/go-systemdconf/v3/unit"
+	"github.com/sergeymakinen/go-systemdconf/v4"
+	"github.com/sergeymakinen/go-systemdconf/v4/unit"
 )
 
 func ExampleMarshal() {

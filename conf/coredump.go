@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // CoredumpFile represents coredump.conf, coredump.conf.d — Core dump storage configuration files
 // (see https://www.freedesktop.org/software/systemd/man/coredump.conf.html for details).
@@ -88,20 +88,22 @@ type CoredumpCoredumpSection struct {
 
 	// Enforce limits on the disk space, specified in bytes, taken up by externally stored core dumps. Unit suffixes are allowed
 	// just as in ProcessSizeMax=. MaxUse= makes sure that old core dumps are removed as soon as the total disk space taken up by
-	// core dumps grows beyond this limit (defaults to 10% of the total disk size). KeepFree= controls how much disk space to keep
-	// free at least (defaults to 15% of the total disk size). Note that the disk space used by core dumps might temporarily exceed
-	// these limits while core dumps are processed. Note that old core dumps are also removed based on time via systemd-tmpfiles.
-	// Set either value to 0 to turn off size-based cleanup.
+	// core dumps grows beyond this limit (defaults to 10% of the total disk size, capped at 4GiB, minimum 1MiB). KeepFree= controls
+	// how much disk space to keep free at least (defaults to 15% of the total disk size, limited to a maximum of 4GiB). Note that the
+	// disk space used by core dumps might temporarily exceed these limits while core dumps are processed. MaxUse= takes precedence.
+	// Note that old core dumps are also removed based on time via systemd-tmpfiles. Set either value to 0 to turn off size-based
+	// cleanup.
 	//
 	// Added in version 215.
 	MaxUse systemdconf.Value
 
 	// Enforce limits on the disk space, specified in bytes, taken up by externally stored core dumps. Unit suffixes are allowed
 	// just as in ProcessSizeMax=. MaxUse= makes sure that old core dumps are removed as soon as the total disk space taken up by
-	// core dumps grows beyond this limit (defaults to 10% of the total disk size). KeepFree= controls how much disk space to keep
-	// free at least (defaults to 15% of the total disk size). Note that the disk space used by core dumps might temporarily exceed
-	// these limits while core dumps are processed. Note that old core dumps are also removed based on time via systemd-tmpfiles.
-	// Set either value to 0 to turn off size-based cleanup.
+	// core dumps grows beyond this limit (defaults to 10% of the total disk size, capped at 4GiB, minimum 1MiB). KeepFree= controls
+	// how much disk space to keep free at least (defaults to 15% of the total disk size, limited to a maximum of 4GiB). Note that the
+	// disk space used by core dumps might temporarily exceed these limits while core dumps are processed. MaxUse= takes precedence.
+	// Note that old core dumps are also removed based on time via systemd-tmpfiles. Set either value to 0 to turn off size-based
+	// cleanup.
 	//
 	// Added in version 215.
 	KeepFree systemdconf.Value

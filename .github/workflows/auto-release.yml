@@ -3,13 +3,57 @@ on:
     - cron: '0 6 * * 0'
       timezone: 'Europe/Moscow'
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump, or dependencies to only release Renovate updates
+        type: choice
+        options:
+          - dependencies
+          - patch
+          - minor
+          - major
+          - prepatch
+          - preminor
+          - premajor
+          - prerelease
+      version:
+        description: Exact version instead of bump
+        type: string
 permissions:
   contents: write
 name: Auto Release
 jobs:
+  check:
+    name: Check
+    uses: sergeymakinen/ci/.github/workflows/auto-release.yml@main
+    with:
+      dry-run: true
+      bump: ${{ inputs.bump }}
+      version: ${{ inputs.version }}
+      commit-path: ':!tools'
+  lint:
+    name: Lint
+    needs: check
+    if: needs.check.outputs.next-tag != ''
+    uses: ./.github/workflows/lint.yml
+  test:
+    name: Test
+    needs: check
+    if: needs.check.outputs.next-tag != ''
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/test.yml
   auto_release:
     name: Auto Release
+    needs:
+      - lint
+      - test
     uses: sergeymakinen/ci/.github/workflows/auto-release.yml@main
+    with:
+      bump: ${{ inputs.bump }}
+      version: ${{ inputs.version }}
+      commit-path: ':!tools'
     secrets: inherit
   release:
     name: Release

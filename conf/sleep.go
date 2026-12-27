@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // SleepFile represents systemd-sleep.conf, sleep.conf.d — Suspend and hibernation configuration file
 // (see https://www.freedesktop.org/software/systemd/man/systemd-sleep.conf.html for details).
@@ -59,7 +59,9 @@ type SleepSleepSection struct {
 
 	// The string to be written to /sys/power/state by systemd-suspend.service. More than one value can be specified by separating
 	// multiple values with whitespace. They will be tried in turn, until one is written without error. If none of the writes succeed,
-	// the operation will be aborted.
+	// the operation will be aborted. Defaults to "mem", which the kernel maps to the sleep mode selected in /sys/power/mem_sleep.
+	// No other state is tried by default, so that a suspend operation which the kernel started but then aborted or failed is not
+	// followed by an attempt using a different sleep state, for example s2idle after S3.
 	//
 	// The allowed set of values is determined by the kernel and is shown in the file itself (use cat /sys/power/state to display).
 	// See  Basic sysfs Interfaces for System Suspend and Hibernation for more details.

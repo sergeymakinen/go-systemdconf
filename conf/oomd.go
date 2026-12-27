@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // OomdFile represents oomd.conf, oomd.conf.d — Global systemd-oomd configuration files
 // (see https://www.freedesktop.org/software/systemd/man/oomd.conf.html for details).
@@ -45,4 +45,14 @@ type OomdOOMSection struct {
 	//
 	// Added in version 248.
 	DefaultMemoryPressureDurationSec systemdconf.Value
+
+	// Sets the amount of time systemd-oomd will wait for pre-kill hooks to complete, before proceeding with the control group
+	// termination. Pre-kill hooks work by placing varlink socket to /run/systemd/oomd.prekill.hook/ folder. Each socket
+	// should implement interface for notification to work. systemd-oomd sends a notification before killing a control group
+	// for each discovered socket. The timeout is intended to be global and not per hook. If all hooks return earlier, the kill is
+	// performed as soon as possible. The timeout must be at least 1s. Defaults to 0, which means systemd-oomd will not wait and
+	// no notifications will be sent.
+	//
+	// Added in version 260.
+	PrekillHookTimeoutSec systemdconf.Value
 }

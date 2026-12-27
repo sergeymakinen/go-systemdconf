@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package unit
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // TimerFile represents systemd.timer — Timer unit configuration
 // (see https://www.freedesktop.org/software/systemd/man/systemd.timer.html for details).
@@ -21,23 +21,23 @@ type TimerSection struct {
 
 	// Defines monotonic timers relative to different starting points:
 	//
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	|      SETTING       |                                     MEANING                                      |
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
-	//	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
-	//	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
-	//	|                    | equivalent.                                                                      |
-	//	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
-	//	|                    | system timer units this is very similar to OnBootSec= as the system service      |
-	//	|                    | manager is generally started very early at boot. It's primarily useful when      |
-	//	|                    | configured in units running in the per-user service manager, as the user service |
-	//	|                    | manager is generally started on first login only, not already during boot.       |
-	//	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | activated.                                                                       |
-	//	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | deactivated.                                                                     |
-	//	+--------------------+----------------------------------------------------------------------------------+
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	|      SETTING       |                                     MEANING                                      |
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
+	// 	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
+	// 	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
+	// 	|                    | equivalent.                                                                      |
+	// 	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
+	// 	|                    | system timer units this is very similar to OnBootSec= as the system service      |
+	// 	|                    | manager is generally started very early at boot. It's primarily useful when      |
+	// 	|                    | configured in units running in the per-user service manager, as the user service |
+	// 	|                    | manager is generally started on first login only, not already during boot.       |
+	// 	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | activated.                                                                       |
+	// 	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | deactivated.                                                                     |
+	// 	+--------------------+----------------------------------------------------------------------------------+
 	//
 	// Multiple directives may be combined of the same and of different types, in which case the timer unit will trigger whenever
 	// any of the specified timer expressions elapse. For example, by combining OnBootSec= and OnUnitActiveSec=, it is possible
@@ -64,23 +64,23 @@ type TimerSection struct {
 
 	// Defines monotonic timers relative to different starting points:
 	//
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	|      SETTING       |                                     MEANING                                      |
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
-	//	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
-	//	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
-	//	|                    | equivalent.                                                                      |
-	//	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
-	//	|                    | system timer units this is very similar to OnBootSec= as the system service      |
-	//	|                    | manager is generally started very early at boot. It's primarily useful when      |
-	//	|                    | configured in units running in the per-user service manager, as the user service |
-	//	|                    | manager is generally started on first login only, not already during boot.       |
-	//	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | activated.                                                                       |
-	//	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | deactivated.                                                                     |
-	//	+--------------------+----------------------------------------------------------------------------------+
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	|      SETTING       |                                     MEANING                                      |
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
+	// 	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
+	// 	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
+	// 	|                    | equivalent.                                                                      |
+	// 	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
+	// 	|                    | system timer units this is very similar to OnBootSec= as the system service      |
+	// 	|                    | manager is generally started very early at boot. It's primarily useful when      |
+	// 	|                    | configured in units running in the per-user service manager, as the user service |
+	// 	|                    | manager is generally started on first login only, not already during boot.       |
+	// 	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | activated.                                                                       |
+	// 	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | deactivated.                                                                     |
+	// 	+--------------------+----------------------------------------------------------------------------------+
 	//
 	// Multiple directives may be combined of the same and of different types, in which case the timer unit will trigger whenever
 	// any of the specified timer expressions elapse. For example, by combining OnBootSec= and OnUnitActiveSec=, it is possible
@@ -107,23 +107,23 @@ type TimerSection struct {
 
 	// Defines monotonic timers relative to different starting points:
 	//
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	|      SETTING       |                                     MEANING                                      |
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
-	//	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
-	//	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
-	//	|                    | equivalent.                                                                      |
-	//	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
-	//	|                    | system timer units this is very similar to OnBootSec= as the system service      |
-	//	|                    | manager is generally started very early at boot. It's primarily useful when      |
-	//	|                    | configured in units running in the per-user service manager, as the user service |
-	//	|                    | manager is generally started on first login only, not already during boot.       |
-	//	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | activated.                                                                       |
-	//	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | deactivated.                                                                     |
-	//	+--------------------+----------------------------------------------------------------------------------+
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	|      SETTING       |                                     MEANING                                      |
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
+	// 	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
+	// 	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
+	// 	|                    | equivalent.                                                                      |
+	// 	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
+	// 	|                    | system timer units this is very similar to OnBootSec= as the system service      |
+	// 	|                    | manager is generally started very early at boot. It's primarily useful when      |
+	// 	|                    | configured in units running in the per-user service manager, as the user service |
+	// 	|                    | manager is generally started on first login only, not already during boot.       |
+	// 	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | activated.                                                                       |
+	// 	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | deactivated.                                                                     |
+	// 	+--------------------+----------------------------------------------------------------------------------+
 	//
 	// Multiple directives may be combined of the same and of different types, in which case the timer unit will trigger whenever
 	// any of the specified timer expressions elapse. For example, by combining OnBootSec= and OnUnitActiveSec=, it is possible
@@ -150,23 +150,23 @@ type TimerSection struct {
 
 	// Defines monotonic timers relative to different starting points:
 	//
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	|      SETTING       |                                     MEANING                                      |
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
-	//	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
-	//	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
-	//	|                    | equivalent.                                                                      |
-	//	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
-	//	|                    | system timer units this is very similar to OnBootSec= as the system service      |
-	//	|                    | manager is generally started very early at boot. It's primarily useful when      |
-	//	|                    | configured in units running in the per-user service manager, as the user service |
-	//	|                    | manager is generally started on first login only, not already during boot.       |
-	//	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | activated.                                                                       |
-	//	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | deactivated.                                                                     |
-	//	+--------------------+----------------------------------------------------------------------------------+
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	|      SETTING       |                                     MEANING                                      |
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
+	// 	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
+	// 	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
+	// 	|                    | equivalent.                                                                      |
+	// 	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
+	// 	|                    | system timer units this is very similar to OnBootSec= as the system service      |
+	// 	|                    | manager is generally started very early at boot. It's primarily useful when      |
+	// 	|                    | configured in units running in the per-user service manager, as the user service |
+	// 	|                    | manager is generally started on first login only, not already during boot.       |
+	// 	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | activated.                                                                       |
+	// 	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | deactivated.                                                                     |
+	// 	+--------------------+----------------------------------------------------------------------------------+
 	//
 	// Multiple directives may be combined of the same and of different types, in which case the timer unit will trigger whenever
 	// any of the specified timer expressions elapse. For example, by combining OnBootSec= and OnUnitActiveSec=, it is possible
@@ -193,23 +193,23 @@ type TimerSection struct {
 
 	// Defines monotonic timers relative to different starting points:
 	//
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	|      SETTING       |                                     MEANING                                      |
-	//	+--------------------+----------------------------------------------------------------------------------+
-	//	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
-	//	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
-	//	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
-	//	|                    | equivalent.                                                                      |
-	//	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
-	//	|                    | system timer units this is very similar to OnBootSec= as the system service      |
-	//	|                    | manager is generally started very early at boot. It's primarily useful when      |
-	//	|                    | configured in units running in the per-user service manager, as the user service |
-	//	|                    | manager is generally started on first login only, not already during boot.       |
-	//	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | activated.                                                                       |
-	//	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
-	//	|                    | deactivated.                                                                     |
-	//	+--------------------+----------------------------------------------------------------------------------+
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	|      SETTING       |                                     MEANING                                      |
+	// 	+--------------------+----------------------------------------------------------------------------------+
+	// 	| OnActiveSec=       | Defines a timer relative to the moment the timer unit itself is activated.       |
+	// 	| OnBootSec=         | Defines a timer relative to when the machine was booted up. In containers,       |
+	// 	|                    | for the system manager instance, this is mapped to OnStartupSec=, making both    |
+	// 	|                    | equivalent.                                                                      |
+	// 	| OnStartupSec=      | Defines a timer relative to when the service manager was first started. For      |
+	// 	|                    | system timer units this is very similar to OnBootSec= as the system service      |
+	// 	|                    | manager is generally started very early at boot. It's primarily useful when      |
+	// 	|                    | configured in units running in the per-user service manager, as the user service |
+	// 	|                    | manager is generally started on first login only, not already during boot.       |
+	// 	| OnUnitActiveSec=   | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | activated.                                                                       |
+	// 	| OnUnitInactiveSec= | Defines a timer relative to when the unit the timer unit is activating was last  |
+	// 	|                    | deactivated.                                                                     |
+	// 	+--------------------+----------------------------------------------------------------------------------+
 	//
 	// Multiple directives may be combined of the same and of different types, in which case the timer unit will trigger whenever
 	// any of the specified timer expressions elapse. For example, by combining OnBootSec= and OnUnitActiveSec=, it is possible
@@ -283,7 +283,7 @@ type TimerSection struct {
 	// time or the service manager's startup time, whichever is later.
 	//
 	// This setting is useful to stretch dispatching of similarly configured timer events over a certain time interval, to prevent
-	// them from firing all at the same time, possibly resulting in resource congestion.
+	// them from firing all at the same time, possibly resulting in resource congestion on the local system.
 	//
 	// Note the relation to AccuracySec= above: the latter allows the service manager to coalesce timer events within a specified
 	// time range in order to minimize wakeups, while this setting does the opposite: it stretches timer events over an interval,
@@ -306,6 +306,27 @@ type TimerSection struct {
 	//
 	// Added in version 247.
 	FixedRandomDelay systemdconf.Value
+
+	// Offsets the timer by a stable, randomly-selected, and evenly distributed amount of time between 0 and the specified time
+	// value. Defaults to 0, indicating that no such offset shall be applied. The offset is chosen deterministically, and is derived
+	// the same way as FixedRandomDelay=, see above. The offset is added on top of the next determined elapsing time. This setting
+	// only has an effect on timers configured with OnCalendar=, and it can be combined with RandomizedDelaySec=.
+	//
+	// Much like RandomizedDelaySec=, this setting is for distributing timer events to prevent them from firing all at once.
+	// However, this setting is most useful to prevent resource congestion on a remote service, from a fleet of similarly-configured
+	// clients. Unlike RandomizedDelaySec=, this setting applies its offset with no regard to manager startup time. This maintains
+	// the periodicity of configured OnCalendar= events across manager restarts.
+	//
+	// For example, let's say you're running a backup service and have a fleet of laptops that wish to make backups weekly. To distribute
+	// load on the backup service, each laptop should randomly pick a weekday to upload its backups. This could be achieved by setting
+	// OnCalendar= to "weekly", and then configuring a RandomizedDelaySec= of "5 days" with FixedRandomDelay= enabled. Let's
+	// say that some laptop randomly chooses a delay of 4 days. If this laptop is restarted more often than that, then the timer will
+	// never fire: on each fresh boot, the 4 day delay is restarted and will not be finished by the time of the next shutdown. Instead,
+	// you should use RandomizedOffsetSec=, which will maintain the configured weekly cadence of timer events, even across
+	// reboots.
+	//
+	// Added in version 258.
+	RandomizedOffsetSec systemdconf.Value
 
 	// Takes a boolean argument. When enabled, the timer schedules the next elapse based on the trigger unit entering inactivity,
 	// instead of the last trigger time. This is most apparent in the case where the service unit takes longer to run than the timer

@@ -1,26 +1,24 @@
 package main
 
 import (
-	"bytes"
 	"flag"
 	"fmt"
 	"log"
+	"maps"
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/PuerkitoBio/goquery"
-	"github.com/sergeymakinen/go-systemdconf/v3/tools/cmd/internal/common"
+	"github.com/sergeymakinen/go-systemdconf/v4/tools/cmd/internal/common"
 )
 
-func printUsage(w *os.File) {
-	fmt.Fprintf(w, "usage: discoversdconf [-bare] [-refsect refsect] [-header header] [url|config.yml]\n")
-	fmt.Fprintf(w, "fetches systemd directive pages and aggregates their content\n")
-}
-
 func usage() {
-	printUsage(os.Stderr)
+	fmt.Fprintf(os.Stderr, "usage: discoversdconf [-bare] [-refsect refsect] [-header header] [url|config.yml]\n")
+	fmt.Fprintf(os.Stderr, "fetches systemd directive pages and aggregates their content\n")
+	fmt.Fprintf(os.Stderr, "with a config, reports directives it doesn't cover\n")
 	os.Exit(2)
 }
 
@@ -34,42 +32,32 @@ func main() {
 	flag.Parse()
 	switch flag.NArg() {
 	case 0:
-		overview("")
+		overview()
 	case 1:
 		pathOrURL := flag.Arg(0)
 		if strings.HasPrefix(pathOrURL, "http://") || strings.HasPrefix(pathOrURL, "https://") {
 			config(pathOrURL, *refsect, *header, *bare)
 		} else {
-			overview(pathOrURL)
+			os.Exit(cover(pathOrURL))
 		}
 	default:
 		usage()
 	}
 }
 
+const manURL = "https://www.freedesktop.org/software/systemd/man/"
+
 type directiveGroup struct {
-	Title, URL string
+	Title      string
 	Directives map[string][]string // map[url][]directive
 }
 
-func overview(cfgpath string) {
-	var cfg []byte
-	if cfgpath != "" {
-		if !common.Exist(cfgpath) {
-			log.Fatalf("config %q not found", cfgpath)
-		}
-		if b, err := os.ReadFile(cfgpath); err == nil {
-			cfg = b
-		} else {
-			log.Fatalf("failed to read %q: %v", cfgpath, err)
-		}
-	}
-	baseURL := common.ParseURL("https://www.freedesktop.org/software/systemd/man/systemd.directives.html")
+func directiveGroups() []directiveGroup {
+	baseURL := common.ParseURL(manURL + "systemd.directives.html")
 	var dgs []directiveGroup
 	for _, section := range common.FindDirectives(baseURL.String(), nil).Sections {
 		dg := directiveGroup{
 			Title:      section.Title,
-			URL:        section.URL,
 			Directives: map[string][]string{},
 		}
 		for _, directive := range section.Directives {
@@ -79,6 +67,7 @@ func overview(cfgpath string) {
 					log.Printf("ignored directive %s (%s): %s\n", directive.Name, section.Title, err)
 					return
 				}
+
 				dirURL.Fragment = ""
 				dirURL = baseURL.ResolveReference(dirURL)
 				dg.Directives[dirURL.String()] = append(dg.Directives[dirURL.String()], directive.Name)
@@ -86,22 +75,18 @@ func overview(cfgpath string) {
 		}
 		dgs = append(dgs, dg)
 	}
-	for _, dg := range dgs {
+	return dgs
+}
+
+func overview() {
+	for _, dg := range directiveGroups() {
 		fmt.Printf("\n%s\n", dg.Title)
-		for u, directives := range dg.Directives {
-			mark := ""
-			if cfg != nil {
-				if bytes.Contains(cfg, []byte(u)) {
-					mark = "\033[32m✔\033[0m "
-				} else {
-					mark = "\033[31m✗\033[0m "
-				}
-			}
+		for _, u := range slices.Sorted(maps.Keys(dg.Directives)) {
+			directives := dg.Directives[u]
 			if len(directives) > 5 {
-				directives = directives[0:6]
-				directives[5] = "…"
+				directives = append(directives[:5:5], "…")
 			}
-			fmt.Printf("\t%s%s (%s)\n", mark, u, strings.Join(directives, ", "))
+			fmt.Printf("\t%s (%s)\n", u, strings.Join(directives, ", "))
 		}
 	}
 }

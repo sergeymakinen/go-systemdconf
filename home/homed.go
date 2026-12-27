@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package home
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // HomedFile represents homed.conf, homed.conf.d — Home area/user account manager configuration files
 // (see https://www.freedesktop.org/software/systemd/man/homed.conf.html for details).

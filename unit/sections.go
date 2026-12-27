@@ -1,21 +1,22 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package unit
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // UnitSection represents generic information about the unit that is not dependent on the type of unit
 // (see https://www.freedesktop.org/software/systemd/man/systemd.unit.html#%5BUnit%5D%20Section%20Options for details).
 type UnitSection struct {
 	systemdconf.Section
 
-	// A short human readable title of the unit. This may be used by systemd (and other UIs) as a user-visible label for the unit,
-	// so this string should identify the unit rather than describe it, despite the name. This string also should not just repeat
-	// the unit name. "Apache2 Web Server" is a good example. Bad examples are "high-performance lightweight HTTP server" (too
-	// generic) or "Apache2" (meaningless for people who do not know Apache, duplicates the unit name). systemd may use this string
-	// as a noun in status messages ("Starting description...", "Started description.", "Reached target description.", "Failed
-	// to start description."), so it should be capitalized, and should not be a full sentence, or a phrase with a continuous verb.
-	// Bad examples include "exiting the container" or "updating the database once per day.".
+	// A brief, meaningful, human-readable text identifying the unit. This may be used by systemd (and suitable UIs) as a user-visible
+	// label for the unit, so this string should identify the unit rather than just describe it, despite the name. This string also
+	// should not just repeat the unit name. "Apache HTTP Server" or "Postfix Mail Server" are good examples. Bad examples are
+	// "high-performance lightweight HTTP server" (too generic) or "Apache" (meaningless for people who do not know the Apache
+	// HTTP server project, duplicates the unit name). systemd may use this string as a noun in status messages ("Starting Description...",
+	// "Started Description.", "Reached target Description.", "Failed to start Description."), so it should be capitalized,
+	// and should not be a full sentence, or a phrase with a verb conjugated in the present continuous, or end in a full stop. Bad examples
+	// include "exiting the container", "updating the database once per day.", or "OpenSSH server second instance daemon".
 	//
 	// Added in version 201.
 	Description systemdconf.Value
@@ -29,6 +30,18 @@ type UnitSection struct {
 	//
 	// Added in version 201.
 	Documentation systemdconf.Value
+
+	// A space-separated list of tags attached to this unit. Tags are user-defined labels used to track any administrator-defined
+	// attribute of a unit, often to classify and group units. For example: "Tags=company.backend.trigger-reason=api-event-123456789
+	// company.foobar"
+	//
+	// Unit tags follow the syntax of machine tags, see machine-info for a description of the syntax.
+	//
+	// Tags should be namespaced. In particular, tags belonging to an organization or company should be prefixed with some identifier
+	// for the organization before the first dot.
+	//
+	// Added in version 263.
+	Tags systemdconf.Value
 
 	// Configures (weak) requirement dependencies on other units. This option may be specified more than once or multiple space-separated
 	// units may be specified in one option in which case dependencies for all listed names will be created. Dependencies of this
@@ -79,11 +92,11 @@ type UnitSection struct {
 	Requisite systemdconf.Value
 
 	// Configures requirement dependencies, very similar in style to Requires=. However, this dependency type is stronger:
-	// in addition to the effect of Requires= it declares that if the unit bound to is stopped, this unit will be stopped too. This
-	// means a unit bound to another unit that suddenly enters inactive state will be stopped too. Units can suddenly, unexpectedly
-	// enter inactive state for different reasons: the main process of a service unit might terminate on its own choice, the backing
-	// device of a device unit might be unplugged or the mount point of a mount unit might be unmounted without involvement of the
-	// system and service manager.
+	// in addition to the effects of Requires=, which already stops (or restarts) the configuring unit when a listed unit is explicitly
+	// stopped (or restarted), it also does so when a listed unit stops unexpectedly (which includes when it fails). Units can
+	// suddenly, unexpectedly enter inactive state for different reasons: the main process of a service unit might terminate
+	// on its own choice, the backing device of a device unit might be unplugged or the mount point of a mount unit might be unmounted
+	// without involvement of the system and service manager.
 	//
 	// When used in conjunction with After= on the same unit the behaviour of BindsTo= is even stronger. In this case, the unit bound
 	// to strictly has to be in active state for this unit to also be in active state. This not only means a unit bound to another unit
@@ -119,8 +132,8 @@ type UnitSection struct {
 	// Added in version 249.
 	Upholds systemdconf.Value
 
-	// A space-separated list of unit names. Configures negative requirement dependencies. If a unit has a Conflicts= setting
-	// on another unit, starting the former will stop the latter and vice versa.
+	// A space-separated list of unit names. Configures negative requirement dependencies. If a unit has a Conflicts= requirement
+	// on a set of other units, then starting it will stop all of them and starting any of them will stop it.
 	//
 	// Note that this setting does not imply an ordering dependency, similarly to the Wants= and Requires= dependencies described
 	// above. This means that to ensure that the conflicting unit is stopped before the other unit is started, an After= or Before=
@@ -259,15 +272,17 @@ type UnitSection struct {
 	WantsMountsFor systemdconf.Value
 
 	// Takes a value of "fail", "replace", "replace-irreversibly", "isolate", "flush", "ignore-dependencies" or "ignore-requirements".
-	// Defaults to "replace". Specifies how the units listed in OnSuccess=/OnFailure= will be enqueued. See systemctl's --job-mode=
-	// option for details on the possible values. If this is set to "isolate", only a single unit may be listed in OnSuccess=/OnFailure=.
+	// "OnFailureJobMode=" defaults to "replace", "OnSuccessJobMode=" defaults to "fail". Specifies how the units listed
+	// in OnSuccess=/OnFailure= will be enqueued. See systemctl's --job-mode= option for details on the possible values. If
+	// this is set to "isolate", only a single unit may be listed in OnSuccess=/OnFailure=.
 	//
 	// Added in version 209.
 	OnSuccessJobMode systemdconf.Value
 
 	// Takes a value of "fail", "replace", "replace-irreversibly", "isolate", "flush", "ignore-dependencies" or "ignore-requirements".
-	// Defaults to "replace". Specifies how the units listed in OnSuccess=/OnFailure= will be enqueued. See systemctl's --job-mode=
-	// option for details on the possible values. If this is set to "isolate", only a single unit may be listed in OnSuccess=/OnFailure=.
+	// "OnFailureJobMode=" defaults to "replace", "OnSuccessJobMode=" defaults to "fail". Specifies how the units listed
+	// in OnSuccess=/OnFailure= will be enqueued. See systemctl's --job-mode= option for details on the possible values. If
+	// this is set to "isolate", only a single unit may be listed in OnSuccess=/OnFailure=.
 	//
 	// Added in version 209.
 	OnFailureJobMode systemdconf.Value
@@ -326,6 +341,9 @@ type UnitSection struct {
 	// that allowed a program to set "argv[0][0] = '@'" as described at systemd and Storage Daemons for the Root File System, which
 	// however continues to be supported.
 	//
+	// This option is only available for system services and is not supported for services running in per-user instances of the
+	// service manager.
+	//
 	// Added in version 255.
 	SurviveFinalKillSignal systemdconf.Value
 
@@ -338,6 +356,9 @@ type UnitSection struct {
 	// resources, …) are flushed out immediately after the unit completed, except for what is stored in the logging subsystem.
 	// Defaults to inactive.
 	//
+	// Since v261, if FileDescriptorStorePreserve= is set to yes, and the unit has file descriptors stored, garbage collection
+	// will be disabled until the unit is removed, the service manager exits, or the file descriptors get EPOLLHUP or EPOLLERR.
+	//
 	// Added in version 236.
 	CollectMode systemdconf.Value
 
@@ -345,6 +366,11 @@ type UnitSection struct {
 	// reboot-immediate, poweroff, poweroff-force, poweroff-immediate, exit, exit-force, soft-reboot, soft-reboot-force,
 	// kexec, kexec-force, halt, halt-force and halt-immediate. In system mode, all options are allowed. In user mode, only
 	// none, exit, and exit-force are allowed. Both options default to none.
+	//
+	// These actions are tied to the unit's state transitions and fire only when the unit actually transitions out of an active
+	// or activating state. As a consequence, Condition…= and Assert…= directives that fail do not trigger SuccessAction= or
+	// FailureAction=: they prevent activation in the first place, so no state transition occurs. By contrast, the ExecCondition=
+	// directive in systemd.service runs as part of activation, so an ExecCondition= skip will trigger SuccessAction=.
 	//
 	// If none is set, no action will be triggered. reboot causes a reboot following the normal shutdown procedure (i.e. equivalent
 	// to systemctl reboot). reboot-force causes a forced reboot which will terminate all processes forcibly but should cause
@@ -354,8 +380,9 @@ type UnitSection struct {
 	// down the system, executing kexec, and halting the system respectively with similar semantics. exit causes the manager
 	// to exit following the normal shutdown procedure, and exit-force causes it terminate without shutting down services.
 	// When exit or exit-force is used by default the exit status of the main process of the unit (if this applies) is returned from
-	// the service manager. However, this may be overridden with FailureActionExitStatus=/SuccessActionExitStatus=, see
-	// below. soft-reboot will trigger a userspace reboot operation. soft-reboot-force does that too, but does not go through
+	// the service manager. If there is no such status, FailureAction= returns 255 instead, while SuccessAction= leaves the
+	// exit status unchanged. However, this may be overridden with FailureActionExitStatus=/SuccessActionExitStatus=,
+	// see below. soft-reboot will trigger a userspace reboot operation. soft-reboot-force does that too, but does not go through
 	// the shutdown transaction beforehand.
 	//
 	// Added in version 236.
@@ -366,6 +393,11 @@ type UnitSection struct {
 	// kexec, kexec-force, halt, halt-force and halt-immediate. In system mode, all options are allowed. In user mode, only
 	// none, exit, and exit-force are allowed. Both options default to none.
 	//
+	// These actions are tied to the unit's state transitions and fire only when the unit actually transitions out of an active
+	// or activating state. As a consequence, Condition…= and Assert…= directives that fail do not trigger SuccessAction= or
+	// FailureAction=: they prevent activation in the first place, so no state transition occurs. By contrast, the ExecCondition=
+	// directive in systemd.service runs as part of activation, so an ExecCondition= skip will trigger SuccessAction=.
+	//
 	// If none is set, no action will be triggered. reboot causes a reboot following the normal shutdown procedure (i.e. equivalent
 	// to systemctl reboot). reboot-force causes a forced reboot which will terminate all processes forcibly but should cause
 	// no dirty file systems on reboot (i.e. equivalent to systemctl reboot -f) and reboot-immediate causes immediate execution
@@ -374,8 +406,9 @@ type UnitSection struct {
 	// down the system, executing kexec, and halting the system respectively with similar semantics. exit causes the manager
 	// to exit following the normal shutdown procedure, and exit-force causes it terminate without shutting down services.
 	// When exit or exit-force is used by default the exit status of the main process of the unit (if this applies) is returned from
-	// the service manager. However, this may be overridden with FailureActionExitStatus=/SuccessActionExitStatus=, see
-	// below. soft-reboot will trigger a userspace reboot operation. soft-reboot-force does that too, but does not go through
+	// the service manager. If there is no such status, FailureAction= returns 255 instead, while SuccessAction= leaves the
+	// exit status unchanged. However, this may be overridden with FailureActionExitStatus=/SuccessActionExitStatus=,
+	// see below. soft-reboot will trigger a userspace reboot operation. soft-reboot-force does that too, but does not go through
 	// the shutdown transaction beforehand.
 	//
 	// Added in version 236.
@@ -560,12 +593,33 @@ type UnitSection struct {
 	// Added in version 244.
 	ConditionVirtualization systemdconf.Value
 
-	// ConditionHost= may be used to match against the hostname or machine ID of the host. This either takes a hostname string (optionally
-	// with shell style globs) which is tested against the locally set hostname as returned by gethostname, or a machine ID formatted
-	// as string (see machine-id). The test may be negated by prepending an exclamation mark.
+	// ConditionHost= may be used to match against the hostname, machine ID, boot ID or product UUID of the host. This either takes
+	// a hostname string (optionally with shell style globs) which is tested against the locally set hostname as returned by gethostname,
+	// or a 128bit ID or UUID, formatted as string. The latter is compared against machine ID, boot ID and the firmware product UUID
+	// if there is any. See machine-id for details about the machine ID. The test may be negated by prepending an exclamation mark.
 	//
 	// Added in version 244.
 	ConditionHost systemdconf.Value
+
+	// ConditionFraction= may be used to enable a unit on a stable, pseudo-random subset of a fleet of machines. It is primarily
+	// useful for staged rollouts: the same unit (or drop-in) is distributed to every machine in a fleet, but only the configured
+	// fraction of them will actually have it enabled. The decision is derived locally from the machine ID (see machine-id), so
+	// it requires no central coordination and is stable over time: a given machine always lands on the same side of the threshold.
+	//
+	// The argument consists of an optional tag followed by a percentage, separated by whitespace, for example "30%" or "myrollout
+	// 30%". The percentage may include up to two decimal places (e.g. "0.5%"). The condition is satisfied on approximately the
+	// configured percentage of all machines; "0%" matches no machine and "100%" matches every machine.
+	//
+	// The optional tag is an arbitrary string (not containing whitespace) that is mixed into the derivation, so that independent
+	// rollouts select independent subsets of the fleet. Without it, all untagged ConditionFraction= checks would select the
+	// very same machines (the same machines would always be picked first). Use distinct tags for unrelated rollouts, and a shared
+	// tag to deliberately target the same machines across several units.
+	//
+	// The test may be negated by prepending an exclamation mark, in which case it is satisfied on the complementary fraction of
+	// machines (e.g. "!myrollout 30%" matches the other ≈70%). If the machine ID cannot be determined, the condition fails.
+	//
+	// Added in version 261.
+	ConditionFraction systemdconf.Value
 
 	// ConditionKernelCommandLine= may be used to check whether a specific kernel command line option is set (or if prefixed
 	// with the exclamation mark — unset). The argument must either be a single word, or an assignment (i.e. two words, separated
@@ -590,11 +644,28 @@ type UnitSection struct {
 	// Added in version 244.
 	ConditionKernelVersion systemdconf.Value
 
+	// ConditionVersion= may be used to check whether a software version matches a certain expression, or if prefixed with the
+	// exclamation mark, does not match. The first argument is the software whose version has to be checked. Currently "kernel",
+	// "systemd" and "glibc" are supported. If this argument is omitted, "kernel" is implied. The second argument must be a list
+	// of (potentially quoted) expressions. Each expression starts with one of "=" or "!=" for string comparisons, "<", "<=",
+	// "==", "<>", ">=", ">" for version comparisons, or "$=", "!$=" for a shell-style glob match. If no operator is specified,
+	// "$=" is implied.
+	//
+	// Added in version 258.
+	ConditionVersion systemdconf.Value
+
 	// ConditionCredential= may be used to check whether a credential by the specified name was passed into the service manager.
 	// See System and Service Credentials for details about credentials. If used in services for the system service manager this
 	// may be used to conditionalize services based on system credentials passed in. If used in services for the per-user service
 	// manager this may be used to conditionalize services based on credentials passed into the unit@.service service instance
 	// belonging to the user. The argument must be a valid credential name.
+	//
+	// If no such credential was passed into the service manager, the credential stores are searched too, i.e. the same directories
+	// that ImportCredential= searches (see systemd.exec), such as /etc/credstore/, /run/credstore/, /usr/lib/credstore/
+	// and their .encrypted counterparts for the system service manager, and $XDG_CONFIG_HOME/credstore/, $XDG_RUNTIME_DIR/credstore/,
+	// $HOME/.local/lib/credstore/ and their .encrypted counterparts for the per-user service manager. Hence any credential
+	// that ImportCredential= would pass to a service also satisfies this condition. For encrypted credentials only their existence
+	// is checked, they are not decrypted. Before version 263, only the credentials passed into the service manager were checked.
 	//
 	// Added in version 252.
 	ConditionCredential systemdconf.Value
@@ -613,21 +684,27 @@ type UnitSection struct {
 	// ConditionSecurity= may be used to check whether the given security technology is enabled on the system. Currently, the
 	// following values are recognized:
 	//
-	//	+-----------------+----------------------------------------------------------------------------------+
-	//	|      VALUE      |                                   DESCRIPTION                                    |
-	//	+-----------------+----------------------------------------------------------------------------------+
-	//	| selinux         | SELinux MAC                                                                      |
-	//	| apparmor        | AppArmor MAC                                                                     |
-	//	| tomoyo          | Tomoyo MAC                                                                       |
-	//	| smack           | SMACK MAC                                                                        |
-	//	| ima             | Integrity Measurement Architecture (IMA)                                         |
-	//	| audit           | Linux Audit Framework                                                            |
-	//	| uefi-secureboot | UEFI SecureBoot                                                                  |
-	//	| tpm2            | Trusted Platform Module 2.0 (TPM2)                                               |
-	//	| cvm             | Confidential virtual machine (SEV/TDX)                                           |
-	//	| measured-uki    | Unified Kernel Image with PCR 11 Measurements, as per systemd-stub. Added in     |
-	//	|                 | version 255.                                                                     |
-	//	+-----------------+----------------------------------------------------------------------------------+
+	// 	+-----------------+----------------------------------------------------------------------------------+
+	// 	|      VALUE      |                                   DESCRIPTION                                    |
+	// 	+-----------------+----------------------------------------------------------------------------------+
+	// 	| selinux         | SELinux MAC                                                                      |
+	// 	| apparmor        | AppArmor MAC                                                                     |
+	// 	| tomoyo          | Tomoyo MAC                                                                       |
+	// 	| smack           | SMACK MAC                                                                        |
+	// 	| ima             | Integrity Measurement Architecture (IMA)                                         |
+	// 	| audit           | Linux Audit Framework                                                            |
+	// 	| uefi-secureboot | UEFI SecureBoot                                                                  |
+	// 	| tpm2            | Trusted Platform Module 2.0 (TPM2) (with full UEFI support, including the TCG PC |
+	// 	|                 | Client Platform Firmware Profile)                                                |
+	// 	| cvm             | Confidential virtual machine (SEV/TDX)                                           |
+	// 	| measured-uki    | Unified Kernel Image with PCR 11 Measurements, as per systemd-stub. Added in     |
+	// 	|                 | version 255.                                                                     |
+	// 	| measured-os     | OS PCR measurements enabled. This is typically equivalent to measured-uki,       |
+	// 	|                 | however may also be set explicitly via the systemd.tpm2_measured_os= kernel      |
+	// 	|                 | command line switch, see kernel-command-line for details. The various system     |
+	// 	|                 | services doing boot and runtime measurements are conditioned on this flag. Added |
+	// 	|                 | in version 261.                                                                  |
+	// 	+-----------------+----------------------------------------------------------------------------------+
 	//
 	// The test may be negated by prepending an exclamation mark.
 	//
@@ -695,9 +772,10 @@ type UnitSection struct {
 	// Added in version 244.
 	ConditionFirstBoot systemdconf.Value
 
-	// Check for the existence of a file. If the specified absolute path name does not exist, the condition will fail. If the absolute
-	// path name passed to ConditionPathExists= is prefixed with an exclamation mark ("!"), the test is negated, and the unit
-	// is only started if the path does not exist.
+	// Check for the existence of a path. This applies to any file system object (such as a regular file, directory, device node,
+	// FIFO, or socket), not only regular files. Symbolic links are followed, so a broken symbolic link is not considered to exist.
+	// If the specified absolute path name does not exist, the condition will fail. If the absolute path name passed to ConditionPathExists=
+	// is prefixed with an exclamation mark ("!"), the test is negated, and the unit is only started if the path does not exist.
 	//
 	// Added in version 244.
 	ConditionPathExists systemdconf.Value
@@ -732,13 +810,19 @@ type UnitSection struct {
 	ConditionPathIsReadWrite systemdconf.Value
 
 	// ConditionPathIsEncrypted= is similar to ConditionPathExists= but verifies that the underlying file system's backing
-	// block device is encrypted using dm-crypt/LUKS. Note that this check does not cover ext4 per-directory encryption, and
-	// only detects block level encryption. Moreover, if the specified path resides on a file system on top of a loopback block
-	// device, only encryption above the loopback device is detected. It is not detected whether the file system backing the loopback
-	// block device is encrypted.
+	// block device is encrypted (using LUKS, BitLocker, or some other mechanism supported by dm-crypt). Block devices merely
+	// authenticated via dm-verity or dm-integrity are not considered encrypted. Note that this check does not cover ext4 per-directory
+	// encryption, and only detects block level encryption. Moreover, if the specified path resides on a file system on top of
+	// a loopback block device, only encryption above the loopback device is detected. It is not detected whether the file system
+	// backing the loopback block device is encrypted.
 	//
 	// Added in version 246.
 	ConditionPathIsEncrypted systemdconf.Value
+
+	// ConditionPathIsSocket= is similar to ConditionPathExists= but verifies that a certain path exists and is a socket.
+	//
+	// Added in version 260.
+	ConditionPathIsSocket systemdconf.Value
 
 	// ConditionDirectoryNotEmpty= is similar to ConditionPathExists= but verifies that a certain path exists and is a non-empty
 	// directory.
@@ -805,13 +889,23 @@ type UnitSection struct {
 	// Added in version 244.
 	ConditionCPUs systemdconf.Value
 
-	// Verify that a given CPU feature is available via the "CPUID" instruction. This condition only does something on i386 and
-	// x86-64 processors. On other processors it is assumed that the CPU does not support the given feature. It checks the leaves
-	// "1", "7", "0x80000001", and "0x80000007". Valid values are: "fpu", "vme", "de", "pse", "tsc", "msr", "pae", "mce", "cx8",
-	// "apic", "sep", "mtrr", "pge", "mca", "cmov", "pat", "pse36", "clflush", "mmx", "fxsr", "sse", "sse2", "ht", "pni",
-	// "pclmul", "monitor", "ssse3", "fma3", "cx16", "sse4_1", "sse4_2", "movbe", "popcnt", "aes", "xsave", "osxsave",
-	// "avx", "f16c", "rdrand", "bmi1", "avx2", "bmi2", "rdseed", "adx", "sha_ni", "syscall", "rdtscp", "lm", "lahf_lm",
-	// "abm", "constant_tsc".
+	// On i386 and x86-64, verify that a given CPU feature is available via the "CPUID" instruction. It checks the leaves "1", "7",
+	// "0x80000001", and "0x80000007". Valid values are: "fpu", "vme", "de", "pse", "tsc", "msr", "pae", "mce", "cx8", "apic",
+	// "sep", "mtrr", "pge", "mca", "cmov", "pat", "pse36", "clflush", "mmx", "fxsr", "sse", "sse2", "ht", "pni", "pclmul",
+	// "monitor", "ssse3", "fma3", "cx16", "sse4_1", "sse4_2", "movbe", "popcnt", "aes", "xsave", "osxsave", "avx", "f16c",
+	// "rdrand", "bmi1", "avx2", "bmi2", "rdseed", "adx", "sha_ni", "syscall", "rdtscp", "lm", "lahf_lm", "abm", "constant_tsc".
+	//
+	// On arm64, valid values are the corresponding arm64 feature names, such as "asimd", "paca", "pacg", "bti", "mte", among
+	// others. For the full list, see the documentation on ARM64 ELF hwcaps.
+	//
+	// See systemd-analyze's cpu-features command for the complete list of known CPU features for the system.
+	//
+	// To avoid ambiguities in mixed-architecture fleets, the value can be prefixed with the architecture name using the form
+	// "ARCH.FEATURE". If the architecture prefix does not match the running system, the condition evaluates to false. For example,
+	// one can specify "arm64.bti" on arm64 systems to check if "bti" is supported. In this example, "ConditionCPUFeature=arm64.bti"
+	// and "ConditionCPUFeature=bti" are functionally equivalent. See ConditionArchitecture= for valid architecture names.
+	//
+	// On architectures other than x86 and arm64, it is assumed that the CPU does not support the given feature.
 	//
 	// Added in version 248.
 	ConditionCPUFeature systemdconf.Value
@@ -826,6 +920,21 @@ type UnitSection struct {
 	//
 	// Added in version 249.
 	ConditionOSRelease systemdconf.Value
+
+	// ConditionMachineTag= may be used to match against the tags assigned to the local machine. Machine tags are short labels
+	// that classify and group machines for management purposes; they are configured in the TAGS= field of machine-info and may
+	// be queried and changed with the tags command of hostnamectl. The argument is a single tag pattern, which is compared against
+	// each of the configured tags using shell-style globbing ("*", "?", "[]"). The condition is satisfied if at least one of the
+	// configured tags matches the pattern. The test may be negated by prepending an exclamation mark, in which case it is satisfied
+	// if none of the configured tags matches.
+	//
+	// Tags may be parameterized with a value in the form "key=value"; the "=" and the value are part of the tag and thus part of the
+	// string the pattern is matched against. Hence "ConditionMachineTag=company.role=webserver" matches the tag "company.role=webserver"
+	// exactly, "ConditionMachineTag=company.role=*" matches any value assigned to the "company.role" key, and "ConditionMachineTag=company.role"
+	// (without "=") does not match "company.role=webserver". See machine-info for the precise syntax of machine tags.
+	//
+	// Added in version 261.
+	ConditionMachineTag systemdconf.Value
 
 	// Verify that the overall system (memory, CPU or IO) pressure is below or equal to a threshold. This setting takes a threshold
 	// value as argument. It can be specified as a simple percentage value, suffixed with "%", in which case the pressure will be
@@ -866,6 +975,11 @@ type UnitSection struct {
 	// Added in version 250.
 	ConditionIOPressure systemdconf.Value
 
+	// Test whether the specified kernel module has been loaded and is already fully initialized.
+	//
+	// Added in version 258.
+	ConditionKernelModuleLoaded systemdconf.Value
+
 	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
 	// add assertion checks to the start-up of the unit. However, unlike the conditions settings, any assertion setting that
 	// is not met results in failure of the start job (which means this is logged loudly). Note that hitting a configured assertion
@@ -904,6 +1018,16 @@ type UnitSection struct {
 	// when this is something the administrator or user should look into.
 	//
 	// Added in version 218.
+	AssertFraction systemdconf.Value
+
+	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
+	// add assertion checks to the start-up of the unit. However, unlike the conditions settings, any assertion setting that
+	// is not met results in failure of the start job (which means this is logged loudly). Note that hitting a configured assertion
+	// does not cause the unit to enter the "failed" state (or in fact result in any state change of the unit), it affects only the
+	// job queued for it. Use assertion expressions for units that cannot operate when specific requirements are not met, and
+	// when this is something the administrator or user should look into.
+	//
+	// Added in version 218.
 	AssertKernelCommandLine systemdconf.Value
 
 	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
@@ -915,6 +1039,16 @@ type UnitSection struct {
 	//
 	// Added in version 218.
 	AssertKernelVersion systemdconf.Value
+
+	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
+	// add assertion checks to the start-up of the unit. However, unlike the conditions settings, any assertion setting that
+	// is not met results in failure of the start job (which means this is logged loudly). Note that hitting a configured assertion
+	// does not cause the unit to enter the "failed" state (or in fact result in any state change of the unit), it affects only the
+	// job queued for it. Use assertion expressions for units that cannot operate when specific requirements are not met, and
+	// when this is something the administrator or user should look into.
+	//
+	// Added in version 218.
+	AssertVersion systemdconf.Value
 
 	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
 	// add assertion checks to the start-up of the unit. However, unlike the conditions settings, any assertion setting that
@@ -1064,6 +1198,16 @@ type UnitSection struct {
 	// when this is something the administrator or user should look into.
 	//
 	// Added in version 218.
+	AssertPathIsSocket systemdconf.Value
+
+	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
+	// add assertion checks to the start-up of the unit. However, unlike the conditions settings, any assertion setting that
+	// is not met results in failure of the start job (which means this is logged loudly). Note that hitting a configured assertion
+	// does not cause the unit to enter the "failed" state (or in fact result in any state change of the unit), it affects only the
+	// job queued for it. Use assertion expressions for units that cannot operate when specific requirements are not met, and
+	// when this is something the administrator or user should look into.
+	//
+	// Added in version 218.
 	AssertDirectoryNotEmpty systemdconf.Value
 
 	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
@@ -1164,6 +1308,16 @@ type UnitSection struct {
 	// when this is something the administrator or user should look into.
 	//
 	// Added in version 218.
+	AssertMachineTag systemdconf.Value
+
+	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
+	// add assertion checks to the start-up of the unit. However, unlike the conditions settings, any assertion setting that
+	// is not met results in failure of the start job (which means this is logged loudly). Note that hitting a configured assertion
+	// does not cause the unit to enter the "failed" state (or in fact result in any state change of the unit), it affects only the
+	// job queued for it. Use assertion expressions for units that cannot operate when specific requirements are not met, and
+	// when this is something the administrator or user should look into.
+	//
+	// Added in version 218.
 	AssertMemoryPressure systemdconf.Value
 
 	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
@@ -1185,6 +1339,16 @@ type UnitSection struct {
 	//
 	// Added in version 218.
 	AssertIOPressure systemdconf.Value
+
+	// Similar to the ConditionArchitecture=, ConditionVirtualization=, …, condition settings described above, these settings
+	// add assertion checks to the start-up of the unit. However, unlike the conditions settings, any assertion setting that
+	// is not met results in failure of the start job (which means this is logged loudly). Note that hitting a configured assertion
+	// does not cause the unit to enter the "failed" state (or in fact result in any state change of the unit), it affects only the
+	// job queued for it. Use assertion expressions for units that cannot operate when specific requirements are not met, and
+	// when this is something the administrator or user should look into.
+	//
+	// Added in version 218.
+	AssertKernelModuleLoaded systemdconf.Value
 }
 
 // InstallSection represents installation information for the unit

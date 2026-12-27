@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/sergeymakinen/go-systemdconf/v3/tools/cmd/internal/common"
+	"github.com/sergeymakinen/go-systemdconf/v4/tools/cmd/internal/common"
 	"gopkg.in/yaml.v3"
 )
 
@@ -33,8 +33,8 @@ func (f *configFiles) UnmarshalYAML(value *yaml.Node) error {
 		}
 		cf.Path = key
 		if cf.Name == "" {
-			cf.Name = filepath.Base(cf.Path)
-			cf.Name = strings.Title(strings.TrimSuffix(cf.Name, filepath.Ext(cf.Name)))
+			name := strings.TrimSuffix(filepath.Base(cf.Path), filepath.Ext(cf.Path))
+			cf.Name = strings.ToUpper(name[:1]) + name[1:]
 		}
 		var (
 			structs []configStruct
@@ -90,7 +90,7 @@ func (f configFile) String() string {
 	var buf strings.Builder
 	buf.WriteString("// Code generated from " + systemdName + " by generatesdconf. DO NOT EDIT.\n\n")
 	buf.WriteString("package " + path.Dir(f.Path) + "\n\n")
-	buf.WriteString("import \"github.com/sergeymakinen/go-systemdconf/v3\"\n\n")
+	buf.WriteString("import \"github.com/sergeymakinen/go-systemdconf/v4\"\n\n")
 	for _, s := range f.Structs {
 		buf.WriteString(s.String() + "\n\n")
 	}

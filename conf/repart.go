@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // RepartFile represents repart.d — Partition Definition Files for Automatic Boot-Time Repartitioning
 // (see https://www.freedesktop.org/software/systemd/man/repart.d.html for details).
@@ -22,68 +22,83 @@ type RepartPartitionSection struct {
 	//
 	// The supported identifiers are:
 	//
-	//	+---------------------------+----------------------------------------------------------------------------------+
-	//	|        IDENTIFIER         |                                   EXPLANATION                                    |
-	//	+---------------------------+----------------------------------------------------------------------------------+
-	//	| esp                       | EFI System Partition                                                             |
-	//	| xbootldr                  | Extended Boot Loader Partition                                                   |
-	//	| swap                      | Swap partition                                                                   |
-	//	| home                      | Home (/home/) partition                                                          |
-	//	| srv                       | Server data (/srv/) partition                                                    |
-	//	| var                       | Variable data (/var/) partition                                                  |
-	//	| tmp                       | Temporary data (/var/tmp/) partition                                             |
-	//	| linux-generic             | Generic Linux file system partition                                              |
-	//	| root                      | Root file system partition type appropriate for the local architecture (an       |
-	//	|                           | alias for an architecture root file system partition type listed below, e.g.     |
-	//	|                           | root-x86-64)                                                                     |
-	//	| root-verity               | Verity data for the root file system partition for the local architecture        |
-	//	| root-verity-sig           | Verity signature data for the root file system partition for the local           |
-	//	|                           | architecture                                                                     |
-	//	| root-secondary            | Root file system partition of the secondary architecture of the local            |
-	//	|                           | architecture (usually the matching 32-bit architecture for the local 64-bit      |
-	//	|                           | architecture)                                                                    |
-	//	| root-secondary-verity     | Verity data for the root file system partition of the secondary architecture     |
-	//	| root-secondary-verity-sig | Verity signature data for the root file system partition of the secondary        |
-	//	|                           | architecture                                                                     |
-	//	| root-{arch}               | Root file system partition of the given architecture (such as root-x86-64 or     |
-	//	|                           | root-riscv64)                                                                    |
-	//	| root-{arch}-verity        | Verity data for the root file system partition of the given architecture         |
-	//	| root-{arch}-verity-sig    | Verity signature data for the root file system partition of the given            |
-	//	|                           | architecture                                                                     |
-	//	| usr                       | /usr/ file system partition type appropriate for the local architecture (an      |
-	//	|                           | alias for an architecture /usr/ file system partition type listed below, e.g.    |
-	//	|                           | usr-x86-64)                                                                      |
-	//	| usr-verity                | Verity data for the /usr/ file system partition for the local architecture       |
-	//	| usr-verity-sig            | Verity signature data for the /usr/ file system partition for the local          |
-	//	|                           | architecture                                                                     |
-	//	| usr-secondary             | /usr/ file system partition of the secondary architecture of the local           |
-	//	|                           | architecture (usually the matching 32-bit architecture for the local 64-bit      |
-	//	|                           | architecture)                                                                    |
-	//	| usr-secondary-verity      | Verity data for the /usr/ file system partition of the secondary architecture    |
-	//	| usr-secondary-verity-sig  | Verity signature data for the /usr/ file system partition of the secondary       |
-	//	|                           | architecture                                                                     |
-	//	| usr-{arch}                | /usr/ file system partition of the given architecture                            |
-	//	| usr-{arch}-verity         | Verity data for the /usr/ file system partition of the given architecture        |
-	//	| usr-{arch}-verity-sig     | Verity signature data for the /usr/ file system partition of the given           |
-	//	|                           | architecture                                                                     |
-	//	+---------------------------+----------------------------------------------------------------------------------+
+	// 	+------------------------------------------+-------------------------------------------------------------------------------+
+	// 	|                IDENTIFIER                |                                  EXPLANATION                                  |
+	// 	+------------------------------------------+-------------------------------------------------------------------------------+
+	// 	| esp                                      | EFI System Partition                                                          |
+	// 	| xbootldr                                 | Extended Boot Loader Partition                                                |
+	// 	| swap                                     | Swap partition                                                                |
+	// 	| home                                     | Home (/home/) partition                                                       |
+	// 	| srv                                      | Server data (/srv/) partition                                                 |
+	// 	| var                                      | Variable data (/var/) partition                                               |
+	// 	| tmp                                      | Temporary data (/var/tmp/) partition                                          |
+	// 	| linux-generic                            | Generic Linux file system partition                                           |
+	// 	| root                                     | Root file system partition type appropriate for the local architecture (an    |
+	// 	|                                          | alias for an architecture root file system partition type listed below, e.g.  |
+	// 	|                                          | root-x86-64)                                                                  |
+	// 	| root-verity, root-vty                    | Verity data for the root file system partition for the local architecture     |
+	// 	| root-verity-sig, root-vsig               | Verity signature data for the root file system partition for the local        |
+	// 	|                                          | architecture                                                                  |
+	// 	| root-secondary, root2                    | Root file system partition of the secondary architecture of the local         |
+	// 	|                                          | architecture (usually the matching 32-bit architecture for the local 64-bit   |
+	// 	|                                          | architecture)                                                                 |
+	// 	| root-secondary-verity, root-vty2         | Verity data for the root file system partition of the secondary architecture  |
+	// 	| root-secondary-verity-sig, root-vsig2    | Verity signature data for the root file system partition of the secondary     |
+	// 	|                                          | architecture                                                                  |
+	// 	| root-{arch}                              | Root file system partition of the given architecture (such as root-x86-64 or  |
+	// 	|                                          | root-riscv64)                                                                 |
+	// 	| root-{arch}-verity, root-{arch}-vty      | Verity data for the root file system partition of the given architecture      |
+	// 	| root-{arch}-verity-sig, root-{arch}-vsig | Verity signature data for the root file system partition of the given         |
+	// 	|                                          | architecture                                                                  |
+	// 	| usr                                      | /usr/ file system partition type appropriate for the local architecture (an   |
+	// 	|                                          | alias for an architecture /usr/ file system partition type listed below, e.g. |
+	// 	|                                          | usr-x86-64)                                                                   |
+	// 	| usr-verity, usr-vty                      | Verity data for the /usr/ file system partition for the local architecture    |
+	// 	| usr-verity-sig, usr-vsig                 | Verity signature data for the /usr/ file system partition for the local       |
+	// 	|                                          | architecture                                                                  |
+	// 	| usr-secondary, usr2                      | /usr/ file system partition of the secondary architecture of the local        |
+	// 	|                                          | architecture (usually the matching 32-bit architecture for the local 64-bit   |
+	// 	|                                          | architecture)                                                                 |
+	// 	| usr-secondary-verity, usr-vty2           | Verity data for the /usr/ file system partition of the secondary architecture |
+	// 	| usr-secondary-verity-sig, usr-vsig2      | Verity signature data for the /usr/ file system partition of the secondary    |
+	// 	|                                          | architecture                                                                  |
+	// 	| usr-{arch}                               | /usr/ file system partition of the given architecture                         |
+	// 	| usr-{arch}-verity, usr-{arch}-vty        | Verity data for the /usr/ file system partition of the given architecture     |
+	// 	| usr-{arch}-verity-sig, usr-{arch}-vsig   | Verity signature data for the /usr/ file system partition of the given        |
+	// 	|                                          | architecture                                                                  |
+	// 	+------------------------------------------+-------------------------------------------------------------------------------+
 	//
 	// Architecture specific partition types can use one of these architecture identifiers: alpha, arc, arm (32-bit), arm64
 	// (64-bit, aka aarch64), ia64, loongarch64, mips-le, mips64-le, parisc, ppc, ppc64, ppc64-le, riscv32, riscv64, s390,
 	// s390x, tilegx, x86 (32-bit, aka i386) and x86-64 (64-bit, aka amd64).
 	//
-	// Most of the partition type UUIDs listed above are defined in the Discoverable Partitions Specification.
+	// In partition type identifiers, -vty stands for -verity, -vsig stands for -verity-sig, and a 2 suffix stands for -secondary.
+	// For example, usr-vsig2 is the same partition type as usr-secondary-verity-sig. The partition identifiers in systemd.image-policy
+	// and systemd.image-filter accept the same abbreviations.
+	//
+	// GPT limits partition labels to 36 characters. Use an abbreviated identifier in Label= to leave more room for a version string,
+	// for example "usr-x86-64-vsig_1.2.3". The label that systemd-repart derives from the partition type when Label= is not
+	// set uses the long spelling. systemd-repart always shows partition types with the long spelling.
+	//
+	// Most of the partition type UUIDs listed above are defined in the UAPI.2 Discoverable Partitions Specification.
 	//
 	// Added in version 245.
 	Type systemdconf.Value
 
 	// The textual label to assign to the partition if none is assigned yet. Note that this setting is not used for matching. It is
 	// also not used when a label is already set for an existing partition. It is thus only used when a partition is newly created
-	// or when an existing one had a no label set (that is: an empty label). If not specified, a label derived from the partition type
+	// or when an existing one had no label set (that is: an empty label). If not specified, a label derived from the partition type
 	// is automatically used. Simple specifier expansion is supported, see below.
 	//
 	// Added in version 245.
 	Label systemdconf.Value
+
+	// The textual label to assign to the LUKS superblock if applicable. If not specified defaults to the same string as the partition
+	// label (see Label= above), however prefixed with "luks-". This setting has no effect if encryption is not enabled for this
+	// partition.
+	//
+	// Added in version 259.
+	VolumeLabel systemdconf.Value
 
 	// The UUID to assign to the partition if none is assigned yet. Note that this setting is not used for matching. It is also not
 	// used when a UUID is already set for an existing partition. It is thus only used when a partition is newly created or when an
@@ -140,6 +155,10 @@ type RepartPartitionSection struct {
 	// of Priority= (see above) the partition might be dropped and the placing algorithm restarted. By default, a minimum size
 	// constraint of 10M and no maximum size constraint is set.
 	//
+	// If Format= is set, the minimum size is automatically raised to the minimum file system size for the selected file system
+	// type, if known. Moreover, for the ESP/XBOOTLDR partitions the minimum is raised to 100M (for 512b sector images) or 260M
+	// (for 4K sector images) automatically, if specified smaller.
+	//
 	// Added in version 245.
 	SizeMinBytes systemdconf.Value
 
@@ -154,6 +173,10 @@ type RepartPartitionSection struct {
 	// to fulfill the constraints placing the partition will fail. For partitions that shall be created, depending on the setting
 	// of Priority= (see above) the partition might be dropped and the placing algorithm restarted. By default, a minimum size
 	// constraint of 10M and no maximum size constraint is set.
+	//
+	// If Format= is set, the minimum size is automatically raised to the minimum file system size for the selected file system
+	// type, if known. Moreover, for the ESP/XBOOTLDR partitions the minimum is raised to 100M (for 512b sector images) or 260M
+	// (for 4K sector images) automatically, if specified smaller.
 	//
 	// Added in version 245.
 	SizeMaxBytes systemdconf.Value
@@ -174,6 +197,34 @@ type RepartPartitionSection struct {
 	// Added in version 245.
 	PaddingMaxBytes systemdconf.Value
 
+	// Pins this partition to an explicit byte offset from the beginning of the disk. Takes a size in bytes, with the usual K, M, G,
+	// T, … suffixes (to the base of 1024). When set, newly created partitions are placed exactly at the specified offset rather
+	// than being automatically positioned after previous partitions. The setting only governs the placement of newly created
+	// partitions: if the partition already exists on disk at a different offset it is left untouched and a warning is emitted.
+	// The offset must be non-zero and a multiple of the device sector size. Assigning an empty string resets the setting, so that
+	// the partition is placed automatically again.
+	//
+	// This setting is primarily intended for embedded platforms where a bootloader image must reside at a specific sector offset
+	// that precedes the normal first usable LBA of a GPT partition table. When creating a new partition table from scratch and
+	// the configured offset is below the default first usable LBA, systemd-repart automatically lowers the GPT first LBA to
+	// accommodate it. On existing partition tables the first usable LBA is not modified; an offset below the first usable LBA
+	// of the existing partition table is refused, and so is replacing an existing partition table with --empty=force, as the
+	// first usable LBA cannot be lowered in that case. Use a blank device or --empty=create instead. Offsets that fall into the
+	// GPT header or the partition entry array at the beginning of the disk are refused as well.
+	//
+	// Partitions with a fixed offset are allocated before all other partitions, from the same free space as them. Only their position
+	// is fixed: their size is determined like for any other partition, i.e. it is bounded by SizeMinBytes= and SizeMaxBytes=
+	// and weighted by Weight=. Any space that remains between a fixed-offset partition and the next fixed-offset or existing
+	// partition may hence be used for other partitions, or for growing the partition. To keep the size of the partition exact,
+	// set SizeMinBytes= and SizeMaxBytes= to the same value. The offset of the partition is not rounded to the grain size, see
+	// --grain-size= in systemd-repart, which continues to apply to all other partitions. New partitions with a fixed offset
+	// must be placed in the free space in front of the first existing partition, or on an empty disk, and must not overlap with each
+	// other. A partition with a fixed offset cannot be combined with Priority= or SupplementFor=, and cannot be the target of
+	// SupplementFor= of another partition.
+	//
+	// Added in version 263.
+	FixedOffsetBytes systemdconf.Value
+
 	// Takes a path to a regular file, block device node, char device node or directory, or the special value "auto". If specified
 	// and the partition is newly created, the data from the specified path is written to the newly created partition, on the block
 	// level. If a directory is specified, the backing block device of the file system the directory is on is determined, and the
@@ -193,7 +244,7 @@ type RepartPartitionSection struct {
 	// The file specified here must have a size that is a multiple of the basic block size 512 and not be empty. If this option is used,
 	// the size allocation algorithm is slightly altered: the partition is created at least as big as required to fit the data in,
 	// i.e. the data size is an additional minimum size value taken into consideration for the allocation algorithm, similar
-	// to and in addition to the SizeMin= value configured above.
+	// to and in addition to the SizeMinBytes= value configured above.
 	//
 	// This option has no effect if the partition it is declared for already exists, i.e. existing data is never overwritten. Note
 	// that the data is copied in before the partition table is updated, i.e. before the partition actually is persistently created.
@@ -211,6 +262,8 @@ type RepartPartitionSection struct {
 	// is slightly altered: the partition is created at least as big as required for the minimal file system of the specified type
 	// (or 4KiB if the minimal size is not known).
 	//
+	// This also takes a special meta value "empty". If specified this is equivalent to specifying "Label=_empty" and "NoAuto=1".
+	//
 	// This option has no effect if the partition already exists.
 	//
 	// Similarly to the behaviour of CopyBlocks=, the file system is formatted before the partition is created, ensuring that
@@ -221,14 +274,25 @@ type RepartPartitionSection struct {
 	// Added in version 247.
 	Format systemdconf.Value
 
-	// Takes a pair of colon separated absolute file system paths. The first path refers to a source file or directory on the host,
-	// the second path refers to a target in the file system of the newly created partition and formatted file system. This setting
-	// may be used to copy files or directories from the host into the file system that is created due to the Format= option. If CopyFiles=
-	// is used without Format= specified explicitly, "Format=" with a suitable default is implied (currently "vfat" for "ESP"
-	// and "XBOOTLDR" partitions, and "ext4" otherwise, but this may change in the future). This option may be used multiple times
-	// to copy multiple files or directories from host into the newly formatted file system. The colon and second path may be omitted
-	// in which case the source path is also used as the target path (relative to the root of the newly created file system). If the
-	// source path refers to a directory it is copied recursively.
+	// Takes a colon-separated triplet in the form "source[:target[:options]]". source is an absolute path which refers to
+	// a source file or directory on the host. target is an absolute path in the file system of the newly created partition and formatted
+	// file system. options is a comma-separated list of options where each option is in the form "key[=value]".
+	//
+	// This setting may be used to copy files or directories from the host into the file system that is created due to the Format=
+	// option. If CopyFiles= is used without Format= specified explicitly, "Format=" with a suitable default is implied (currently
+	// "vfat" for "ESP" and "XBOOTLDR" partitions, and "ext4" otherwise, but this may change in the future). This option may be
+	// used multiple times to copy multiple files or directories from host into the newly formatted file system.
+	//
+	// The target path may be omitted in which case the source path is also used as the target path (relative to the root of the newly
+	// created file system). If the source path refers to a directory it is copied recursively.
+	//
+	// The options may contain the following values:
+	//
+	// 	fsverity=: May be set to the value "off" (the default if the option is not present) or "copy". If set to "off" then no files
+	// 	copied into the filesystem from this source will have fs-verity enabled. If set to "copy" then the fs-verity information
+	// 	for each file will be copied from the corresponding source file.
+	//
+	// 	Added in version 258.
 	//
 	// This option has no effect if the partition already exists: it cannot be used to copy additional files into an existing partition,
 	// it may only be used to populate a file system created anew.
@@ -245,18 +309,24 @@ type RepartPartitionSection struct {
 	// user namespace with the current user mapped to the root user to make sure the files and directories in the image are owned
 	// by the root user.
 	//
-	// Note that when populating XFS filesystems with systemd-repart and loop devices are not available, populating XFS filesystems
-	// with files containing spaces, tabs or newlines might fail on old versions of mkfs.xfs due to limitations of its protofile
-	// format.
-	//
-	// Note that when populating XFS filesystems with systemd-repart and loop devices are not available, extended attributes
-	// will not be copied into generated XFS filesystems due to limitations mkfs.xfs's protofile format.
-	//
 	// This option cannot be combined with CopyBlocks=.
 	//
 	// When systemd-repart is invoked with the --copy-source= command line switch the file paths are taken relative to the specified
 	// directory. If --copy-source= is not used, but the --image= or --root= switches are used, the source paths are taken relative
 	// to the specified root directory or disk image root.
+	//
+	// Note that when CopyFiles= is used with Format=xfs, xfsprogs 6.17 or newer is required.
+	//
+	// Note that systemd-repart always excludes the contents of a number of API file systems and temporary directories, namely
+	// /proc/, /sys/, /dev/, /tmp/, /run/, and /var/tmp/, as their contents are not expected to be part of a disk image. The directories
+	// themselves are still created (empty) in the new file system.
+	//
+	// When a root partition is populated, the contents below the mount points of any other partitions that are part of the same
+	// image are excluded too, so that data belonging to a separate partition is not duplicated into the root file system. For example,
+	// if an esp partition is part of the image, the contents of /boot/ and /efi/ are not copied into the root partition.
+	//
+	// To copy a directory that is excluded by the mount-point rule above, add an explicit CopyFiles= entry for it. For example,
+	// "CopyFiles=/boot:/boot" overrides the implicit exclusion and copies /boot/ into the root partition.
 	//
 	// Added in version 247.
 	CopyFiles systemdconf.Value
@@ -314,6 +384,30 @@ type RepartPartitionSection struct {
 	// Added in version 249.
 	MakeDirectories systemdconf.Value
 
+	// Takes one or more absolute paths, separated by whitespace, each declaring a directory to create within the new file system
+	// that is intended to be over-mounted by another file system. Behaviour is similar to MakeDirectories=, but the specified
+	// directories are created with an access mode of 0000 and the immutable file attribute (see chattr) set on them, if the file
+	// system supports it. This makes the directories unusable unless they are properly over-mounted, so that no files may accidentally
+	// be placed in them, for example if the file system that shall be mounted on them is missing. Missing parent directories are
+	// created like with MakeDirectories=, i.e. with an access mode of 0755. If a listed directory already exists (for example
+	// because it has been created via CopyFiles= or MakeDirectories=), it must be empty, and its access mode is adjusted. The
+	// mount nodes are created after all other directories, files and symlinks, hence a mount node must not contain any paths listed
+	// in CopyFiles=, MakeDirectories= or MakeSymlinks=. The root directory cannot be used as mount node, and mount nodes cannot
+	// be nested. This option may be used more than once.
+	//
+	// For example, a root file system might use "MakeMountNodes=/usr /home /srv" to create the mount points for the respective
+	// partitions.
+	//
+	// Note that the immutable attribute is only set if the file system is populated by mounting it, as it is not carried over by mkfs
+	// when the file system is populated from a staging directory. A staging directory is used if no loop device (or block device
+	// partition) is available for the target (for example with --offline=yes), for read-only file systems, and for btrfs file
+	// systems with Compression= set. Moreover, if the file system is populated from a staging directory and systemd-repart
+	// runs without the CAP_DAC_READ_SEARCH capability, the directories are created with an access mode of 0500 instead of 0000,
+	// as mkfs would otherwise be unable to read them.
+	//
+	// Added in version 263.
+	MakeMountNodes systemdconf.Value
+
 	// Takes one or more arguments, separated by whitespace, each declaring a symlink to create within the new file system. Each
 	// argument is a pair of symlink source and target paths, separated by a colon. This option may be used more than once to create
 	// multiple symlinks. When CopyFiles= and MakeSymlinks= are used together the former is applied first.
@@ -332,17 +426,18 @@ type RepartPartitionSection struct {
 	// the new file system. Each path may optionally be followed by a colon and a list of comma-separated subvolume flags. The following
 	// flags are understood:
 	//
-	//	+------+--------------------------------+
-	//	| FLAG |            PURPOSE             |
-	//	+------+--------------------------------+
-	//	| "ro" | Make this subvolume read-only. |
-	//	+------+--------------------------------+
+	// 	+-------------+--------------------------------------+
+	// 	|    FLAG     |               PURPOSE                |
+	// 	+-------------+--------------------------------------+
+	// 	| "ro"        | Make this subvolume read-only.       |
+	// 	| "nodatacow" | Disable data CoW for this subvolume. |
+	// 	+-------------+--------------------------------------+
 	//
 	// Note that this option does not create the directories themselves, that can be configured with MakeDirectories= and CopyFiles=.
 	//
 	// Note that this option only takes effect if the target filesystem supports subvolumes, such as btrfs.
 	//
-	// Note that this option is only supported in combination with --offline=yes since btrfs-progs 6.11 or newer.
+	// Note that this option is only supported in combination with --offline=yes since btrfs-progs 6.12 or newer.
 	//
 	// Added in version 255.
 	Subvolumes systemdconf.Value
@@ -352,10 +447,33 @@ type RepartPartitionSection struct {
 	//
 	// Note that this option only takes effect if the target filesystem supports subvolumes, such as btrfs.
 	//
-	// Note that this option is only supported in combination with --offline=yes since btrfs-progs 6.11 or newer.
+	// Note that this option is only supported in combination with --offline=yes since btrfs-progs 6.12 or newer.
 	//
 	// Added in version 256.
 	DefaultSubvolume systemdconf.Value
+
+	// Takes a path to a mountpoint. Its filesystem's backing device will be replaced with the newly created partition. This works
+	// only for btrfs filesystems. This option is ignored for already existing partitions.
+	//
+	// If after moving the filesystem, an error happens before the writing of the partition table is finished, there will be an
+	// attempt to move the filesystem back to its original device. But if that attempt also fails, the filesystem might be living
+	// on a partition that does not exist in the partition table and will be lost on reboot. This feature is intended to save initially
+	// volatile mounted filesystems into the new disk with no important data, like a live boot system. They might need to be recreated
+	// after a failure writing the partition table.
+	//
+	// This option is not compatible with --offline=yes.
+	//
+	// Added in version 261.
+	BlockDeviceReplace systemdconf.Value
+
+	// If an encrypted partition is created through Encrypt=, and it will stay activated after systemd-repart is done (using
+	// BlockDeviceReplace=), then the name of the device mapper volume created will use the name specified by VolumeName=.
+	//
+	// The value must be a valid filename. If not specified, it will default to the value of VolumeLabel= (which could be derived
+	// from Label=) if valid.
+	//
+	// Added in version 261.
+	VolumeName systemdconf.Value
 
 	// Takes one of "off", "key-file", "tpm2" and "key-file+tpm2" (alternatively, also accepts a boolean value, which is mapped
 	// to "off" when false, and "key-file" when true). Defaults to "off". If not "off" the partition will be formatted with a LUKS2
@@ -372,8 +490,74 @@ type RepartPartitionSection struct {
 	//
 	// This option has no effect if the partition already exists.
 	//
+	// This option may be combined with Verity=data in order to place the encrypted partition inside a dm-verity protection envelope,
+	// see the description of Verity= below.
+	//
 	// Added in version 247.
 	Encrypt systemdconf.Value
+
+	// Takes a boolean argument. The default is "no" if --discard=no is used for the invocation of systemd-repart or if Integrity=inline
+	// is set. It is "yes" otherwise.
+	//
+	// If set to "yes", when creating the LUKS2 superblock for the partition, the "allow-discards" activation flag will be set
+	// so that future activations will allow discards by default.
+	//
+	// This option has no effect if the partition already exists or if Encrypt=off is used.
+	//
+	// Added in version 261.
+	Discard systemdconf.Value
+
+	// Specifies the key derivation function (KDF) to use for LUKS2 encryption keyslots. Takes one of "argon2id", "pbkdf2",
+	// or "minimal". If not specified, the default is determined by the cryptsetup library (typically "argon2id"). This option
+	// has no effect if Encrypt= is "off".
+	//
+	// When set to "argon2id" or "pbkdf2", the specified KDF is used with parameters benchmarked by the cryptsetup library. When
+	// set to "minimal", PBKDF2 is used with SHA-512, 1000 iterations, and no benchmarking — this is appropriate for high-entropy
+	// keys (e.g. generated by a hardware key manager or sealed to a TPM) where the KDF only needs to satisfy the LUKS2 format requirement,
+	// not strengthen a weak passphrase.
+	//
+	// Note that Argon2-based KDFs may require significant memory (up to 1GB) during key derivation. In memory-constrained
+	// environments such as kdump with limited crashkernel memory, "minimal" or "pbkdf2" may be more appropriate. When Encrypt=
+	// includes "tpm2", the TPM2 keyslot always uses a minimal PBKDF2 configuration regardless of this setting.
+	//
+	// Added in version 261.
+	EncryptKDF systemdconf.Value
+
+	// Registers a custom LUKS2 token in the partition's LUKS2 header at provisioning time. This option may be specified more
+	// than once to register multiple tokens. Each invocation adds one token entry. Assigning the empty string clears all previously
+	// assigned tokens.
+	//
+	// The syntax is:
+	//
+	// 	EncryptAddToken=type[:source:value]
+	//
+	// The type field is mandatory and specifies the LUKS2 token type name (e.g. "tdx-kbs"). It must be a valid filename component
+	// (no "/", no "." or "..") and corresponds to the name of the token handler plugin installed as libcryptsetup-token-type.so.
+	//
+	// The optional source and value fields supply token-plugin-specific metadata as a JSON object. Two sources are supported:
+	//
+	// 	"file": The value is a path to a file containing a JSON object with the extra token metadata. Example:
+	//
+	// 		EncryptAddToken=tdx-kbs:file:/etc/repart/tdx-kbs-token.json
+	//
+	// 	Added in version 262.
+	// 	"data": The value is a Base64-encoded JSON object with the extra token metadata, suitable for embedding directly in the
+	// 	configuration file. Example:
+	//
+	// 		EncryptAddToken=tdx-kbs:data:eyJ0cnVzdGVlLmticy51cmwiOiJodHRwOi8va2JzLXNlcnZpY2U6ODA4MCJ9
+	//
+	// 	Added in version 262.
+	//
+	// The extra metadata object must not contain "type" or "keyslots" fields — these are always set by systemd-repart: "type"
+	// is taken from the type argument, and "keyslots" is set to the keyslot number created for this partition.
+	//
+	// This option is supported with all Encrypt= modes except "off". When used with "key-file+tpm2", the token is bound to the
+	// key-file keyslot. When used with "tpm2", the token is bound to the TPM2 keyslot.
+	//
+	// This option has no effect if the partition already exists.
+	//
+	// Added in version 262.
+	EncryptAddToken systemdconf.Value
 
 	// Takes one of "off", "data", "hash" or "signature". Defaults to "off". If set to "off" or "data", the partition is populated
 	// with content as specified by CopyBlocks= or CopyFiles=. If set to "hash", the partition will be populated with verity hashes
@@ -388,7 +572,14 @@ type RepartPartitionSection struct {
 	//
 	// This option has no effect if the partition already exists.
 	//
-	// Usage of this option in combination with Encrypt= is not supported.
+	// "data" may be combined with Encrypt=, in which case the partition is first encrypted with LUKS2 and the verity hash data
+	// is then generated from the resulting ciphertext, i.e. Verity is the outer protection envelope and LUKS2 the inner. Tools
+	// such as systemd-dissect will then set up the dm-verity device first, and open the LUKS2 volume on top of it, so that all encrypted
+	// data read is also authenticated via the verity root hash. Note that in this case the verity hashes necessarily cover freshly
+	// generated ciphertext, hence the root hash (and thus the default partition UUIDs derived from it) will change on every build,
+	// even if the plaintext contents are fully reproducible. Encrypt= may not be combined with "Verity=hash" or "Verity=signature".
+	// Since the ciphertext is only generated while the final image is built, Minimize= cannot be used for the hash partition of
+	// an encrypted data partition; use SizeMaxBytes= on the data partition to size the hash partition instead.
 	//
 	// For each unique VerityMatchKey= value, a single verity data partition ("Verity=data") and a single verity hash partition
 	// ("Verity=hash") must be defined.
@@ -432,9 +623,9 @@ type RepartPartitionSection struct {
 	Flags systemdconf.Value
 
 	// Configures the No-Auto, Read-Only and Grow-File-System partition flags (bit 63, 60 and 59) of the partition table entry,
-	// as defined by the Discoverable Partitions Specification. Only available for partition types supported by the specification.
-	// This option is a friendly way to set bits 63, 60 and 59 of the partition flags value without setting any of the other bits, and
-	// may be set via Flags= too, see above.
+	// as defined by the UAPI.2 Discoverable Partitions Specification. Only available for partition types supported by the
+	// specification. This option is a friendly way to set bits 63, 60 and 59 of the partition flags value without setting any of
+	// the other bits, and may be set via Flags= too, see above.
 	//
 	// If Flags= is used in conjunction with one or more of NoAuto=/ReadOnly=/GrowFileSystem= the latter control the value of
 	// the relevant flags, i.e. the high-level settings NoAuto=/ReadOnly=/GrowFileSystem= override the relevant bits of
@@ -456,9 +647,9 @@ type RepartPartitionSection struct {
 	NoAuto systemdconf.Value
 
 	// Configures the No-Auto, Read-Only and Grow-File-System partition flags (bit 63, 60 and 59) of the partition table entry,
-	// as defined by the Discoverable Partitions Specification. Only available for partition types supported by the specification.
-	// This option is a friendly way to set bits 63, 60 and 59 of the partition flags value without setting any of the other bits, and
-	// may be set via Flags= too, see above.
+	// as defined by the UAPI.2 Discoverable Partitions Specification. Only available for partition types supported by the
+	// specification. This option is a friendly way to set bits 63, 60 and 59 of the partition flags value without setting any of
+	// the other bits, and may be set via Flags= too, see above.
 	//
 	// If Flags= is used in conjunction with one or more of NoAuto=/ReadOnly=/GrowFileSystem= the latter control the value of
 	// the relevant flags, i.e. the high-level settings NoAuto=/ReadOnly=/GrowFileSystem= override the relevant bits of
@@ -480,9 +671,9 @@ type RepartPartitionSection struct {
 	ReadOnly systemdconf.Value
 
 	// Configures the No-Auto, Read-Only and Grow-File-System partition flags (bit 63, 60 and 59) of the partition table entry,
-	// as defined by the Discoverable Partitions Specification. Only available for partition types supported by the specification.
-	// This option is a friendly way to set bits 63, 60 and 59 of the partition flags value without setting any of the other bits, and
-	// may be set via Flags= too, see above.
+	// as defined by the UAPI.2 Discoverable Partitions Specification. Only available for partition types supported by the
+	// specification. This option is a friendly way to set bits 63, 60 and 59 of the partition flags value without setting any of
+	// the other bits, and may be set via Flags= too, see above.
 	//
 	// If Flags= is used in conjunction with one or more of NoAuto=/ReadOnly=/GrowFileSystem= the latter control the value of
 	// the relevant flags, i.e. the high-level settings NoAuto=/ReadOnly=/GrowFileSystem= override the relevant bits of
@@ -510,20 +701,33 @@ type RepartPartitionSection struct {
 	// Added in version 252.
 	SplitName systemdconf.Value
 
+	// Configures the suffix to append to the manifest file written for the partition when the --manifest option of systemd-repart
+	// is used. The manifest describes the file system tree the partition was populated with (via CopyFiles=, MakeDirectories=,
+	// MakeMountNodes=, MakeSymlinks=), in the UAPI.16 File Manifest format, i.e. what systemd-manifest would generate for
+	// the tree. Simple specifier expansion is supported, see below, the same specifiers as for SplitName= are understood. Defaults
+	// to "%t". To disable manifest generation for a partition, set ManifestName= to "-".
+	//
+	// Added in version 263.
+	ManifestName systemdconf.Value
+
 	// Takes one of "off", "best", and "guess" (alternatively, also accepts a boolean value, which is mapped to "off" when false,
 	// and "best" when true). Defaults to "off". If set to "best", the partition will have the minimal size required to store the
-	// sources configured with CopyFiles=. "best" is currently only supported for read-only filesystems. If set to "guess",
-	// the partition is created at least as big as required to store the sources configured with CopyFiles=. Note that unless the
-	// filesystem is a read-only filesystem, systemd-repart will have to populate the filesystem twice to guess the minimal
-	// required size, so enabling this option might slow down repart when populating large partitions.
+	// sources configured with CopyFiles=. "best" is currently only supported for read-only filesystems and btrfs. If set to
+	// "guess", the partition is created at least as big as required to store the sources configured with CopyFiles=. Note that
+	// unless the filesystem is a read-only filesystem or btrfs, systemd-repart will have to populate the filesystem twice to
+	// guess the minimal required size, so enabling this option might slow down repart when populating large partitions.
 	//
 	// Added in version 253.
 	Minimize systemdconf.Value
 
 	// Specifies where and how the partition should be mounted. Takes at least one and at most two fields separated with a colon
 	// (":"). The first field specifies where the partition should be mounted. The second field specifies extra mount options
-	// to append to the default mount options. These fields correspond to the second and fourth column of the fstab format. This
-	// setting may be specified multiple times to mount the partition multiple times. This can be used to add mounts for different
+	// to append to the default mount options. These fields correspond to the second and fourth column of the fstab format. As a
+	// colon is used for separating fields, each field needs to be quoted when it contains colons. E.g.
+	//
+	// 	MountPoint="/path/with:colon":"zstd:1,noatime,lazytime"
+	//
+	// This setting may be specified multiple times to mount the partition multiple times. This can be used to add mounts for different
 	// btrfs subvolumes located on the same btrfs partition.
 	//
 	// Note that this setting is only taken into account when --generate-fstab= is specified on the systemd-repart command line.
@@ -531,17 +735,60 @@ type RepartPartitionSection struct {
 	// Added in version 256.
 	MountPoint systemdconf.Value
 
-	// Specifies how the encrypted partition should be set up. Takes at least one and at most three fields separated with a colon
+	// Specifies how the encrypted partition should be set up. Takes at least one and at most four fields separated with a colon
 	// (":"). The first field specifies the encrypted volume name under /dev/mapper/. If not specified, "luks-UUID" will be
 	// used where "UUID" is the LUKS UUID. The second field specifies the keyfile to use following the same format as specified
-	// in crypttab. The third field specifies a comma-delimited list of crypttab options. These fields correspond to the first,
-	// third and fourth column of the crypttab format.
+	// in crypttab. The third field specifies a comma-delimited list of crypttab options. These three fields correspond to the
+	// first, third and fourth column of the crypttab format. The fourth field contains extra options, which are not directly
+	// reflected to crypttab options. Currently, the only supported extra option is fixate-volume-key. When specified, the
+	// volume key hash will be taken upon LUKS volume formatting and the result will be added to the list of crypttab options, i.e.
+	// fixate-volume-key=expected-hash will be added to the fourth column of the generated crypttab.
 	//
 	// Note that this setting is only taken into account when --generate-crypttab= is specified on the systemd-repart command
-	// line.
+	// line. As the crypttab with the expected hashes can only be generated after LUKS volumes are formatted, the crypttab itself
+	// cannot be put to the generated volume.
 	//
 	// Added in version 256.
 	EncryptedVolume systemdconf.Value
+
+	// Configures the list of PCRs to use for LUKS2 volumes configured with the Encrypt=tpm2 setting in partition files. This
+	// option take the same parameters as the similarly named options to systemd-cryptenroll and have the same effect on partitions
+	// where TPM2 enrollment is requested. This option will be overridden by the global --tpm2-pcrs= option.
+	//
+	// Added in version 259.
+	TPM2PCRs systemdconf.Value
+
+	// Configures the policy reference to bind the signed PCR policy to for LUKS2 volumes configured with the Encrypt=tpm2 setting
+	// in partition files. Takes the same parameter as the --tpm2-public-key-policyref= option of systemd-cryptenroll and
+	// has the same effect on partitions where TPM2 enrollment is requested. For example, set it to "initrd" to only allow unlocking
+	// the partition from the initrd, given the PCR signatures for that policy reference were created with --sign-initrd-pcrs
+	// of ukify. The setting has no effect if no PCR public key is used. This option will be overridden by the global --tpm2-public-key-policyref=
+	// option.
+	//
+	// Added in version 263.
+	TPM2PublicKeyPolicyRef systemdconf.Value
+
+	// Takes a file system path. This path must be absolute, otherwise the option is ignored. Configures the encryption key to
+	// use when setting up LUKS2 volumes configured with the Encrypt=key-file setting in partition files. Please refer to the
+	// documentation of --key-file= for more details. This option will be overridden by the global --key-file= option.
+	//
+	// Added in version 259.
+	KeyFile systemdconf.Value
+
+	// Enable integrity checking for the partition. Currently, the only supported option is Integrity=inline which enables
+	// authenticated disk encryption for LUKS2 devices. The option requires Encrypt= setting and can only be used in online image
+	// build. Defaults to "off", i.e. integrity protection is disabled.
+	//
+	// Note: authenticated disk encryption is considered EXPERIMENTAL by cryptsetup.
+	//
+	// Added in version 260.
+	Integrity systemdconf.Value
+
+	// Specify the integrity algorithm to be used for integrity verification. For Integrity=inline the supported values are:
+	// "hmac-sha1", "hmac-sha256"(default), and "hmac-sha512".
+	//
+	// Added in version 260.
+	IntegrityAlgorithm systemdconf.Value
 
 	// Specifies the compression algorithm to use for the filesystem configured with Format=. Takes a single argument specifying
 	// the compression algorithm.
@@ -549,13 +796,14 @@ type RepartPartitionSection struct {
 	// Note that this setting is only taken into account when the filesystem configured with Format= supports compression ( btrfs,
 	// squashfs, erofs). Here's an incomplete list of compression algorithms supported by the filesystems known to systemd-repart:
 	//
-	//	+-------------+--------------------------------+---------------+
-	//	| FILE SYSTEM |     COMPRESSION ALGORITHMS     | DOCUMENTATION |
-	//	+-------------+--------------------------------+---------------+
-	//	| squashfs    | gzip, lzo, lz4, xz, zstd, lzma | mksquashfs    |
-	//	| erofs       | lz4, lz4hc, lzma, deflate,     | mkfs.erofs    |
-	//	|             | libdeflate, zstd               |               |
-	//	+-------------+--------------------------------+---------------+
+	// 	+-------------+--------------------------------+---------------+
+	// 	| FILE SYSTEM |     COMPRESSION ALGORITHMS     | DOCUMENTATION |
+	// 	+-------------+--------------------------------+---------------+
+	// 	| squashfs    | gzip, lzo, lz4, xz, zstd, lzma | mksquashfs    |
+	// 	| erofs       | lz4, lz4hc, lzma, deflate,     | mkfs.erofs    |
+	// 	|             | libdeflate, zstd               |               |
+	// 	| btrfs       | zlib, lzo, zstd                | mkfs.btrfs    |
+	// 	+-------------+--------------------------------+---------------+
 	//
 	// Added in version 257.
 	Compression systemdconf.Value
@@ -586,7 +834,7 @@ type RepartPartitionSection struct {
 	// set these settings either. A definition cannot simultaneously be a supplement and act as a target for some other supplement
 	// definition. A target cannot have more than one supplement partition associated with it.
 	//
-	// For example, distributions can use this to implement $BOOT as defined in the Boot Loader Specification. Distributions
+	// For example, distributions can use this to implement $BOOT as defined in the UAPI.1 Boot Loader Specification. Distributions
 	// may prefer to use the ESP as $BOOT whenever possible, but to adhere to the spec XBOOTLDR must sometimes be used instead. So,
 	// they should create two definitions: the first defining an ESP big enough to hold just the bootloader, and a second for the
 	// XBOOTLDR that's sufficiently large to hold kernels and configured as a supplement for the ESP. Whenever possible, systemd-repart
@@ -604,4 +852,36 @@ type RepartPartitionSection struct {
 	//
 	// Added in version 257.
 	SupplementFor systemdconf.Value
+
+	// Takes a boolean argument. If enabled will set the user.validatefs.gpt_label, user.validatefs.gpt_type_uuid and user.validatefs.mount_point
+	// extended attributes on the root inode of the formatted file system to the partition labels, partition type UUIDs and the
+	// intended mount point for the file system. Defaults to on if Format= is used and the specified argument is neither "swap"
+	// nor "vfat".
+	//
+	// These extended attributes are read by systemd-validatefs@.service and may encode constraints on mounted file systems
+	// that must be fulfilled for the system to successfully boot. This is particular important in systemd-gpt-auto-generator
+	// scenarios, which puts together the mount hierarchy from untrusted data from the GPT partition table. As these extended
+	// attributes are stored inside the file system, they are typically authenticated as part of the file system (assuming it
+	// is contained in protected volume; i.e. LUKS or dm-verity), and hence may be used to securely validate the matching partition
+	// table fields. The same constraints are also enforced when the partitions are mounted as part of a disk image, for example
+	// via systemd-dissect or systemd-nspawn. Note that this means that a file system generated with this option enabled cannot
+	// be used as bare file system image without partition table anymore, since its GPT constraints cannot be fulfilled then.
+	//
+	// Added in version 258.
+	AddValidateFS systemdconf.Value
+
+	// Controls the sector size for any file system, LUKS volume or Verity volume formatted on this partition. Expects a power
+	// of 2 as value, and must be equal or larger than 512. Typically it's recommended to set the file system sector size to 4096,
+	// even on 512 sector disks (and in particular for images that are only ever intended to be stored as file on disks), in order
+	// to optimize performance. However, for compatibility with foreign operating systems or firmware it might be advisable
+	// to use the native sector size of the backing disk.
+	//
+	// If unspecified and operating on a block device, defaults to the native sector size of the device. If unspecified and operating
+	// on a disk image file defaults to 4096.
+	//
+	// Regardless of what is configured here, or which default is picked, the file system sector size is always increased to be
+	// equal or larger than the disk sector size.
+	//
+	// Added in version 258.
+	FileSystemSectorSize systemdconf.Value
 }

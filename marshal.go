@@ -8,14 +8,14 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/sergeymakinen/go-systemdconf/v3/ast"
+	"github.com/sergeymakinen/go-systemdconf/v4/ast"
 )
 
 var (
-	durationType  = reflect.TypeOf((*time.Duration)(nil)).Elem()
-	marshalerType = reflect.TypeOf((*Marshaler)(nil)).Elem()
-	fileType      = reflect.TypeOf((*File)(nil)).Elem()
-	sectionType   = reflect.TypeOf((*Section)(nil)).Elem()
+	durationType  = reflect.TypeFor[time.Duration]()
+	marshalerType = reflect.TypeFor[Marshaler]()
+	fileType      = reflect.TypeFor[File]()
+	sectionType   = reflect.TypeFor[Section]()
 )
 
 // Marshaler is the interface implemented by types that can marshal themselves into a systemd Value.
@@ -34,6 +34,8 @@ type FieldError struct {
 func (e *FieldError) Error() string {
 	return fmt.Sprintf("failed to convert struct field %s.%s of type %s: %s", e.Struct, e.Field, e.Type, e.Err)
 }
+
+func (e *FieldError) Unwrap() error { return e.Err }
 
 // Marshal encodes the systemd configuration file of v.
 //
@@ -62,6 +64,9 @@ func (e *FieldError) Error() string {
 //   - time.Duration
 //   - slice of time.Durations
 //   - pointer to type above
+//
+// Marshal ensures that a value is always addressable (by copying it if necessary),
+// so that a MarshalSystemd method with a pointer receiver is always called.
 //
 // The marshalling of each struct field can be customized by the format string
 // stored under the "systemd" key in the struct field's tag.
@@ -192,8 +197,8 @@ func marshalSection(field *fieldInfo, v reflect.Value) (*ast.Section, error) {
 
 func marshalEntries(field *fieldInfo, v reflect.Value) ([]*ast.Entry, error) {
 	ft := indirectType(field.typ)
-	if v.CanInterface() && ft.Implements(marshalerType) {
-		value, err := v.Interface().(Marshaler).MarshalSystemd()
+	if m, ok := asMarshaler(v); ok {
+		value, err := m.MarshalSystemd()
 		if err != nil {
 			return nil, &FieldError{
 				Struct: field.strct,
@@ -274,6 +279,19 @@ func marshalEntries(field *fieldInfo, v reflect.Value) ([]*ast.Entry, error) {
 	}
 }
 
+func asMarshaler(v reflect.Value) (Marshaler, bool) {
+	if !v.CanInterface() || !reflect.PointerTo(v.Type()).Implements(marshalerType) {
+		return nil, false
+	}
+
+	if !v.CanAddr() {
+		p := reflect.New(v.Type())
+		p.Elem().Set(v)
+		v = p.Elem()
+	}
+	return v.Addr().Interface().(Marshaler), true
+}
+
 func indirect(v reflect.Value) reflect.Value {
 	for {
 		if !v.IsValid() {
@@ -281,7 +299,7 @@ func indirect(v reflect.Value) reflect.Value {
 		}
 		typ := v.Type()
 		switch typ.Kind() {
-		case reflect.Interface, reflect.Ptr:
+		case reflect.Interface, reflect.Pointer:
 			if v.IsNil() {
 				return reflect.Value{}
 			}
@@ -295,7 +313,7 @@ func indirect(v reflect.Value) reflect.Value {
 func indirectType(typ reflect.Type) reflect.Type {
 	for {
 		switch typ.Kind() {
-		case reflect.Ptr:
+		case reflect.Pointer:
 			typ = typ.Elem()
 		default:
 			return typ

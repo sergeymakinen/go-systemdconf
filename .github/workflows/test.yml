@@ -3,10 +3,14 @@ on:
     branches:
       - '**'
   pull_request:
+  workflow_call:
 name: Test
 jobs:
   test:
     name: Test
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -17,7 +21,7 @@ jobs:
           - ubuntu-latest
     runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout code
+      - name: Check out code
         uses: actions/checkout@v7
       - name: Install Go
         uses: actions/setup-go@v7
@@ -27,3 +31,5 @@ jobs:
         run: go test -coverprofile=coverage.txt -covermode=atomic ./...
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true

@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // IocostFile represents iocost.conf — Configuration files for the iocost solution manager
 // (see https://www.freedesktop.org/software/systemd/man/iocost.conf.html for details).

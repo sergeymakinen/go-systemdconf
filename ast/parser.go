@@ -12,6 +12,8 @@ import (
 var (
 	ErrLineTooLong             = errors.New("line too long")
 	ErrContinuationLineTooLong = errors.New("continuation line too long")
+	ErrMissingBracket          = errors.New("missing ] in section header")
+	ErrInvalidSectionName      = errors.New("invalid section name")
 	ErrMissingSection          = errors.New("entry outside of section")
 	ErrMissingEqual            = errors.New("missing =")
 	ErrMissingKey              = errors.New("missing key name before =")
@@ -21,6 +23,7 @@ const (
 	maxLineLength   = 1024 * 1024
 	whitespaceChars = " \t\n\r"
 	commentChars    = ";#"
+	bom             = "\ufeff"
 )
 
 // Parse parses a systemd configuration file and returns its File node.
@@ -28,6 +31,9 @@ const (
 // Parse uses a systemd config file parser which conforms systemd.syntax
 // and follows conventions defined by a default C parser
 // (see https://github.com/systemd/systemd/blob/main/src/shared/conf-parser.c for details).
+//
+// Like systemd, Parse skips lines outside of a section and lines without a key name or =.
+// Their errors are reported in File.LineErrors.
 func Parse(r io.Reader) (*File, error) {
 	p := &parser{r: bufio.NewReader(r)}
 	if err := p.parse(); err != nil {
@@ -54,7 +60,7 @@ func (p *parser) parse() error {
 	}
 	p.section = nil
 	var (
-		eof                              bool
+		eof, bomSeen                     bool
 		continuation                     bytes.Buffer
 		continuationPos, continuationEnd Position
 		continuationComments             []*Comment
@@ -67,18 +73,18 @@ func (p *parser) parse() error {
 			}
 			eof = true
 		}
-		if len(s) == 0 {
+		if len(s) == 0 && (eof || continuation.Len() == 0) {
 			continue
 		}
-		if len(s) > maxLineLength {
-			return &ParseError{
-				Err: ErrLineTooLong,
-				Pos: end,
+		// It may sound funny, but it's like systemd: one BOM per file is skipped, at start of any line.
+		if !bomSeen {
+			if s, bomSeen = strings.CutPrefix(s, bom); bomSeen {
+				begin.Offset += len(bom)
+				begin.Column++
 			}
 		}
-		s = p.trimLeft(s, &begin)
-		if strings.IndexAny(s, commentChars) == 0 {
-			s = p.trimRight(s, &end)
+		if strings.IndexAny(strings.TrimLeft(s, whitespaceChars), commentChars) == 0 {
+			s = p.trimRight(p.trimLeft(s, &begin), &end)
 			n := &Comment{
 				Text: s,
 				pos:  begin,
@@ -101,19 +107,26 @@ func (p *parser) parse() error {
 				Pos: end,
 			}
 		}
-		if strings.HasSuffix(s, "\\") {
+		if hasTrailingUnescapedBackslash(s) {
 			if continuation.Len() == 0 {
 				continuationPos = begin
 			}
-			continuationEnd = end
-			continuation.WriteString(s[:len(s)-1])
-			continuation.WriteString(" ")
+			s = s[:len(s)-1] + " "
+			continuation.WriteString(s)
+			if p.trimRight(s, &end) != "" {
+				continuationEnd = end
+			}
 			continue
 		} else if continuation.Len() > 0 {
+			blank := strings.Trim(s, whitespaceChars) == ""
 			continuation.WriteString(s)
 			s = continuation.String()
 			continuation.Reset()
 			begin = continuationPos
+			if blank {
+				s = strings.TrimRight(s, whitespaceChars)
+				end = continuationEnd
+			}
 		}
 		if err := p.parseLine(s, begin, end); err != nil {
 			return err
@@ -126,7 +139,7 @@ func (p *parser) parse() error {
 		}
 	}
 	if continuation.Len() > 0 {
-		if err := p.parseLine(continuation.String(), continuationPos, continuationEnd); err != nil {
+		if err := p.parseLine(strings.TrimRight(continuation.String(), whitespaceChars), continuationPos, continuationEnd); err != nil {
 			return err
 		}
 	}
@@ -135,29 +148,27 @@ func (p *parser) parse() error {
 }
 
 func (p *parser) parseLine(s string, pos, end Position) error {
+	s = p.trimRight(p.trimLeft(s, &pos), &end)
 	if len(s) == 0 {
 		return nil
 	}
-	if strings.HasPrefix(s, ".include") {
-		path := strings.TrimLeft(strings.TrimPrefix(s, ".include"), whitespaceChars)
-		if path != "" {
-			path = p.trimRight(path, &end)
-			n := &Include{
-				Path: path,
-				pos:  pos,
-				end:  end,
+	if strings.HasPrefix(s, "[") {
+		if !strings.HasSuffix(s, "]") {
+			return &ParseError{
+				Err: ErrMissingBracket,
+				Pos: end,
 			}
-			if p.section != nil {
-				p.section.Children = append(p.section.Children, n)
-			} else {
-				p.file.Children = append(p.file.Children, n)
-			}
-			return nil
 		}
-	}
-	if strings.HasPrefix(s, "[") && strings.HasSuffix(s, "]") {
+		name := s[1 : len(s)-1]
+		if !isValidSectionName(name) {
+			return &ParseError{
+				Err: ErrInvalidSectionName,
+				Pos: end,
+			}
+		}
+
 		p.section = &Section{
-			Name: s[1 : len(s)-1],
+			Name: name,
 			pos:  pos,
 			end:  end,
 		}
@@ -165,24 +176,17 @@ func (p *parser) parseLine(s string, pos, end Position) error {
 		return nil
 	}
 	if p.section == nil {
-		return &ParseError{
-			Err: ErrMissingSection,
-			Pos: end,
-		}
+		p.addLineError(ErrMissingSection, end)
+		return nil
 	}
-	s = p.trimRight(p.trimLeft(s, &pos), &end)
 	parts := strings.SplitN(s, "=", 2)
 	if len(parts) == 1 {
-		return &ParseError{
-			Err: ErrMissingEqual,
-			Pos: end,
-		}
+		p.addLineError(ErrMissingEqual, end)
+		return nil
 	}
 	if len(parts[0]) == 0 {
-		return &ParseError{
-			Err: ErrMissingKey,
-			Pos: end,
-		}
+		p.addLineError(ErrMissingKey, end)
+		return nil
 	}
 	p.section.Children = append(p.section.Children, &Entry{
 		Key:   strings.TrimRight(parts[0], whitespaceChars),
@@ -191,6 +195,13 @@ func (p *parser) parseLine(s string, pos, end Position) error {
 		end:   end,
 	})
 	return nil
+}
+
+func (p *parser) addLineError(err error, pos Position) {
+	p.file.LineErrors = append(p.file.LineErrors, &ParseError{
+		Err: err,
+		Pos: pos,
+	})
 }
 
 // readLine reads a next line until it meets \n\r\0 in every combination (\0 must be last).
@@ -208,7 +219,7 @@ func (p *parser) readLine() (s string, pos, end Position, err error) {
 	)
 	metEOL := map[rune]bool{}
 	unread := func() {
-		p.r.UnreadRune()
+		_ = p.r.UnreadRune()
 		p.pos.Offset -= size
 		p.pos.Column--
 		if prevEnd != nil {
@@ -255,6 +266,13 @@ func (p *parser) readLine() (s string, pos, end Position, err error) {
 				end = p.pos
 				p.pos.Column++
 				p.buf.WriteRune(r)
+				if p.buf.Len() > maxLineLength {
+					err = &ParseError{
+						Err: ErrLineTooLong,
+						Pos: end,
+					}
+					return
+				}
 			}
 		}
 		p.pos.Offset += size
@@ -289,4 +307,15 @@ func (p *parser) trimRight(s string, end *Position) string {
 		i -= w
 	}
 	return s[:i]
+}
+
+func hasTrailingUnescapedBackslash(s string) bool {
+	return (len(s)-len(strings.TrimRight(s, "\\")))%2 != 0
+}
+
+// isValidSectionName follows string_is_safe from systemd.
+func isValidSectionName(s string) bool {
+	return s != "" && !strings.ContainsAny(s, `\"'*?[`) && !strings.ContainsFunc(s, func(r rune) bool {
+		return r < ' ' || r == 0x7f
+	})
 }

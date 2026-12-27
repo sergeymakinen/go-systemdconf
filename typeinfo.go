@@ -33,7 +33,7 @@ func getRawTypeInfo(t reflect.Type) *typeInfo {
 		}
 		if sf.Anonymous {
 			st := sf.Type
-			if st.Kind() == reflect.Ptr {
+			if st.Kind() == reflect.Pointer {
 				st = st.Elem()
 			}
 			info.embeds = append(info.embeds, &fieldInfo{
@@ -108,14 +108,11 @@ func (t *typeInfo) Less(i, j int) bool {
 		return t.fields[i].tag
 	}
 	for k, v := range t.fields[i].idx {
-		if k >= len(t.fields[j].idx) {
-			return false
-		}
 		if v != t.fields[j].idx[k] {
 			return v < t.fields[j].idx[k]
 		}
 	}
-	return len(t.fields[i].idx) < len(t.fields[j].idx)
+	return false
 }
 
 func (t *typeInfo) Swap(i, j int) {

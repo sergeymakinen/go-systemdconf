@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package unit
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // ScopeFile represents systemd.scope — Scope unit configuration
 // (see https://www.freedesktop.org/software/systemd/man/systemd.scope.html for details).
@@ -27,9 +27,11 @@ type ScopeSection struct {
 	// to terminate services earlier, before the kernel would have to act.
 	//
 	// This setting takes one of continue, stop or kill. If set to continue and a process in the unit is killed by the OOM killer, this
-	// is logged but the unit continues running. If set to stop the event is logged but the unit is terminated cleanly by the service
-	// manager. If set to kill and one of the unit's processes is killed by the OOM killer the kernel is instructed to kill all remaining
-	// processes of the unit too, by setting the memory.oom.group attribute to 1; also see kernel page Control Group v2.
+	// is logged but the unit continues running. If set to stop the event is logged and the unit's processes are terminated cleanly
+	// by the service manager. If set to kill and one of the unit's processes is killed by the OOM killer the kernel is instructed
+	// to kill all remaining processes of the unit too, by setting the memory.oom.group attribute to 1; also see kernel page Control
+	// Group v2. In case of both stop and kill, the service ultimately ends up in the oom-kill failed state after which Restart=
+	// may apply.
 	//
 	// Defaults to the setting DefaultOOMPolicy= in systemd-system.conf is set to, except for units where Delegate= is turned
 	// on, where it defaults to continue.

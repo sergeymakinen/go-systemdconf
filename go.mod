@@ -1,4 +1,4 @@
-module github.com/sergeymakinen/go-systemdconf/v3
+module github.com/sergeymakinen/go-systemdconf/v4
 
 go 1.22.0
 

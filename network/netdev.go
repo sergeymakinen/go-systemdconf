@@ -1,45 +1,46 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package network
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // NetdevFile represents systemd.netdev — Virtual Network Device configuration
 // (see https://www.freedesktop.org/software/systemd/man/systemd.netdev.html for details).
 type NetdevFile struct {
 	systemdconf.File
 
-	Match                     NetdevMatchSection                     // a virtual network device
-	NetDev                    NetdevNetDevSection                    // [NetDev] section
-	Bridge                    NetdevBridgeSection                    // [Bridge] section, which only applies to netdevs of kind "bridge"
-	VLAN                      NetdevVLANSection                      // [VLAN] section, which only applies to netdevs of kind "vlan"
-	MACVLAN                   NetdevMACVLANSection                   // [MACVLAN] section, which only applies to netdevs of kind "macvlan"
-	MACVTAP                   NetdevMACVTAPSection                   // [MACVTAP] section, which only applies to netdevs of kind "macvtap"
-	IPVLAN                    NetdevIPVLANSection                    // [IPVLAN] section, which only applies to netdevs of kind "ipvlan"
-	IPVTAP                    NetdevIPVTAPSection                    // [IPVTAP] section, which only applies to netdevs of kind "ipvtap"
-	VXLAN                     NetdevVXLANSection                     // [VXLAN] section, which only applies to netdevs of kind "vxlan"
-	GENEVE                    NetdevGENEVESection                    // [GENEVE] section, which only applies to netdevs of kind "geneve"
-	BareUDP                   NetdevBareUDPSection                   // [BareUDP] section, which only applies to netdevs of kind "bareudp"
-	L2TP                      NetdevL2TPSection                      // [L2TP] section, which only applies to netdevs of kind "l2tp"
-	L2TPSession               NetdevL2TPSessionSection               // [L2TPSession] section, which only applies to netdevs of kind "l2tp"
-	MACsec                    NetdevMACsecSection                    // [MACsec] section, which only applies to network devices of kind "macsec"
-	MACsecReceiveChannel      NetdevMACsecReceiveChannelSection      // [MACsecReceiveChannel] section, which only applies to network devices of kind "macsec"
-	MACsecTransmitAssociation NetdevMACsecTransmitAssociationSection // [MACsecTransmitAssociation] section, which only applies to network devices of kind "macsec"
-	MACsecReceiveAssociation  NetdevMACsecReceiveAssociationSection  // [MACsecReceiveAssociation] section, which only applies to network devices of kind "macsec"
-	Tunnel                    NetdevTunnelSection                    // [Tunnel] section, which only applies to netdevs of kind "ipip", "sit", "gre", "gretap", "ip6gre", "ip6gretap", "vti", "vti6", "ip6tnl", and "erspan"
-	FooOverUDP                NetdevFooOverUDPSection                // [FooOverUDP] section, which only applies to netdevs of kind "fou"
-	Peer                      NetdevPeerSection                      // [Peer] section, which only applies to netdevs of kind "veth"
-	VXCAN                     NetdevVXCANSection                     // [VXCAN] section, which only applies to netdevs of kind "vxcan"
-	Tun                       NetdevTunSection                       // [Tun] section, which only applies to netdevs of kind "tun"
-	Tap                       NetdevTapSection                       // [Tap] section, which only applies to netdevs of kind "tap"
-	WireGuard                 NetdevWireGuardSection                 // [WireGuard] section
-	WireGuardPeer             []NetdevWireGuardPeerSection           // [WireGuardPeer] section
-	Bond                      NetdevBondSection                      // [Bond] section
-	Xfrm                      NetdevXfrmSection                      // [Xfrm] section
-	VRF                       NetdevVRFSection                       // [VRF] section, which only applies to netdevs of kind "vrf"
-	BatmanAdvanced            NetdevBatmanAdvancedSection            // [BatmanAdvanced] section, which only applies to netdevs of kind "batadv"
-	IPoIB                     NetdevIPoIBSection                     // [IPoIB] section, which only applies to netdevs of kind "ipoib"
-	WLAN                      NetdevWLANSection                      // [WLAN] section, which only applies to WLAN interfaces
+	Match                     NetdevMatchSection                       // a virtual network device
+	NetDev                    NetdevNetDevSection                      // [NetDev] section
+	Bridge                    NetdevBridgeSection                      // [Bridge] section, which only applies to netdevs of kind "bridge"
+	VLAN                      NetdevVLANSection                        // [VLAN] section, which only applies to netdevs of kind "vlan"
+	MACVLAN                   NetdevMACVLANSection                     // [MACVLAN] section, which only applies to netdevs of kind "macvlan"
+	MACVTAP                   NetdevMACVTAPSection                     // [MACVTAP] section, which only applies to netdevs of kind "macvtap"
+	IPVLAN                    NetdevIPVLANSection                      // [IPVLAN] section, which only applies to netdevs of kind "ipvlan"
+	IPVTAP                    NetdevIPVTAPSection                      // [IPVTAP] section, which only applies to netdevs of kind "ipvtap"
+	VXLAN                     NetdevVXLANSection                       // [VXLAN] section, which only applies to netdevs of kind "vxlan"
+	GENEVE                    NetdevGENEVESection                      // [GENEVE] section, which only applies to netdevs of kind "geneve"
+	HSR                       NetdevHSRSection                         // [HSR] section, which only applies to netdevs of kind "hsr"
+	BareUDP                   NetdevBareUDPSection                     // [BareUDP] section, which only applies to netdevs of kind "bareudp"
+	L2TP                      NetdevL2TPSection                        // [L2TP] section, which only applies to netdevs of kind "l2tp"
+	L2TPSession               []NetdevL2TPSessionSection               // [L2TPSession] section, which only applies to netdevs of kind "l2tp"
+	MACsec                    NetdevMACsecSection                      // [MACsec] section, which only applies to network devices of kind "macsec"
+	MACsecReceiveChannel      []NetdevMACsecReceiveChannelSection      // [MACsecReceiveChannel] section, which only applies to network devices of kind "macsec"
+	MACsecTransmitAssociation []NetdevMACsecTransmitAssociationSection // [MACsecTransmitAssociation] section, which only applies to network devices of kind "macsec"
+	MACsecReceiveAssociation  []NetdevMACsecReceiveAssociationSection  // [MACsecReceiveAssociation] section, which only applies to network devices of kind "macsec"
+	Tunnel                    NetdevTunnelSection                      // [Tunnel] section, which only applies to netdevs of kind "ipip", "sit", "gre", "gretap", "ip6gre", "ip6gretap", "vti", "vti6", "ip6tnl", and "erspan"
+	FooOverUDP                NetdevFooOverUDPSection                  // [FooOverUDP] section, which only applies to netdevs of kind "fou"
+	Peer                      NetdevPeerSection                        // [Peer] section, which only applies to netdevs of kind "veth"
+	VXCAN                     NetdevVXCANSection                       // [VXCAN] section, which only applies to netdevs of kind "vxcan"
+	Tun                       NetdevTunSection                         // [Tun] section, which only applies to netdevs of kind "tun"
+	Tap                       NetdevTapSection                         // [Tap] section, which only applies to netdevs of kind "tap"
+	WireGuard                 NetdevWireGuardSection                   // [WireGuard] section
+	WireGuardPeer             []NetdevWireGuardPeerSection             // [WireGuardPeer] section
+	Bond                      NetdevBondSection                        // [Bond] section
+	Xfrm                      NetdevXfrmSection                        // [Xfrm] section
+	VRF                       NetdevVRFSection                         // [VRF] section, which only applies to netdevs of kind "vrf"
+	BatmanAdvanced            NetdevBatmanAdvancedSection              // [BatmanAdvanced] section, which only applies to netdevs of kind "batadv"
+	IPoIB                     NetdevIPoIBSection                       // [IPoIB] section, which only applies to netdevs of kind "ipoib"
+	WLAN                      NetdevWLANSection                        // [WLAN] section, which only applies to WLAN interfaces
 }
 
 // NetdevMatchSection represents a virtual network device
@@ -75,6 +76,13 @@ type NetdevMatchSection struct {
 	// Added in version 237.
 	KernelVersion systemdconf.Value
 
+	// Checks whether a software version matches a certain expression. See ConditionVersion= in systemd.unit for details.
+	// When prefixed with an exclamation mark ("!"), the result is negated. If an empty string is assigned, the previously assigned
+	// value is cleared.
+	//
+	// Added in version 258.
+	Version systemdconf.Value
+
 	// Checks whether the specified credential was passed to the systemd-udevd.service service. See System and Service Credentials
 	// for details. When prefixed with an exclamation mark ("!"), the result is negated. If an empty string is assigned, the previously
 	// assigned value is cleared.
@@ -95,6 +103,13 @@ type NetdevMatchSection struct {
 	//
 	// Added in version 249.
 	Firmware systemdconf.Value
+
+	// Matches against the tags assigned to the local machine. See ConditionMachineTag= in systemd.unit for details. When prefixed
+	// with an exclamation mark ("!"), the result is negated. If an empty string is assigned, the previously assigned value is
+	// cleared.
+	//
+	// Added in version 262.
+	MachineTag systemdconf.Value
 }
 
 // NetdevNetDevSection represents [NetDev] section
@@ -232,6 +247,12 @@ type NetdevBridgeSection struct {
 	//
 	// Added in version 257.
 	FDBMaxLearned systemdconf.Value
+
+	// Takes a boolean. This enables learning source addresses from link local frames. When unset, the kernel's default will
+	// be used.
+	//
+	// Added in version 258.
+	LinkLocalLearning systemdconf.Value
 }
 
 // NetdevVLANSection represents [VLAN] section, which only applies to netdevs of kind "vlan"
@@ -395,7 +416,8 @@ type NetdevIPVTAPSection struct {
 type NetdevVXLANSection struct {
 	systemdconf.Section
 
-	// The VXLAN Network Identifier (or VXLAN Segment ID). Takes a number in the range 1…16777215.
+	// The VXLAN Network Identifier (or VXLAN Segment ID). Takes a number in the range 1…16777215. Ignored if External= is set
+	// to true.
 	//
 	// Added in version 243.
 	VNI systemdconf.Value
@@ -498,9 +520,7 @@ type NetdevVXLANSection struct {
 
 	// Takes a boolean. When true, Generic Protocol Extension extends the existing VXLAN protocol to provide protocol typing,
 	// OAM, and versioning capabilities. For details about the VXLAN GPE Header, see the  Generic Protocol Extension for VXLAN
-	//
-	//	document. If destination port is not specified and Generic Protocol Extension is set, the default port of 4790 is used.
-	//
+	//  document. If destination port is not specified and Generic Protocol Extension is set, the default port of 4790 is used.
 	// Defaults to false.
 	//
 	// Added in version 243.
@@ -535,6 +555,18 @@ type NetdevVXLANSection struct {
 	//
 	// Added in version 247.
 	Independent systemdconf.Value
+
+	// Takes a boolean. When true, the vxlan interface is externally controlled, for example by an EVPN control plane. Defaults
+	// to false.
+	//
+	// Added in version 258.
+	External systemdconf.Value
+
+	// Takes a boolean. When true, the interface is capable of filtering VNI filtering. Ignored if External= is set to false. Defaults
+	// to false.
+	//
+	// Added in version 258.
+	VNIFilter systemdconf.Value
 }
 
 // NetdevGENEVESection represents [GENEVE] section, which only applies to netdevs of kind "geneve"
@@ -600,6 +632,41 @@ type NetdevGENEVESection struct {
 	InheritInnerProtocol systemdconf.Value
 }
 
+// NetdevHSRSection represents [HSR] section, which only applies to netdevs of kind "hsr"
+// (see https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BHSR%5D%20Section%20Options for details).
+type NetdevHSRSection struct {
+	systemdconf.Section
+
+	// Specifies the underlying interfaces. This field is mandatory and must contain exactly two interface names separated
+	// by space. This option can be specified multiples times, hence the two cases below have the same result:
+	//
+	// 	Ports=eth1 eth2
+	//
+	// 	Ports=eth1 Ports=eth2
+	//
+	// All the previous assignments are cleared when an empty string is specified.
+	//
+	// Added in version 258.
+	Ports systemdconf.Value
+
+	// Specifies the protocol used by the interface. Takes one of "hsr" or "prp". Defaults to "hsr".
+	//
+	// Both protocols work by sending two copies of every outgoing frame, one for each of the two ports. The destination node receives
+	// the two frames and keeps only the first one. If a link fails, only one of the two frames is received. HSR uses a ring topology
+	// where the two outgoing frames are sent in opposite directions in the ring. PRP doesn't need a specific topology, but it requires
+	// two completely redundant networks attached to the two ports.
+	//
+	// Added in version 258.
+	Protocol systemdconf.Value
+
+	// Specifies the last byte of the destination MAC address of supervision frames. Takes a number between 0 and 255. Defaults
+	// to 0. Supervision frames are used by the HSR and the PRP protocols to monitor the integrity of the network and the presence
+	// of nodes. The first 5 bytes of the destination MAC are always 01:15:4E:00:01 while the last byte is configurable.
+	//
+	// Added in version 258.
+	Supervision systemdconf.Value
+}
+
 // NetdevBareUDPSection represents [BareUDP] section, which only applies to netdevs of kind "bareudp"
 // (see https://www.freedesktop.org/software/systemd/man/systemd.netdev.html#%5BBareUDP%5D%20Section%20Options for details).
 type NetdevBareUDPSection struct {
@@ -626,7 +693,7 @@ type NetdevBareUDPSection struct {
 type NetdevL2TPSection struct {
 	systemdconf.Section
 
-	// Specifies the tunnel identifier. Takes an number in the range 1…4294967295. The value used must match the "PeerTunnelId="
+	// Specifies the tunnel identifier. Takes a number in the range 1…4294967295. The value used must match the "PeerTunnelId="
 	// value being used at the peer. This setting is compulsory.
 	//
 	// Added in version 242.
@@ -677,12 +744,12 @@ type NetdevL2TPSection struct {
 	// Takes a boolean. When true, skip UDP checksum calculation for transmitted packets over IPv6.
 	//
 	// Added in version 242.
-	UDP6ZeroChecksumTx systemdconf.Value
+	UDP6ChecksumTx systemdconf.Value
 
 	// Takes a boolean. When true, allows incoming UDP packets over IPv6 with zero checksum field.
 	//
 	// Added in version 242.
-	UDP6ZeroChecksumRx systemdconf.Value
+	UDP6ChecksumRx systemdconf.Value
 }
 
 // NetdevL2TPSessionSection represents [L2TPSession] section, which only applies to netdevs of kind "l2tp"
@@ -695,19 +762,19 @@ type NetdevL2TPSessionSection struct {
 	// Added in version 242.
 	Name systemdconf.Value
 
-	// Specifies the session identifier. Takes an number in the range 1…4294967295. The value used must match the "SessionId="
+	// Specifies the session identifier. Takes a number in the range 1…4294967295. The value used must match the "SessionId="
 	// value being used at the peer. This setting is compulsory.
 	//
 	// Added in version 242.
 	SessionId systemdconf.Value
 
-	// Specifies the peer session identifier. Takes an number in the range 1…4294967295. The value used must match the "PeerSessionId="
+	// Specifies the peer session identifier. Takes a number in the range 1…4294967295. The value used must match the "PeerSessionId="
 	// value being used at the peer. This setting is compulsory.
 	//
 	// Added in version 242.
 	PeerSessionId systemdconf.Value
 
-	// Specifies layer2specific header type of the session. One of "none" or "default". Defaults to "default".
+	// Specifies the layer 2 specific header type of the session. One of "none" or "default". Defaults to "default".
 	//
 	// Added in version 242.
 	Layer2SpecificHeader systemdconf.Value
@@ -844,9 +911,9 @@ type NetdevTunnelSection struct {
 	External systemdconf.Value
 
 	// A static local address for tunneled packets. It must be an address on another interface of this host, or one of the special
-	// values "any", "ipv4_link_local", "ipv6_link_local", "dhcp4", "dhcp6", and "slaac". If one of the special values except
-	// for "any" is specified, an address which matches the corresponding type on the underlying interface will be used. Defaults
-	// to "any".
+	// values "any", "ipv4_link_local", "ipv6_link_local", "dhcp4", "dhcp6", "dhcp_pd", and "slaac". If one of the special
+	// values except for "any" is specified, an address which matches the corresponding type on the underlying interface will
+	// be used. Defaults to "any".
 	//
 	// Added in version 215.
 	Local systemdconf.Value
@@ -923,7 +990,21 @@ type NetdevTunnelSection struct {
 	// Added in version 231.
 	OutputKey systemdconf.Value
 
-	// An "ip6tnl" tunnel can be in one of three modes "ip6ip6" for IPv6 over IPv6, "ipip6" for IPv4 over IPv6 or "any" for either.
+	// Specifies the tunnel mode. Acceptable values depend on the tunnel kind.
+	//
+	// 	+----------+------------------------------+--------------------------+
+	// 	|   KIND   |             MODE             |       DESCRIPTION        |
+	// 	+----------+------------------------------+--------------------------+
+	// 	| "ipip"   | "ipip"                       | IPv4 over IPv4 (default) |
+	// 	| "any"    | both IPv4 and IPv6 over IPv4 |                          |
+	// 	| "sit"    | "ipip"                       | IPv4 over IPv4           |
+	// 	| "ip6ip"  | IPv6 over IPv4 (default)     |                          |
+	// 	| "any"    | both IPv4 and IPv6 over IPv4 |                          |
+	// 	| "ip6tnl" | "ipip6"                      | IPv4 over IPv6           |
+	// 	| "ip6ip6" | IPv6 over IPv6               |                          |
+	// 	| "any"    | both IPv4 and IPv6 over IPv6 |                          |
+	// 	|          | (default)                    |                          |
+	// 	+----------+------------------------------+--------------------------+
 	//
 	// Added in version 219.
 	Mode systemdconf.Value
@@ -1006,7 +1087,7 @@ type NetdevTunnelSection struct {
 	// Added in version 252.
 	ERSPANDirection systemdconf.Value
 
-	// Specifies an unique identifier of the ERSPAN v2 engine. Takes an integer in the range 0…63. Only used when ERSPANVersion=2.
+	// Specifies a unique identifier of the ERSPAN v2 engine. Takes an integer in the range 0…63. Only used when ERSPANVersion=2.
 	// Defaults to 0.
 	//
 	// Added in version 252.
@@ -1106,12 +1187,14 @@ type NetdevTunSection struct {
 	// Added in version 223.
 	VNetHeader systemdconf.Value
 
-	// User to grant access to the /dev/net/tun device.
+	// User to grant access to the /dev/net/tun device. Note that the user must be resolvable during early boot. Using non-system
+	// users is deprecated.
 	//
 	// Added in version 215.
 	User systemdconf.Value
 
-	// Group to grant access to the /dev/net/tun device.
+	// Group to grant access to the /dev/net/tun device. Note that the group must be resolvable during early boot. Using non-system
+	// groups is deprecated.
 	//
 	// Added in version 215.
 	Group systemdconf.Value
@@ -1147,12 +1230,14 @@ type NetdevTapSection struct {
 	// Added in version 223.
 	VNetHeader systemdconf.Value
 
-	// User to grant access to the /dev/net/tun device.
+	// User to grant access to the /dev/net/tun device. Note that the user must be resolvable during early boot. Using non-system
+	// users is deprecated.
 	//
 	// Added in version 215.
 	User systemdconf.Value
 
-	// Group to grant access to the /dev/net/tun device.
+	// Group to grant access to the /dev/net/tun device. Note that the group must be resolvable during early boot. Using non-system
+	// groups is deprecated.
 	//
 	// Added in version 215.
 	Group systemdconf.Value
@@ -1264,7 +1349,7 @@ type NetdevWireGuardPeerSection struct {
 	//
 	// Note that this only affects routing inside the network interface itself, i.e. the packets that pass through the tunnel
 	// itself. To cause packets to be sent via the tunnel in the first place, an appropriate route needs to be added as well — either
-	// in the "[Routes]" section on the ".network" matching the wireguard interface, or externally to systemd-networkd.
+	// in the "[Route]" section on the ".network" matching the wireguard interface, or externally to systemd-networkd.
 	//
 	// Added in version 237.
 	AllowedIPs systemdconf.Value
@@ -1326,6 +1411,13 @@ type NetdevBondSection struct {
 	//
 	// Added in version 216.
 	LACPTransmitRate systemdconf.Value
+
+	// Specifies whether the device should actively send out LACPDUs to establish a channel with an LACP partner. Takes a boolean.
+	// When false, the device is passive during LACP discovery, only sending out LACPDUs in response to a partner's LACPDU. When
+	// unset, the kernel's default will be used.
+	//
+	// Added in version 263.
+	LACPActive systemdconf.Value
 
 	// Specifies the frequency that Media Independent Interface link monitoring will occur. A value of zero disables MII link
 	// monitoring. This value is rounded down to the nearest millisecond. The default value is 0.
@@ -1444,7 +1536,7 @@ type NetdevBondSection struct {
 
 	// Takes a boolean. Specifies that duplicate frames (received on inactive ports) should be dropped when false, or delivered
 	// when true. Normally, bonding will drop duplicate frames (received on inactive ports), which is desirable for most users.
-	// But there are some times it is nice to allow duplicate frames to be delivered. The default value is false (drop duplicate
+	// But there are some cases where it is nice to allow duplicate frames to be delivered. The default value is false (drop duplicate
 	// frames received on inactive ports).
 	//
 	// Added in version 220.
@@ -1490,7 +1582,8 @@ type NetdevXfrmSection struct {
 type NetdevVRFSection struct {
 	systemdconf.Section
 
-	// The numeric routing table identifier. This setting is compulsory.
+	// The routing table identifier. Takes a route table name or number. Route table names may be predefined or configured with
+	// RouteTable= in networkd.conf. This setting is compulsory.
 	//
 	// Added in version 243.
 	Table systemdconf.Value
@@ -1588,11 +1681,11 @@ type NetdevIPoIBSection struct {
 	// Added in version 250.
 	Mode systemdconf.Value
 
-	// Takes an boolean value. When true, the kernel ignores multicast groups handled by userspace. Defaults to unset, and the
+	// Takes a boolean value. When true, the kernel ignores multicast groups handled by userspace. Defaults to unset, and the
 	// kernel's default is used.
 	//
 	// Added in version 250.
-	IgnoreUserspaceMulticastGroup systemdconf.Value
+	IgnoreUserspaceMulticastGroups systemdconf.Value
 }
 
 // NetdevWLANSection represents [WLAN] section, which only applies to WLAN interfaces
@@ -1607,7 +1700,7 @@ type NetdevWLANSection struct {
 	PhysicalDevice systemdconf.Value
 
 	// Specifies the type of the interface. Takes one of the "ad-hoc", "station", "ap", "ap-vlan", "wds", "monitor", "mesh-point",
-	// "p2p-client", "p2p-go", "p2p-device", "ocb", and "nan". This option is mandatory.
+	// "p2p-client", "p2p-go", "p2p-device", "ocb", "nan", "nan-data" and "pd". This option is mandatory.
 	//
 	// Added in version 251.
 	Type systemdconf.Value

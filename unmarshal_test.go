@@ -142,7 +142,7 @@ func TestUnmarshalFile(t *testing.T) {
 		},
 		Section3: struct {
 			Key Value
-		}{Key: Value{"value 1"}},
+		}{Key: Value{"value 1", "", "value 2"}},
 		Section4: []struct {
 			Key1, Key2 Value
 		}{
@@ -305,7 +305,7 @@ func TestUnmarshalFile(t *testing.T) {
 			Value: Value{"value 2", "value 3"},
 		},
 	}
-	if diff := cmp.Diff(expectedEntries, s.Unknown()[0].Unknown(), nil); diff != "" {
+	if diff := cmp.Diff(expectedEntries, s.Unknown()[0].Unknown()); diff != "" {
 		t.Errorf("Section.Unknown() mismatch (-want +got):\n%s", diff)
 	}
 
@@ -334,7 +334,7 @@ func TestUnmarshalFile(t *testing.T) {
 			Value: Value{"value 2", "value 3"},
 		},
 	}
-	if diff := cmp.Diff(expectedEntries, s.Extra()[0].Extra(), nil); diff != "" {
+	if diff := cmp.Diff(expectedEntries, s.Extra()[0].Extra()); diff != "" {
 		t.Errorf("Section.Extra() mismatch (-want +got):\n%s", diff)
 	}
 }
@@ -345,15 +345,24 @@ Key=value 1
 Key=value 2
 `)
 	tests := []struct {
-		name     string
-		expected string
-		f        func() error
+		name string
+		f    func() error
+
+		expected    string
+		expectedErr error
 	}{
 		{
-			name:     "invalid",
-			expected: "",
+			name:     "invalid file",
+			expected: "missing ] in section header at 1:8",
 			f: func() error {
-				return Unmarshal([]byte("foo"), &struct{}{})
+				return Unmarshal([]byte("[Section"), &struct{}{})
+			},
+		},
+		{
+			name:     "malformed line in section",
+			expected: "missing = at 5:3",
+			f: func() error {
+				return Unmarshal([]byte("[Section]\nKey=value 1 \\\n\n\n  b\n"), &struct{}{})
 			},
 		},
 		{
@@ -380,9 +389,9 @@ Key=value 2
 		},
 		{
 			name:     "non-struct file",
-			expected: "expected non-nil pointer, got bool",
+			expected: "expected struct, got bool",
 			f: func() error {
-				return Unmarshal(file, true)
+				return Unmarshal(file, new(bool))
 			},
 		},
 		{
@@ -438,8 +447,9 @@ Key=value 2
 			},
 		},
 		{
-			name:     "invalid duration",
-			expected: "invalid systemd duration",
+			name:        "invalid duration",
+			expected:    "invalid systemd duration",
+			expectedErr: ErrInvalidDuration,
 			f: func() error {
 				return Unmarshal(file, &struct {
 					Section struct {
@@ -484,8 +494,12 @@ Key=value 2
 	}
 	for _, td := range tests {
 		t.Run(td.name, func(t *testing.T) {
-			if err := td.f(); err == nil || !strings.Contains(err.Error(), td.expected) {
+			err := td.f()
+			if err == nil || !strings.Contains(err.Error(), td.expected) {
 				t.Errorf("Unmarshal() = %v; does not contain %s", err, td.expected)
+			}
+			if td.expectedErr != nil && !errors.Is(err, td.expectedErr) {
+				t.Errorf("Unmarshal() = %v; want %v", err, td.expectedErr)
 			}
 		})
 	}
@@ -530,7 +544,7 @@ Key=ok
 	if err != nil {
 		t.Fatalf("Unmarshal() = %v; want nil", err)
 	}
-	if diff := cmp.Diff(expected, s, nil); diff != "" {
+	if diff := cmp.Diff(expected, s); diff != "" {
 		t.Errorf("Unmarshal() mismatch (-want +got):\n%s", diff)
 	}
 }

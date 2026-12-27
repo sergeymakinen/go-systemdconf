@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package network
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // TimesyncdFile represents timesyncd.conf, timesyncd.conf.d — Network Time Synchronization configuration files
 // (see https://www.freedesktop.org/software/systemd/man/timesyncd.conf.html for details).

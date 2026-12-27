@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // JournaldFile represents journald.conf, journald.conf.d, journald@.conf — Journal service configuration files
 // (see https://www.freedesktop.org/software/systemd/man/journald.conf.html for details).
@@ -23,8 +23,8 @@ type JournaldJournalSection struct {
 	// fallback to /run/log/journal (which is created if needed), during early boot and if the disk is not writable. "auto" behaves
 	// like "persistent" if the /var/log/journal directory exists, and "volatile" otherwise (the existence of the directory
 	// controls the storage mode). "none" turns off all storage, all log data received will be dropped (but forwarding to other
-	// targets, such as the console, the kernel log buffer, or a syslog socket will still work). Defaults to "auto" in the default
-	// journal namespace, and "persistent" in all others.
+	// targets, such as the console, the kernel log buffer, or a syslog socket will still work). Defaults to "persistent" in the
+	// default journal namespace (this value is determined at compilation time), and "persistent" in all others.
 	//
 	// Note that journald will initially use volatile storage, until a call to journalctl --flush (or sending SIGUSR1 to journald)
 	// will cause it to switch to persistent logging (under the conditions mentioned above). This is done automatically on boot
@@ -82,16 +82,16 @@ type JournaldJournalSection struct {
 	// Note that the effective rate limit is multiplied by a factor derived from the available free disk space for the journal.
 	// Currently, this factor is calculated using the base 2 logarithm.
 	//
-	//	+----------------------+------------------+
-	//	| AVAILABLE DISK SPACE | BURST MULTIPLIER |
-	//	+----------------------+------------------+
-	//	| <= 1MB               |                1 |
-	//	| <= 16MB              |                2 |
-	//	| <= 256MB             |                3 |
-	//	| <= 4GB               |                4 |
-	//	| <= 64GB              |                5 |
-	//	| <= 1TB               |                6 |
-	//	+----------------------+------------------+
+	// 	+----------------------+------------------+
+	// 	| AVAILABLE DISK SPACE | BURST MULTIPLIER |
+	// 	+----------------------+------------------+
+	// 	| <= 1MB               | 1                |
+	// 	| <= 16MB              | 2                |
+	// 	| <= 256MB             | 3                |
+	// 	| <= 4GB               | 4                |
+	// 	| <= 64GB              | 5                |
+	// 	| <= 1TB               | 6                |
+	// 	+----------------------+------------------+
 	//
 	// If a service provides rate limits for itself through LogRateLimitIntervalSec= and/or LogRateLimitBurst= in systemd.exec,
 	// those values will override the settings specified here.
@@ -107,16 +107,16 @@ type JournaldJournalSection struct {
 	// Note that the effective rate limit is multiplied by a factor derived from the available free disk space for the journal.
 	// Currently, this factor is calculated using the base 2 logarithm.
 	//
-	//	+----------------------+------------------+
-	//	| AVAILABLE DISK SPACE | BURST MULTIPLIER |
-	//	+----------------------+------------------+
-	//	| <= 1MB               |                1 |
-	//	| <= 16MB              |                2 |
-	//	| <= 256MB             |                3 |
-	//	| <= 4GB               |                4 |
-	//	| <= 64GB              |                5 |
-	//	| <= 1TB               |                6 |
-	//	+----------------------+------------------+
+	// 	+----------------------+------------------+
+	// 	| AVAILABLE DISK SPACE | BURST MULTIPLIER |
+	// 	+----------------------+------------------+
+	// 	| <= 1MB               | 1                |
+	// 	| <= 16MB              | 2                |
+	// 	| <= 256MB             | 3                |
+	// 	| <= 4GB               | 4                |
+	// 	| <= 64GB              | 5                |
+	// 	| <= 1TB               | 6                |
+	// 	+----------------------+------------------+
 	//
 	// If a service provides rate limits for itself through LogRateLimitIntervalSec= and/or LogRateLimitBurst= in systemd.exec,
 	// those values will override the settings specified here.
@@ -135,7 +135,7 @@ type JournaldJournalSection struct {
 	// control how much disk space systemd-journald shall leave free for other uses. systemd-journald will respect both limits
 	// and use the smaller of the two values.
 	//
-	// The first pair defaults to 10% and the second to 15% of the size of the respective file system, but each of the calculated default
+	// The first pair defaults to 10% and the second to 5% of the size of the respective file system, but each of the calculated default
 	// values is capped to 4G. If the file system is nearly full and either SystemKeepFree= or RuntimeKeepFree= are violated when
 	// systemd-journald is started, the limit will be raised to the percentage that is actually free. This means that if there
 	// was enough free space before and journal files were created, and subsequently something else causes the file system to
@@ -172,7 +172,7 @@ type JournaldJournalSection struct {
 	// control how much disk space systemd-journald shall leave free for other uses. systemd-journald will respect both limits
 	// and use the smaller of the two values.
 	//
-	// The first pair defaults to 10% and the second to 15% of the size of the respective file system, but each of the calculated default
+	// The first pair defaults to 10% and the second to 5% of the size of the respective file system, but each of the calculated default
 	// values is capped to 4G. If the file system is nearly full and either SystemKeepFree= or RuntimeKeepFree= are violated when
 	// systemd-journald is started, the limit will be raised to the percentage that is actually free. This means that if there
 	// was enough free space before and journal files were created, and subsequently something else causes the file system to
@@ -209,7 +209,7 @@ type JournaldJournalSection struct {
 	// control how much disk space systemd-journald shall leave free for other uses. systemd-journald will respect both limits
 	// and use the smaller of the two values.
 	//
-	// The first pair defaults to 10% and the second to 15% of the size of the respective file system, but each of the calculated default
+	// The first pair defaults to 10% and the second to 5% of the size of the respective file system, but each of the calculated default
 	// values is capped to 4G. If the file system is nearly full and either SystemKeepFree= or RuntimeKeepFree= are violated when
 	// systemd-journald is started, the limit will be raised to the percentage that is actually free. This means that if there
 	// was enough free space before and journal files were created, and subsequently something else causes the file system to
@@ -246,7 +246,7 @@ type JournaldJournalSection struct {
 	// control how much disk space systemd-journald shall leave free for other uses. systemd-journald will respect both limits
 	// and use the smaller of the two values.
 	//
-	// The first pair defaults to 10% and the second to 15% of the size of the respective file system, but each of the calculated default
+	// The first pair defaults to 10% and the second to 5% of the size of the respective file system, but each of the calculated default
 	// values is capped to 4G. If the file system is nearly full and either SystemKeepFree= or RuntimeKeepFree= are violated when
 	// systemd-journald is started, the limit will be raised to the percentage that is actually free. This means that if there
 	// was enough free space before and journal files were created, and subsequently something else causes the file system to
@@ -283,7 +283,7 @@ type JournaldJournalSection struct {
 	// control how much disk space systemd-journald shall leave free for other uses. systemd-journald will respect both limits
 	// and use the smaller of the two values.
 	//
-	// The first pair defaults to 10% and the second to 15% of the size of the respective file system, but each of the calculated default
+	// The first pair defaults to 10% and the second to 5% of the size of the respective file system, but each of the calculated default
 	// values is capped to 4G. If the file system is nearly full and either SystemKeepFree= or RuntimeKeepFree= are violated when
 	// systemd-journald is started, the limit will be raised to the percentage that is actually free. This means that if there
 	// was enough free space before and journal files were created, and subsequently something else causes the file system to
@@ -320,7 +320,7 @@ type JournaldJournalSection struct {
 	// control how much disk space systemd-journald shall leave free for other uses. systemd-journald will respect both limits
 	// and use the smaller of the two values.
 	//
-	// The first pair defaults to 10% and the second to 15% of the size of the respective file system, but each of the calculated default
+	// The first pair defaults to 10% and the second to 5% of the size of the respective file system, but each of the calculated default
 	// values is capped to 4G. If the file system is nearly full and either SystemKeepFree= or RuntimeKeepFree= are violated when
 	// systemd-journald is started, the limit will be raised to the percentage that is actually free. This means that if there
 	// was enough free space before and journal files were created, and subsequently something else causes the file system to
@@ -357,7 +357,7 @@ type JournaldJournalSection struct {
 	// control how much disk space systemd-journald shall leave free for other uses. systemd-journald will respect both limits
 	// and use the smaller of the two values.
 	//
-	// The first pair defaults to 10% and the second to 15% of the size of the respective file system, but each of the calculated default
+	// The first pair defaults to 10% and the second to 5% of the size of the respective file system, but each of the calculated default
 	// values is capped to 4G. If the file system is nearly full and either SystemKeepFree= or RuntimeKeepFree= are violated when
 	// systemd-journald is started, the limit will be raised to the percentage that is actually free. This means that if there
 	// was enough free space before and journal files were created, and subsequently something else causes the file system to
@@ -394,7 +394,7 @@ type JournaldJournalSection struct {
 	// control how much disk space systemd-journald shall leave free for other uses. systemd-journald will respect both limits
 	// and use the smaller of the two values.
 	//
-	// The first pair defaults to 10% and the second to 15% of the size of the respective file system, but each of the calculated default
+	// The first pair defaults to 10% and the second to 5% of the size of the respective file system, but each of the calculated default
 	// values is capped to 4G. If the file system is nearly full and either SystemKeepFree= or RuntimeKeepFree= are violated when
 	// systemd-journald is started, the limit will be raised to the percentage that is actually free. This means that if there
 	// was enough free space before and journal files were created, and subsequently something else causes the file system to
@@ -694,9 +694,10 @@ type JournaldJournalSection struct {
 	// Added in version 235.
 	ReadKMsg systemdconf.Value
 
-	// Takes a boolean value. If enabled systemd-journald will turn on kernel auditing on start-up. If disabled it will turn it
-	// off. If unset it will neither enable nor disable it, leaving the previous state unchanged. This means if another tool turns
-	// on auditing even if systemd-journald left it off, it will still collect the generated messages. Defaults to on.
+	// Takes a boolean value or special value "keep". If enabled systemd-journald will turn on kernel auditing on start-up. If
+	// disabled it will turn it off. When "keep" it will neither enable nor disable it, leaving the previous state unchanged. This
+	// means if another tool turns on auditing even if systemd-journald left it off, it will still collect the generated messages.
+	// Defaults to yes in the default journal namespace, and "keep" otherwise.
 	//
 	// Note that this option does not control whether systemd-journald collects generated audit records, it just controls whether
 	// it tells the kernel to generate them. If you need to prevent systemd-journald from collecting the generated messages,

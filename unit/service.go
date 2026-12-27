@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package unit
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // ServiceFile represents systemd.service — Service unit configuration
 // (see https://www.freedesktop.org/software/systemd/man/systemd.service.html for details).
@@ -55,9 +55,9 @@ type ServiceSection struct {
 	// systemd can reliably identify the main process of the service. The manager will proceed with starting follow-up units
 	// after the parent process exits.
 	//
-	// Behavior of oneshot is similar to simple; however, the service manager will consider the unit up after the main process
-	// exits. It will then start follow-up units. RemainAfterExit= is particularly useful for this type of service. Type=oneshot
-	// is the implied default if neither Type= nor ExecStart= are specified. Note that if this option is used without RemainAfterExit=
+	// Behavior of oneshot is similar to exec; however, the service manager will consider the unit up after the main process exits.
+	// It will then start follow-up units. RemainAfterExit= is particularly useful for this type of service. Type=oneshot is
+	// the implied default if neither Type= nor ExecStart= are specified. Note that if this option is used without RemainAfterExit=
 	// the service will never enter "active" unit state, but will directly transition from "activating" to "deactivating" or
 	// "dead", since no process is configured that shall run continuously. In particular this means that after a service of this
 	// type ran (and which has RemainAfterExit= not set) it will not show up as started afterwards, but as dead.
@@ -90,6 +90,19 @@ type ServiceSection struct {
 	//
 	// The signal to send can be tweaked via ReloadSignal=, see below.
 	//
+	// For notify-reload services, systemd verifies that the service's main process has actually installed a handler for the
+	// configured reload signal (by default SIGHUP). This verification checks for both traditional signal handlers (via sigaction)
+	// and blocked signals that are typically handled via signalfd. This verification is performed at two points:
+	//
+	// When the service first sends "READY=1" during initial startup. If no signal handler is detected at this point, the service
+	// startup is aborted.
+	//
+	// Immediately before sending the reload signal. If the handler is no longer present, systemd logs a warning but the reload
+	// signal is still sent.
+	//
+	// This prevents accidentally starting services that lack the required signal handler. Services using notify-reload must
+	// install their reload signal handler before sending the initial "READY=1" notification.
+	//
 	// Behavior of idle is very similar to simple; however, actual execution of the service program is delayed until all active
 	// jobs are dispatched. This may be used to avoid interleaving of output of shell services with the status output on the console.
 	// Note that this type is useful only to improve console output, it is not useful as a general unit ordering tool, and the effect
@@ -119,9 +132,10 @@ type ServiceSection struct {
 	// Specifies when the manager should consider the service to be finished. One of main or cgroup:
 	//
 	// If set to main (the default), the service manager will consider the unit stopped when the main process, which is determined
-	// according to the Type=, exits. Consequently, it cannot be used with Type=oneshot.
+	// according to the Type=, exits.
 	//
-	// If set to cgroup, the service will be considered running as long as at least one process in the cgroup has not exited.
+	// If set to cgroup, the service will be considered running as long as at least one process in the cgroup has not exited. This
+	// option cannot be used with Type=oneshot.
 	//
 	// It is generally recommended to use ExitType=main when a service has a known forking model and a main process can reliably
 	// be determined. ExitType= cgroup is meant for applications whose forking model is not known ahead of time and which might
@@ -143,12 +157,13 @@ type ServiceSection struct {
 	GuessMainPID systemdconf.Value
 
 	// Takes a path referring to the PID file of the service. Usage of this option is recommended for services where Type= is set
-	// to forking. The path specified typically points to a file below /run/. If a relative path is specified it is hence prefixed
-	// with /run/. The service manager will read the PID of the main process of the service from this file after start-up of the service.
-	// The service manager will not write to the file configured here, although it will remove the file after the service has shut
-	// down if it still exists. The PID file does not need to be owned by a privileged user, but if it is owned by an unprivileged user
-	// additional safety restrictions are enforced: the file may not be a symlink to a file owned by a different user (neither directly
-	// nor indirectly), and the PID file must refer to a process already belonging to the service.
+	// to forking. The path specified typically points to a file below /run/. If a relative path is specified for system service,
+	// then it is hence prefixed with /run/, and prefixed with $XDG_RUNTIME_DIR if specified in a user service. The service manager
+	// will read the PID of the main process of the service from this file after start-up of the service. The service manager will
+	// not write to the file configured here, although it will remove the file after the service has shut down if it still exists.
+	// The PID file does not need to be owned by a privileged user, but if it is owned by an unprivileged user additional safety restrictions
+	// are enforced: the file may not be a symlink to a file owned by a different user (neither directly nor indirectly), and the
+	// PID file must refer to a process already belonging to the service.
 	//
 	// Note that PID files should be avoided in modern projects. Use Type=notify, Type=notify-reload or Type=simple where possible,
 	// which does not require use of PID files to determine the main process of a service and avoids needless forking.
@@ -227,6 +242,11 @@ type ServiceSection struct {
 	// command exits with 255 or abnormally (e.g. timeout, killed by a signal, etc.), the unit will be considered failed (and remaining
 	// commands will be skipped). Exit code of 0 or those matching SuccessExitStatus= will continue execution to the next commands.
 	//
+	// Note that an ExecCondition= skip is not equivalent to a unit-level Condition…= or Assert…= check failing. Because ExecCondition=
+	// runs as part of the activation transition, a skip causes the unit to transition from active to inactive, and consequently
+	// SuccessAction= (see systemd.unit) will be honored. By contrast, Condition…= directives in the "[Unit]" section prevent
+	// activation entirely and therefore do not trigger SuccessAction=.
+	//
 	// The same recommendations about not running long-running processes in ExecStartPre= also applies to ExecCondition=.
 	// ExecCondition= will also run the commands in ExecStopPost=, as part of stopping the service, in the case of any non-zero
 	// or abnormal exits, like the ones described above.
@@ -234,23 +254,32 @@ type ServiceSection struct {
 	// Added in version 243.
 	ExecCondition systemdconf.Value
 
-	// Commands to execute to trigger a configuration reload in the service. This argument takes multiple command lines, following
+	// Commands to execute to trigger a configuration reload in the service. This setting may take multiple command lines, following
 	// the same scheme as described for ExecStart= above. Use of this setting is optional. Specifier and environment variable
 	// substitution is supported here following the same scheme as for ExecStart=.
 	//
 	// One additional, special environment variable is set: if known, $MAINPID is set to the main process of the daemon, and may
 	// be used for command lines like the following:
 	//
-	//	ExecReload=kill -HUP $MAINPID
+	// 	ExecReload=kill -HUP $MAINPID
 	//
-	// Note however that reloading a daemon by enqueuing a signal (as with the example line above) is usually not a good choice,
-	// because this is an asynchronous operation and hence not suitable when ordering reloads of multiple services against each
-	// other. It is thus strongly recommended to either use Type=notify-reload in place of ExecReload=, or to set ExecReload=
-	// to a command that not only triggers a configuration reload of the daemon, but also synchronously waits for it to complete.
-	// For example, dbus-broker uses the following:
+	// Note however that reloading a daemon by enqueuing a signal without completion notification (as is the case with the example
+	// line above) is usually not a good choice, because this is an asynchronous operation and hence not suitable when ordering
+	// reloads of multiple services against each other. It is thus strongly recommended to either use Type=notify-reload, or
+	// to set ExecReload= to a command that not only triggers a configuration reload of the daemon, but also synchronously waits
+	// for it to complete. For example, dbus-broker uses the following:
 	//
-	//	ExecReload=busctl call org.freedesktop.DBus \ /org/freedesktop/DBus org.freedesktop.DBus \ ReloadConfig
+	// 	ExecReload=busctl call org.freedesktop.DBus \ /org/freedesktop/DBus org.freedesktop.DBus \ ReloadConfig
+	//
+	// This setting can be combined with Type=notify-reload, in which case the service main process is signaled after all specified
+	// command lines finish execution. Specially, if "RELOADING=1" notification is received before ExecReload= completes,
+	// the signaling is skipped and the service manager immediately starts listening for "READY=1".
 	ExecReload systemdconf.Value
+
+	// Commands to execute after a successful reload operation. Syntax for this setting is exactly the same as ExecReload=.
+	//
+	// Added in version 259.
+	ExecReloadPost systemdconf.Value
 
 	// Commands to execute to stop the service started via ExecStart=. This argument takes multiple command lines, following
 	// the same scheme as described for ExecStart= above. Use of this setting is optional. After the commands configured in this
@@ -302,10 +331,39 @@ type ServiceSection struct {
 	// or a time span value such as "5min 20s". Defaults to 100ms.
 	RestartSec systemdconf.Value
 
-	// Configures the number of steps to take to increase the interval of auto-restarts from RestartSec= to RestartMaxDelaySec=.
-	// Takes a positive integer or 0 to disable it. Defaults to 0.
+	// Configures the number of exponential steps to take to increase the interval of auto-restarts from RestartSec= to RestartMaxDelaySec=.
+	// Takes a positive integer or 0 to disable it. Defaults to 0. Hint: values between 3 and 5 are good choices when exponential
+	// backoff is desired.
 	//
-	// This setting is effective only if RestartMaxDelaySec= is also set.
+	// Example:
+	//
+	// 	RestartSec=10s RestartSteps=4 RestartMaxDelaySec=160s
+	//
+	// This will produce the following restart intervals: 10s, 20s, 40s, 80s, 160s, 160s, 160s, etc. Notice the geometric interpolation
+	// and the resulting constant ratio between intervals; here it is 2. The formula for the ratio is  (RestartMaxDelaySec / RestartSec)^(1
+	// / RestartSteps) . A (repeating) delay equal to RestartMaxDelaySec= is always reached after  RestartSteps + 1  steps.
+	//
+	// The total wait until the first restart at RestartMaxDelaySec= is  (RestartMaxDelaySec * ratio - RestartSec) / (ratio -
+	// 1) , or 310s in the example above. This excludes the time each start, run, and stop takes, and any delay added by RestartRandomizedDelaySec=.
+	//
+	// Use systemd-analyze restart-delays to show the restart delays and their cumulative total, and check whether the start
+	// rate limit rejects a restart. See systemd-analyze.
+	//
+	// Restarts stop when the start rate limit is hit, see StartLimitIntervalSec= and StartLimitBurst= in systemd.unit. The
+	// defaults come from DefaultStartLimitIntervalSec= and DefaultStartLimitBurst= in systemd-system.conf. With the
+	// built-in defaults of 5 starts in 10s, the example restarts indefinitely.
+	//
+	// The start limit example below assumes that the restart counter and start rate limit are reset before the first start, for
+	// example by systemctl reset-failed. Earlier starts in the current rate limit interval may cause an earlier failure. If
+	// the interval expires during the restart sequence, the service may restart indefinitely. A successful restart does not
+	// reset the restart counter. After starting, the service can reset the restart counter with "RESTART_RESET=1", see sd_notify.
+	//
+	// To make the unit fail once the delay reaches RestartMaxDelaySec=, set StartLimitBurst= to RestartSteps + 1, and set StartLimitIntervalSec=
+	// to more than the total plus the time the service takes to start, run, and stop each time. For the example above:
+	//
+	// 	[Unit] StartLimitIntervalSec=10min StartLimitBurst=5
+	//
+	// This setting is effective only if RestartMaxDelaySec= is also set and RestartSec= is not zero.
 	//
 	// Added in version 254.
 	RestartSteps systemdconf.Value
@@ -313,10 +371,24 @@ type ServiceSection struct {
 	// Configures the longest time to sleep before restarting a service as the interval goes up with RestartSteps=. Takes a value
 	// in the same format as RestartSec=, or "infinity" to disable the setting. Defaults to "infinity".
 	//
-	// This setting is effective only if RestartSteps= is also set.
+	// systemd-analyze restart-delays shows the delays of a service and whether the start rate limit stops its restarts, see
+	// systemd-analyze.
+	//
+	// This setting is effective only if RestartSteps= is also set and RestartSec= is not zero.
 	//
 	// Added in version 254.
 	RestartMaxDelaySec systemdconf.Value
+
+	// Delay automatic restarts by a randomly selected, evenly distributed amount of time between 0 and the specified time value,
+	// added on top of the delay otherwise configured via RestartSec= (and RestartSteps=/RestartMaxDelaySec=, if used). Takes
+	// a value in the same format as RestartSec=. Defaults to 0, indicating that no randomized delay shall be applied.
+	//
+	// This setting is useful to stretch out the restarts of similarly configured service instances that fail at the same time,
+	// to prevent them from restarting simultaneously and possibly resulting in resource congestion. It is the restart-side
+	// analogue of RandomizedDelaySec= in systemd.timer.
+	//
+	// Added in version 262.
+	RestartRandomizedDelaySec systemdconf.Value
 
 	// Configures the time to wait for start-up. If a daemon service does not signal start-up completion within the configured
 	// time, the service will be considered failed and will be shut down again. The precise action depends on the TimeoutStartFailureMode=
@@ -330,10 +402,10 @@ type ServiceSection struct {
 	// provided the service repeats "EXTEND_TIMEOUT_USEC=…" within the interval specified until the service startup status
 	// is finished by "READY=1". (see sd_notify).
 	//
-	// Note that the start timeout is also applied to service reloads, regardless if implemented through ExecReload= or via the
-	// reload logic enabled via Type=notify-reload. If the reload does not complete within the configured time, the reload will
-	// be considered failed and the service will continue running with the old configuration. This will not affect the running
-	// service, but will be logged and will cause e.g. systemctl reload to fail.
+	// Note that the start timeout is also applied to service reloads, regardless of whether implemented through ExecReload=
+	// or via the reload logic enabled via Type=notify-reload. If the reload does not complete within the configured time, the
+	// reload will be considered failed and the service will continue running with the old configuration. This will not affect
+	// the running service, but will be logged and will cause e.g. systemctl reload to fail.
 	//
 	// Added in version 188.
 	TimeoutStartSec systemdconf.Value
@@ -459,15 +531,16 @@ type ServiceSection struct {
 	// it exited cleanly or not, got terminated abnormally by a signal, or hit a timeout. Note that Type=oneshot services will
 	// never be restarted on a clean exit status, i.e. always and on-success are rejected for them.
 	//
-	//	+------------------------------+----+--------+------------+------------+-------------+----------+-------------+
-	//	| RESTART SETTINGS/EXIT CAUSES | NO | ALWAYS | ON-SUCCESS | ON-FAILURE | ON-ABNORMAL | ON-ABORT | ON-WATCHDOG |
-	//	+------------------------------+----+--------+------------+------------+-------------+----------+-------------+
-	//	| Clean exit code or signal    |    | X      | X          |            |             |          |             |
-	//	| Unclean exit code            |    | X      |            | X          |             |          |             |
-	//	| Unclean signal               |    | X      |            | X          | X           | X        |             |
-	//	| Timeout                      |    | X      |            | X          | X           |          |             |
-	//	| Watchdog                     |    | X      |            | X          | X           |          | X           |
-	//	+------------------------------+----+--------+------------+------------+-------------+----------+-------------+
+	// 	+------------------------------+----+--------+------------+------------+-------------+----------+-------------+
+	// 	| RESTART SETTINGS/EXIT CAUSES | NO | ALWAYS | ON-SUCCESS | ON-FAILURE | ON-ABNORMAL | ON-ABORT | ON-WATCHDOG |
+	// 	+------------------------------+----+--------+------------+------------+-------------+----------+-------------+
+	// 	| Clean exit code or signal    |    | X      | X          |            |             |          |             |
+	// 	| Unclean exit code            |    | X      |            | X          |             |          |             |
+	// 	| Unclean signal               |    | X      |            | X          | X           | X        |             |
+	// 	| Timeout                      |    | X      |            | X          | X           |          |             |
+	// 	| Watchdog                     |    | X      |            | X          | X           |          | X           |
+	// 	| Termination due to OOM       |    | X      |            | X          | X           |          |             |
+	// 	+------------------------------+----+--------+------------+------------+-------------+----------+-------------+
 	//
 	// As exceptions to the setting above, the service will not be restarted if the exit code or signal is specified in RestartPreventExitStatus=
 	// (see below) or the service is stopped with systemctl stop or an equivalent operation. Also, the services will always be
@@ -521,7 +594,7 @@ type ServiceSection struct {
 	// This option may appear more than once, in which case the list of successful exit statuses is merged. If the empty string is
 	// assigned to this option, the list is reset, all prior assignments of this option will have no effect.
 	//
-	//	SuccessExitStatus=TEMPFAIL 250 SIGKILL
+	// 	SuccessExitStatus=TEMPFAIL 250 SIGKILL
 	//
 	// Exit status 75 (TEMPFAIL), 250, and the termination signal SIGKILL are considered clean service terminations.
 	//
@@ -536,7 +609,7 @@ type ServiceSection struct {
 	// statuses, termination status names, or termination signal names, separated by spaces. Defaults to the empty list, so
 	// that, by default, no exit status is excluded from the configured restart logic.
 	//
-	//	RestartPreventExitStatus=TEMPFAIL 250 SIGKILL
+	// 	RestartPreventExitStatus=TEMPFAIL 250 SIGKILL
 	//
 	// Exit status 75 (TEMPFAIL), 250, and the termination signal SIGKILL will not result in automatic service restarting.
 	//
@@ -561,15 +634,13 @@ type ServiceSection struct {
 
 	// Takes a boolean argument. If true, the root directory, as configured with the RootDirectory= option (see systemd.exec
 	// for more information), is only applied to the process started with ExecStart=, and not to the various other ExecStartPre=,
-	// ExecStartPost=, ExecReload=, ExecStop=, and ExecStopPost= commands. If false, the setting is applied to all configured
-	// commands the same way. Defaults to false.
+	// ExecStartPost=, ExecReload=, ExecReloadPost=, ExecStop=, and ExecStopPost= commands. If false, the setting is applied
+	// to all configured commands the same way. Defaults to false.
 	RootDirectoryStartOnly systemdconf.Value
 
-	// Set the O_NONBLOCK flag for all file descriptors passed via socket-based activation. If true, all file descriptors >=
-	// 3 (i.e. all except stdin, stdout, stderr), excluding those passed in via the file descriptor storage logic (see FileDescriptorStoreMax=
-	// for details), will have the O_NONBLOCK flag set and hence are in non-blocking mode. This option is only useful in conjunction
-	// with a socket unit, as described in systemd.socket and has no effect on file descriptors which were previously saved in
-	// the file-descriptor store for example. Defaults to false.
+	// Set the O_NONBLOCK flag for all file descriptors >= 3 passed from socket units (as described in systemd.socket). Standard
+	// input, output, and error are not affected, nor are descriptors from other sources, such as those from file descriptor storage
+	// (see FileDescriptorStoreMax=), OpenFile=, or the ExtraFileDescriptors D-Bus property. Defaults to false.
 	//
 	// Note that if the same socket unit is configured to be passed to multiple service units (via the Sockets= setting, see below),
 	// and these services have different NonBlocking= configurations, the precise state of O_NONBLOCK depends on the order
@@ -641,17 +712,56 @@ type ServiceSection struct {
 	// Added in version 219.
 	FileDescriptorStoreMax systemdconf.Value
 
-	// Takes one of no, yes, restart and controls when to release the service's file descriptor store (i.e. when to close the contained
-	// file descriptors, if any). If set to no the file descriptor store is automatically released when the service is stopped;
-	// if restart (the default) it is kept around as long as the unit is neither inactive nor failed, or a job is queued for the service,
-	// or the service is expected to be restarted. If yes the file descriptor store is kept around until the unit is removed from
-	// memory (i.e. is not referenced anymore and inactive). The latter is useful to keep entries in the file descriptor store
-	// pinned until the service manager exits.
+	// Takes one of no, yes, restart, on-success and controls when to release the service's file descriptor store (i.e. when to
+	// close the contained file descriptors, if any). If set to no the file descriptor store is automatically released when the
+	// service is stopped; if restart (the default) it is kept around as long as the unit is neither inactive nor failed, or a job
+	// is queued for the service, or the service is expected to be restarted. If yes the file descriptor store is kept around and
+	// garbage collection of the unit is disabled. The latter is useful to keep entries in the file descriptor store pinned until
+	// the unit is removed, the service manager exits, or the file descriptors get EPOLLHUP or EPOLLERR. If on-success the behaviour
+	// is identical to yes, except that the file descriptor store is discarded if the unit enters the permanent "failed" state
+	// (i.e. once all automated restart attempts driven by Restart= have been exhausted). The store is preserved across the transitionary
+	// failed states that precede each individual auto-restart attempt.
+	//
+	// When set to yes or on-success, and the service is itself running under another service manager (e.g. a service of user@.service,
+	// or a payload inside systemd-nspawn), file descriptors pushed into the store are also forwarded one level up via the enveloping
+	// manager's $NOTIFY_SOCKET, tagged with the originating unit id, so that they are preserved across restarts of the inner
+	// manager and handed back to the originating unit when it is started again. For this to take effect, the enveloping unit must
+	// itself enable FileDescriptorStoreMax= and a non-no/restart value for FileDescriptorStorePreserve=. See the File
+	// Descriptor Store overview for details.
+	//
+	// Setting this to yes or on-success also ensures the file descriptor store is kept loaded across a "kexec"-based reboot on
+	// kernels supporting the Live Update Orchestrator, so that compatible file descriptors (such as memfd_create) are preserved
+	// and handed back to the service on the other side. See the File Descriptor Store overview for details.
 	//
 	// Use systemctl clean --what=fdstore … to release the file descriptor store explicitly.
 	//
 	// Added in version 254.
 	FileDescriptorStorePreserve systemdconf.Value
+
+	// Takes a whitespace-separated list of names. For each name, when the service is started the service manager creates a LUO
+	// session via the Live Update Orchestrator (LUO, i.e. /dev/liveupdate) and hands the resulting session file descriptor
+	// to the service through the file descriptor store, using the configured name as its "FDNAME=". The session is hence passed
+	// to the service's processes via sd_listen_fds, like any other file descriptor store entry. The service may then preserve
+	// additional file descriptors (such as memfd_create memory file descriptors) in the session, which survive a "kexec"-based
+	// reboot and can be retrieved again on the other side.
+	//
+	// A session is only handed out if one with the same name is not already present in the service's file descriptor store. This
+	// way a session handed out on first start, or restored across a "kexec", is reused on the next start rather than replaced. The
+	// kernel-level session name is derived deterministically from the unit name and the configured name, so that it remains
+	// stable and unique, and it fits within the length limit imposed by the kernel.
+	//
+	// This setting implies FileDescriptorStoreMax= is set to at least the number of configured sessions. To ensure the sessions
+	// are kept pinned and preserved across a "kexec", combine this with FileDescriptorStorePreserve=yes (see above). If /dev/liveupdate
+	// is not available no session is handed out, and the service is started normally. This setting may be specified more than once,
+	// in which case the lists are combined. If the empty string is assigned the list is reset and all prior assignments have no effect.
+	//
+	// For further information on the file descriptor store see the File Descriptor Store overview.
+	//
+	// This option is only available for system services and is not supported for services running in per-user instances of the
+	// service manager.
+	//
+	// Added in version 262.
+	LUOSession systemdconf.Value
 
 	// Configure the location of a file containing USB FunctionFS descriptors, for implementation of USB gadget functions.
 	// This is used only in conjunction with a socket unit with ListenUSBFunction= configured. The contents of this file are written
@@ -673,9 +783,11 @@ type ServiceSection struct {
 	// to terminate services earlier, before the kernel would have to act.
 	//
 	// This setting takes one of continue, stop or kill. If set to continue and a process in the unit is killed by the OOM killer, this
-	// is logged but the unit continues running. If set to stop the event is logged but the unit is terminated cleanly by the service
-	// manager. If set to kill and one of the unit's processes is killed by the OOM killer the kernel is instructed to kill all remaining
-	// processes of the unit too, by setting the memory.oom.group attribute to 1; also see kernel page Control Group v2.
+	// is logged but the unit continues running. If set to stop the event is logged and the unit's processes are terminated cleanly
+	// by the service manager. If set to kill and one of the unit's processes is killed by the OOM killer the kernel is instructed
+	// to kill all remaining processes of the unit too, by setting the memory.oom.group attribute to 1; also see kernel page Control
+	// Group v2. In case of both stop and kill, the service ultimately ends up in the oom-kill failed state after which Restart=
+	// may apply.
 	//
 	// Defaults to the setting DefaultOOMPolicy= in systemd-system.conf is set to, except for units where Delegate= is turned
 	// on, where it defaults to continue.
@@ -715,4 +827,18 @@ type ServiceSection struct {
 	//
 	// Added in version 253.
 	ReloadSignal systemdconf.Value
+
+	// Takes a boolean argument, or a list of resources defined in systemd.exec. Possible values are extensions and credentials,
+	// separated by space. Prepending the list with a single tilde character ("~") inverts the effect. Defaults to extensions.
+	// An empty assignment resets the list to default. If enabled, the corresponding resources (ExtensionImages=/ExtensionDirectories=
+	// for extensions and LoadCredential=/ImportCredential=/ SetCredential= (along with their Encrypted counterparts)
+	// for credentials) will be refreshed on service reload. If yes, all resources listed above that are used by the service shall
+	// be refreshed.
+	//
+	// Specially, if this option is set explicitly, and the respective resources are in use, the service may be reloaded without
+	// any actual reload mechanism (ExecReload= or Type=notify-reload) for notifying the main process, in which case the reload
+	// is considered complete immediately after refreshing.
+	//
+	// Added in version 260.
+	RefreshOnReload systemdconf.Value
 }

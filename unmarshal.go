@@ -6,10 +6,10 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/sergeymakinen/go-systemdconf/v3/ast"
+	"github.com/sergeymakinen/go-systemdconf/v4/ast"
 )
 
-var unmarshalerType = reflect.TypeOf((*Unmarshaler)(nil)).Elem()
+var unmarshalerType = reflect.TypeFor[Unmarshaler]()
 
 // Unmarshaler is the interface implemented by types that can unmarshal a systemd Value of themselves.
 // UnmarshalSystemd must copy the value if it wishes to retain the value after returning.
@@ -28,9 +28,9 @@ type Unmarshaler interface {
 // allocates a new value for it to point to.
 func Unmarshal(data []byte, v any) error {
 	val := reflect.ValueOf(v)
-	if val.Kind() != reflect.Ptr || val.IsNil() {
+	if val.Kind() != reflect.Pointer || val.IsNil() {
 		kind := "nil"
-		if val.IsValid() && val.Kind() != reflect.Ptr {
+		if val.IsValid() && val.Kind() != reflect.Pointer {
 			kind = val.Kind().String()
 		}
 		return errors.New("expected non-nil pointer, got " + kind)
@@ -39,6 +39,10 @@ func Unmarshal(data []byte, v any) error {
 	if err != nil {
 		return err
 	}
+	if len(f.LineErrors) > 0 {
+		return f.LineErrors[0]
+	}
+
 	groups := map[string]*[]*Section{}
 	var sections []*[]*Section
 	for _, n := range f.Children {
@@ -94,9 +98,7 @@ func unmarshalFile(sections []*[]*Section, v reflect.Value) error {
 			}
 		} else if embedded := info.embedded(fileType); embedded != nil {
 			file := unmarshalIndirect(v.FieldByIndex(embedded.idx)).Addr().Interface().(*File)
-			for _, section := range *group {
-				file.sections = append(file.sections, section)
-			}
+			file.sections = append(file.sections, *group...)
 		}
 	}
 	return nil
@@ -303,12 +305,12 @@ func unmarshalIndirect(v reflect.Value) reflect.Value {
 			done = true
 			if !v.IsNil() {
 				e := v.Elem()
-				if e.Kind() == reflect.Ptr && !e.IsNil() {
+				if e.Kind() == reflect.Pointer && !e.IsNil() {
 					v = e
 					done = false
 				}
 			}
-		case reflect.Ptr:
+		case reflect.Pointer:
 			if v.IsNil() {
 				v.Set(reflect.New(v.Type().Elem()))
 			}

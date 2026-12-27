@@ -1,8 +1,8 @@
-// Code generated from systemd 257 by generatesdconf. DO NOT EDIT.
+// Code generated from systemd 263 by generatesdconf. DO NOT EDIT.
 
 package conf
 
-import "github.com/sergeymakinen/go-systemdconf/v3"
+import "github.com/sergeymakinen/go-systemdconf/v4"
 
 // PstoreFile represents pstore.conf, pstore.conf.d — PStore configuration file
 // (see https://www.freedesktop.org/software/systemd/man/pstore.conf.html for details).
