@@ -91,6 +91,7 @@ func ParseBool(s string) (bool, error) {
 }
 
 // ParseDuration returns the time.Duration value represented by the string as defined in systemd.time (time spans).
+// Numbers without a unit use def as their unit, or are invalid if def is not positive.
 func ParseDuration(s string, def time.Duration) (time.Duration, error) {
 	s = strings.Trim(s, whitespaceChars)
 	if s == "infinity" {
@@ -191,7 +192,7 @@ func extractUnit(s string, def time.Duration) (d time.Duration, rem string, err 
 			return
 		}
 	}
-	if rem != "" && rem == s {
+	if def <= 0 || rem != "" && rem == s {
 		err = ErrInvalidDuration
 	}
 	return

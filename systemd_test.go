@@ -173,8 +173,10 @@ func TestParseBool(t *testing.T) {
 }
 
 func TestParseDuration(t *testing.T) {
+	var zero time.Duration
 	tests := []struct {
 		String   string
+		Default  *time.Duration
 		Success  bool
 		Duration time.Duration
 	}{
@@ -370,10 +372,32 @@ func TestParseDuration(t *testing.T) {
 			String:  "1234..",
 			Success: false,
 		},
+
+		// Zero default, not in systemd tests
+		{
+			String:  "10",
+			Default: &zero,
+			Success: false,
+		},
+		{
+			String:  "5s 10",
+			Default: &zero,
+			Success: false,
+		},
+		{
+			String:   "10s",
+			Default:  &zero,
+			Success:  true,
+			Duration: 10 * time.Second,
+		},
 	}
 	for _, td := range tests {
 		t.Run("String="+td.String+";ParseDuration", func(t *testing.T) {
-			d, err := ParseDuration(td.String, time.Second)
+			def := time.Second
+			if td.Default != nil {
+				def = *td.Default
+			}
+			d, err := ParseDuration(td.String, def)
 			if td.Success {
 				if err != nil {
 					t.Errorf("ParseDuration() = _, %v; want nil", err)
@@ -387,6 +411,10 @@ func TestParseDuration(t *testing.T) {
 				}
 			}
 		})
+		if td.Default != nil {
+			continue
+		}
+
 		t.Run("String="+td.String+";Value.Duration", func(t *testing.T) {
 			v := Value{"3s", td.String}
 			d, err := v.Duration()

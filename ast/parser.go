@@ -142,6 +142,9 @@ func (p *parser) parse() error {
 		if err := p.parseLine(strings.TrimRight(continuation.String(), whitespaceChars), continuationPos, continuationEnd); err != nil {
 			return err
 		}
+		for _, c := range continuationComments {
+			p.section.Children = append(p.section.Children, c)
+		}
 	}
 	p.file.end = p.pos
 	return nil

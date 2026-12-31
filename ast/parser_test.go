@@ -189,6 +189,23 @@ func TestParseEdgeCases(t *testing.T) {
 			},
 		},
 		{
+			name:     "comments in continuation before end of file",
+			contents: "[A]\nK=a \\\n# x\n; y\n",
+			expectedChildren: Children{
+				entry("K", "a", Position{4, 2, 1}, Position{6, 2, 3}),
+				&Comment{
+					Text: "# x",
+					pos:  Position{10, 3, 1},
+					end:  Position{12, 3, 3},
+				},
+				&Comment{
+					Text: "; y",
+					pos:  Position{14, 4, 1},
+					end:  Position{16, 4, 3},
+				},
+			},
+		},
+		{
 			name:     "whitespace after section header",
 			contents: "[A] \t\nK=a\n",
 			expectedChildren: Children{
